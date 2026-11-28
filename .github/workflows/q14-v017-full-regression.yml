@@ -3163,8 +3163,15 @@ jobs:
                   fail("Q14 screen condition: $expression")
               }
           
-              private fun clickNativeDialog(label: String, id: String) {
+              private fun clickNativeDialog(activity: Activity, label: String, id: String) {
+                  val field = GfV3Q14Activity::class.java.getDeclaredField("confirmation").apply { isAccessible = true }
                   repeat(80) {
+                      val ready = java.util.concurrent.atomic.AtomicBoolean(false)
+                      instrumentation.runOnMainSync {
+                          val dialog = field.get(activity) as? android.app.AlertDialog
+                          ready.set(dialog?.isShowing == true && dialog.window?.decorView?.hasWindowFocus() == true)
+                      }
+                      if (!ready.get()) { Thread.sleep(250); return@repeat }
                       val root = instrumentation.uiAutomation.rootInActiveWindow
                       if (root?.findAccessibilityNodeInfosByText("Смена модели усвоения")?.isNotEmpty() == true) {
                           val buttons = root.findAccessibilityNodeInfosByViewId("android:id/$id") +
@@ -3225,11 +3232,18 @@ jobs:
                           evaluate(view, "document.querySelector('[value=GFCOB]').click();document.querySelector('#save').click();true")
                       }
                       chooseLinear()
-                      clickNativeDialog("Отмена", "button2")
+                      await(view, "document.querySelector(\'#message\').textContent===\'Ожидает подтверждения\'")
+                      clickNativeDialog(meal, "Отмена", "button2")
                       await(view, "document.querySelector('#message').textContent.includes('отменено')")
                       assertEquals(initial, store.revision())
                       chooseLinear()
-                      clickNativeDialog("Подтвердить", "button1")
+                      await(view, "document.querySelector('#message').textContent==='Ожидает подтверждения'")
+                      clickNativeDialog(meal, "Подтвердить", "button1")
+                      await(view, "document.querySelector('#message').textContent!=='Ожидает подтверждения'")
+                      val terminal = evaluate(view, "document.querySelector('#message').textContent")
+                      val nativeModel = JSONObject(GfV3Q14UiBridge(helper).readState()).optString("model")
+                      assertEquals("Native revision, terminal=$terminal, nativeModel=$nativeModel", initial + 1, store.revision())
+                      assertEquals("Native model, terminal=$terminal", "GFCOB", nativeModel)
                       await(view, "document.querySelector('#activeModel').textContent==='GFCOB'")
                       assertEquals(initial + 1, store.revision())
                   } finally {
