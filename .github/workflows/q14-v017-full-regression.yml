@@ -1,4 +1,4 @@
-name: Q14 v023 actual Android screen and settings regression
+name: Q14 v024 guarded link diagnostics regression
 on:
   push:
     branches:
@@ -3241,6 +3241,57 @@ jobs:
               }
           }
           KOTLIN
+      - name: Apply exact Q14 v024 guarded diagnostics and verify native response in actual WebView
+        shell: bash
+        run: |
+          python3 - <<'PYV024'
+          from pathlib import Path
+          import hashlib
+          root=Path('q07-ci/android-app/app/src')
+          f=root/'main/assets/www/q14/meal-absorption.html'
+          assert hashlib.sha256(f.read_bytes()).hexdigest()=='42dcf0f58a4e567df17e008c2f892b0ffc9ed23f16adac34b3a8774f48c79d15'
+          old="""  const links=new Map(result.links.map(link=>[link.id,link]));
+            const matched=rows.every(row=>links.has(row.querySelector('strong').textContent.slice(0,3)));
+            if(!matched){resetLinks('Ответ диагностики неполон');return;}
+          """
+          # The YAML block removes ten spaces; retain the exact JS two-space indentation.
+          new="""  const expected=new Set(rows.map(row=>row.querySelector('strong').textContent.slice(0,3)));
+            const links=new Map();
+            const allowed=new Set(['ok','missing','unknown']);
+            const validTime=typeof result.checkedAt==='string' && result.checkedAt.trim().length>0;
+            if(!validTime || expected.size!==rows.length){resetLinks('Ответ диагностики некорректен');return;}
+            for(const link of result.links){
+              if(!link || typeof link!=='object' || Array.isArray(link) ||
+                 !expected.has(link.id) || links.has(link.id) || !allowed.has(link.status) ||
+                 typeof link.reason!=='string' || !link.reason.trim()){
+                resetLinks('Ответ диагностики некорректен');return;
+              }
+              links.set(link.id,link);
+            }
+            if(links.size!==expected.size){resetLinks('Ответ диагностики неполон');return;}
+          """
+          s=f.read_text()
+          assert s.count(old)==1
+          f.write_text(s.replace(old,new))
+          assert hashlib.sha256(f.read_bytes()).hexdigest()=='e95e16b0329d6f0cdae4cabb9c625f916f67162e3f6ce3013eb7fbe134d54395'
+          t=root/'androidTest/java/org/glukopapa/v3/m00/Q14ShellRouteInstrumentedTest.kt'
+          s=t.read_text()
+          a='            fun chooseLinear() {'
+          b='''            evaluate(view, "document.querySelector('#checkLinks').click();true")
+                      await(view, "document.querySelector('#linkResult').textContent.startsWith('Проверено: ') && document.querySelectorAll('#moduleLinks .linkrow').length===16 && Array.from(document.querySelectorAll('#moduleLinks .linkreason')).every(x=>x.textContent.trim() && x.textContent!=='Не проверено')")
+                      assertEquals(initial, store.revision())
+                      fun chooseLinear() {'''
+          assert s.count(a)==1
+          s=s.replace(a,b)
+          a='            assertEquals(initial + 1, store.revision())'
+          b=a+'''
+                      await(view, "!document.querySelector('#linkResult').textContent.startsWith('Проверено:') && Array.from(document.querySelectorAll('#moduleLinks .linkreason')).every(x=>x.textContent==='Не проверено')")
+                      evaluate(view, "document.querySelector('#checkLinks').click();true")
+                      await(view, "document.querySelector('#linkResult').textContent.startsWith('Проверено: ') && Array.from(document.querySelectorAll('#moduleLinks .linkreason')).every(x=>x.textContent.trim() && x.textContent!=='Не проверено')")
+                      assertEquals(initial + 1, store.revision())'''
+          assert s.count(a)==1
+          t.write_text(s.replace(a,b))
+          PYV024
       - name: Compile Q13 writer audit candidate
         shell: bash
         run: |
@@ -3387,7 +3438,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q14-v023-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q14-v024-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/
