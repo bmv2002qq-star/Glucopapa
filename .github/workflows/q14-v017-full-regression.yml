@@ -1,8 +1,8 @@
-name: Q14 v019 archive schema14 regression
+name: Q14 v020 linear native regression
 on:
   push:
     branches:
-      - 'qa/v3-q14-archive-v019'
+      - 'qa/v3-q14-linear-v020'
     paths:
       - '.github/workflows/q14-v017-full-regression.yml'
   workflow_dispatch:
@@ -2650,6 +2650,140 @@ jobs:
           assert s.count('mavenCentral()')==2
           p.write_text(s.replace('mavenCentral()', 'maven { url = uri("https://repo1.maven.org/maven2") }; mavenCentral()'))
           PYV19
+      - name: Bind exact GFCOB core to verified meal facts
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/q14-linear.b64" <<'PAYLOAD'
+          eyJwYXRjaCI6IFtbImFwcC9zcmMvbWFpbi9qYXZhL29yZy9nbHVrb3BhcGEvdjMvbTAwL0dmVjNRMTREaWFnbm9zdGljUG9ydC5rdCIsICJkM2YyMDY2N2Ix
+          MWYzYjAwZTc5YjM5MzQ5MzRjZTdiODdlODYxNWExMzRlNTg5MTEzMDJmMDY4MDI2NjBkZTUzIiwgIjdkZDU2ZTJjZTQzZDYwNTEzODA1MjU3ZTdmOWYyNWJh
+          NTIxMGJhNGE5YzBiODUzZTlhY2ZjMGZkMjRlNDBjMDMiLCAiICAgIHByaXZhdGUgdmFsIGFyY2hpdmVEb21haW49IiwgIiAgICBpbnRlcm5hbCBkYXRhIGNs
+          YXNzIExpbmVhclJlcXVlc3QodmFsIHNlc3Npb25JZDpTdHJpbmcsdmFsIGxhZ01pbnV0ZXM6RG91YmxlLFxuICAgICAgICB2YWwgZmFzdENvbXBsZXRlTWlu
+          dXRlczpEb3VibGUsdmFsIHNsb3dDb21wbGV0ZU1pbnV0ZXM6RG91YmxlLHZhbCBldmlkZW5jZUlkOlN0cmluZylcbiAgICBpbnRlcm5hbCBkYXRhIGNsYXNz
+          IExpbmVhclBvaW50KHZhbCBob3Jpem9uTWludXRlczpJbnQsdmFsIHJhbmdlOkdmVjNRMTRMaW5lYXJTY2VuYXJpby5SYW5nZSlcbiAgICBpbnRlcm5hbCBk
+          YXRhIGNsYXNzIExpbmVhclJlYWQodmFsIHN0YW1wOkdmVjNRMTREaWFnbm9zdGljQ29udHJhY3QuU3RhbXAsdmFsIHNuYXBzaG90UmV2aXNpb246TG9uZyxc
+          biAgICAgICAgdmFsIGFzT2Y6SW5zdGFudCx2YWwgZmFjdHM6TGlzdDxHZlYzUTE0TWVhbEV2aWRlbmNlLkV2aWRlbmNlPixcbiAgICAgICAgdmFsIHJlc3Vs
+          dDpHZlYzUTE0TGluZWFyU2NlbmFyaW8uUmVzdWx0LHZhbCB0cmFqZWN0b3J5Okxpc3Q8TGluZWFyUG9pbnQ+LFxuICAgICAgICB2YWwgbW9kZWxWZXJzaW9u
+          OlN0cmluZz1HZlYzUTE0TGluZWFyU2NlbmFyaW8uVkVSU0lPTilcblxuICAgIGludGVybmFsIGZ1biByZWFkTGluZWFyU2NlbmFyaW8ocmVxdWVzdHM6TGlz
+          dDxMaW5lYXJSZXF1ZXN0Pixhc09mOkluc3RhbnQpOkxpbmVhclJlYWQgPSBHZlYzUmVzdG9yZUZlbmNlLmNhcHR1cmUge1xuICAgICAgICB0cmFuc2FjdGlv
+          bihmYWxzZSl7ZGItPlxuICAgICAgICAgICAgcGVybWlzc2lvbnMoZGIsdHJ1ZSlcbiAgICAgICAgICAgIHZhbCBjb250ZXh0PWN1cnJlbnQoZGIsR2ZWM1Jl
+          c3RvcmVGZW5jZS5jYXB0dXJle1VuaXR9LmZpcnN0KVxuICAgICAgICAgICAgdmFsIHN0YW1wPWNvbnRleHQuc3RhbXBcbiAgICAgICAgICAgIGZ1biByZWpl
+          Y3QocmVhc29uOlN0cmluZyk9TGluZWFyUmVhZChzdGFtcCxjb250ZXh0LnJldmlzaW9uLGFzT2YsZW1wdHlMaXN0KCksXG4gICAgICAgICAgICAgICAgR2ZW
+          M1ExNExpbmVhclNjZW5hcmlvLlJlc3VsdChcIlVOS05PV05cIixyZWFzb24sZW1wdHlMaXN0KCksbnVsbCksZW1wdHlMaXN0KCkpXG4gICAgICAgICAgICB2
+          YWwgbm93PUluc3RhbnQubm93KClcbiAgICAgICAgICAgIGlmKGFzT2Y+bm93KXJldHVybkB0cmFuc2FjdGlvbiByZWplY3QoXCJBU19PRl9GVVRVUkVcIilc
+          biAgICAgICAgICAgIGlmKHN0YW1wLnNlbGVjdGVkTW9kZWwhPVwiR0ZDT0JcIilyZXR1cm5AdHJhbnNhY3Rpb24gcmVqZWN0KFwiT1RIRVJfTU9ERUxfU0VM
+          RUNURURcIilcbiAgICAgICAgICAgIHZhbCBvcmRlcmVkPXJlcXVlc3RzLnRvTGlzdCgpLnNvcnRlZEJ5e2l0LnNlc3Npb25JZH1cbiAgICAgICAgICAgIGlm
+          KG9yZGVyZWQuc2l6ZSAhaW4gMS4uMTI4KXJldHVybkB0cmFuc2FjdGlvbiByZWplY3QoXCJTRUxFQ1RJT05fQ09VTlRcIilcbiAgICAgICAgICAgIGlmKG9y
+          ZGVyZWQubWFwe2l0LnNlc3Npb25JZH0udG9TZXQoKS5zaXplIT1vcmRlcmVkLnNpemUpcmV0dXJuQHRyYW5zYWN0aW9uIHJlamVjdChcIkRVUExJQ0FURV9N
+          RUFMXCIpXG4gICAgICAgICAgICB2YWwgZXZpZGVuY2U9b3JkZXJlZC5tYXB7R2ZWM1ExNE1lYWxFdmlkZW5jZS5pbnNwZWN0KGRiLHN0YW1wLGNvbnRleHQu
+          cmV2aXNpb24saXQuc2Vzc2lvbklkLGFzT2Ysbm93KX1cbiAgICAgICAgICAgIGlmKGV2aWRlbmNlLmFueXtpdC5zdGF0dXMhPVwiRkFDVF9CT1VORFwiIHx8
+          IGl0LmZhY3Q9PW51bGx9KXJldHVybkB0cmFuc2FjdGlvbiByZWplY3QoXCJNRUFMX0VWSURFTkNFX01JU1NJTkdcIilcbiAgICAgICAgICAgIHZhbCBmYWN0
+          cz1ldmlkZW5jZS5tYXB7Y2hlY2tOb3ROdWxsKGl0LmZhY3QpfVxuICAgICAgICAgICAgaWYoZmFjdHMubWFwe2l0LmV2ZW50SWR9LnRvU2V0KCkuc2l6ZSE9
+          ZmFjdHMuc2l6ZSlyZXR1cm5AdHJhbnNhY3Rpb24gcmVqZWN0KFwiRFVQTElDQVRFX0VWRU5UXCIpXG4gICAgICAgICAgICB2YWwgaW5wdXRzPWZhY3RzLnpp
+          cChvcmRlcmVkKS5tYXB7KGZhY3QscmVxdWVzdCktPlxuICAgICAgICAgICAgICAgIHZhbCBlbGFwc2VkPWphdmEudGltZS5EdXJhdGlvbi5iZXR3ZWVuKGZh
+          Y3Quc3RhcnRlZEF0VXRjLGFzT2YpXG4gICAgICAgICAgICAgICAgR2ZWM1ExNExpbmVhclNjZW5hcmlvLklucHV0KGZhY3Quc2Vzc2lvbklkLGZhY3QuY2Fy
+          YnNHLGVsYXBzZWQuc2Vjb25kcy82MC4wK2VsYXBzZWQubmFuby82MGU5LFxuICAgICAgICAgICAgICAgICAgICByZXF1ZXN0LmxhZ01pbnV0ZXMscmVxdWVz
+          dC5mYXN0Q29tcGxldGVNaW51dGVzLHJlcXVlc3Quc2xvd0NvbXBsZXRlTWludXRlcyxyZXF1ZXN0LmV2aWRlbmNlSWQpXG4gICAgICAgICAgICB9XG4gICAg
+          ICAgICAgICB2YWwgcmVzdWx0PUdmVjNRMTRMaW5lYXJTY2VuYXJpby5zZWxlY3RlZChpbnB1dHMpXG4gICAgICAgICAgICB2YWwgdHJhamVjdG9yeT1pZihy
+          ZXN1bHQucmFuZ2U9PW51bGwpZW1wdHlMaXN0KCkgZWxzZSBsaXN0T2YoMTUsMzAsNjAsOTAsMTIwKS5tYXB7bWludXRlcy0+XG4gICAgICAgICAgICAgICAg
+          dmFsIHByb2plY3RlZD1HZlYzUTE0TGluZWFyU2NlbmFyaW8uc2VsZWN0ZWQoaW5wdXRzLm1hcHtpdC5jb3B5KGVsYXBzZWRNaW51dGVzPWl0LmVsYXBzZWRN
+          aW51dGVzK21pbnV0ZXMpfSlcbiAgICAgICAgICAgICAgICBMaW5lYXJQb2ludChtaW51dGVzLGNoZWNrTm90TnVsbChwcm9qZWN0ZWQucmFuZ2UpKVxuICAg
+          ICAgICAgICAgfVxuICAgICAgICAgICAgTGluZWFyUmVhZChzdGFtcCxjb250ZXh0LnJldmlzaW9uLGFzT2YsZXZpZGVuY2UscmVzdWx0LHRyYWplY3Rvcnkp
+          XG4gICAgICAgIH1cbiAgICB9LnNlY29uZFxuIl0sIFsiYXBwL3NyYy9tYWluL2phdmEvb3JnL2dsdWtvcGFwYS92My9tMDAvR2ZWM05hdGl2ZU1vZHVsZUdh
+          dGV3YXkua3QiLCAiYjBiMGY1NWUzYWMyM2I2NGZkNDU3M2JhODlhYWI4NTgyMmYyNDQ2YjVmZjcyMDM3YTEwMjZkNTA2MTYwOGJiMSIsICI0YTJmMTljZTJl
+          Y2NkM2FlY2ZmMDk5NzQ5YjliNzQwZDJlYzljZTFiZTllOGQwNDRmNzE2ODU3YzY5YmMwZGYyIiwgIiAgICAgICAgaW50ZXJuYWwgZnVuIGFyY2hpdmVRMTRT
+          ZWxlY3RlZFNjZW5hcmlvIiwgIiAgICAgICAgaW50ZXJuYWwgZnVuIHJlYWRRMTRMaW5lYXJTY2VuYXJpbyhyZXF1ZXN0czpMaXN0PEdmVjNRMTREaWFnbm9z
+          dGljUG9ydC5MaW5lYXJSZXF1ZXN0Pixhc09mOmphdmEudGltZS5JbnN0YW50KTpHZlYzUTE0RGlhZ25vc3RpY1BvcnQuTGluZWFyUmVhZCA9IHExNC5yZWFk
+          TGluZWFyU2NlbmFyaW8ocmVxdWVzdHMsYXNPZilcbiJdLCBbImFwcC9zcmMvYW5kcm9pZFRlc3QvamF2YS9vcmcvZ2x1a29wYXBhL3YzL20wMC9RMTRNZWFs
+          RXZpZGVuY2VJbnN0cnVtZW50ZWRUZXN0Lmt0IiwgIjU2NmE3ZmFkZDE3MDY4M2RhY2E3ZDY0YmNmNjBlYjQ4MjAxYjU0OWNhMmZhODI1MTEyYzE3YTExYTZk
+          MzU2MWMiLCAiNWNlMzZjYzFmZGMwYWRlZTRjMWJjMTIyYThmYTIwNDZlNWY5ODJkZGU3OWFhMjEwNjlkNjYyNTdjMzA5ODgxZSIsICIgICAgQFRlc3QgZnVu
+          IHExNEFyY2hpdmVBdG9taWNSZXBsYXlBbmRIaXN0b3J5IiwgIiAgICBAVGVzdCBmdW4gcTE0TGluZWFyUmVhZHNDb25maXJtZWRGYWN0c1dpdGhvdXRQdWJs
+          aXNoaW5nKCk9Zml4dHVyZXtoLHMsZy0+XG4gICAgICAgIGNvbXBsZXRlKHMsZyk7c2Vjb25kKHMsZylcbiAgICAgICAgdmFsIHJlcXVlc3Q9bGlzdE9mKEdm
+          VjNRMTREaWFnbm9zdGljUG9ydC5MaW5lYXJSZXF1ZXN0KHNpZCwwLjAsNjAuMCwxMjAuMCxcInFhLWV4cGxpY2l0XCIpLFxuICAgICAgICAgICAgR2ZWM1Ex
+          NERpYWdub3N0aWNQb3J0LkxpbmVhclJlcXVlc3QoXCJxYS1xMTQtbWVhbC0yXCIsMC4wLDkwLjAsMTgwLjAsXCJxYS1leHBsaWNpdFwiKSlcbiAgICAgICAg
+          dmFsIHA9Zy5iaW5kSW5zdGFsbGVkQWRhcHRlcihvd25lcilcbiAgICAgICAgYXNzZXJ0RXF1YWxzKFwiT1RIRVJfTU9ERUxfU0VMRUNURURcIixwLnJlYWRR
+          MTRMaW5lYXJTY2VuYXJpbyhyZXF1ZXN0LEluc3RhbnQubm93KCkpLnJlc3VsdC5yZWFzb24pXG4gICAgICAgIGcuYmluZEluc3RhbGxlZEFkYXB0ZXIoXCJH
+          RlNldHRpbmdzXCIpLmFwcGVuZChcInNldHRpbmdzV3JpdGVyXCIsXCJxYS1saW5lYXItbW9kZWwta2V5XCIscy5yZXZpc2lvbigpLFxuICAgICAgICAgICAg
+          SlNPTk9iamVjdCgpLnB1dChcInNldHRpbmdDaGFuZ2VJZFwiLFwicWEtbGluZWFyLW1vZGVsLXJvd1wiKS5wdXQoXCJzZXR0aW5nS2V5XCIsXCJmb29kTW9k
+          ZWxcIilcbiAgICAgICAgICAgICAgICAucHV0KFwidmFsdWVcIixKU09OT2JqZWN0KCkucHV0KFwic2VsZWN0ZWRNb2RlbFwiLFwiR0ZDT0JcIikucHV0KFwi
+          c291cmNlXCIsXCJPV05FUl9NQU5VQUxcIikpXG4gICAgICAgICAgICAgICAgLnB1dChcImVmZmVjdGl2ZUF0VXRjXCIsSW5zdGFudC5ub3coKS50b1N0cmlu
+          ZygpKSlcbiAgICAgICAgdmFsIHJldj1zLnJldmlzaW9uKClcbiAgICAgICAgdmFsIGFzT2Y9SW5zdGFudC5ub3coKVxuICAgICAgICB2YWwgcnI9cC5yZWFk
+          UTE0TGluZWFyU2NlbmFyaW8ocmVxdWVzdCxhc09mKVxuICAgICAgICBhc3NlcnRFcXVhbHMoXCJSRVNFQVJDSF9JTlRFUlZBTFwiLHJyLnJlc3VsdC5zdGF0
+          dXMpXG4gICAgICAgIGFzc2VydEVxdWFscyhcIk5PVF9QUk9WRU5cIixyci5yZXN1bHQuY292ZXJhZ2UpO2Fzc2VydE51bGwocnIucmVzdWx0LmN1cnJlbnRD
+          b2IpO2Fzc2VydEZhbHNlKHJyLnJlc3VsdC5hbGxvd0Rvc2UpXG4gICAgICAgIGFzc2VydEVxdWFscyg2NS4wLHJyLnJlc3VsdC5tZWFscy5zdW1PZntpdC5j
+          YXJic30sMC4wKVxuICAgICAgICB2YWwgZXhwZWN0ZWRMbz1yci5yZXN1bHQubWVhbHMuc3VtT2Z7aXQuY2FyYnMqKDEtaXQuZWxhcHNlZE1pbnV0ZXMvaXQu
+          ZmFzdER1cmF0aW9uTWludXRlcykuY29lcmNlSW4oMC4wLDEuMCl9XG4gICAgICAgIHZhbCBleHBlY3RlZEhpPXJyLnJlc3VsdC5tZWFscy5zdW1PZntpdC5j
+          YXJicyooMS1pdC5lbGFwc2VkTWludXRlcy9pdC5zbG93RHVyYXRpb25NaW51dGVzKS5jb2VyY2VJbigwLjAsMS4wKX1cbiAgICAgICAgYXNzZXJ0RXF1YWxz
+          KGV4cGVjdGVkTG8sY2hlY2tOb3ROdWxsKHJyLnJlc3VsdC5yYW5nZSkubG93ZXJHLDFlLTkpXG4gICAgICAgIGFzc2VydEVxdWFscyhleHBlY3RlZEhpLGNo
+          ZWNrTm90TnVsbChyci5yZXN1bHQucmFuZ2UpLnVwcGVyRywxZS05KVxuICAgICAgICBhc3NlcnRFcXVhbHMobGlzdE9mKDE1LDMwLDYwLDkwLDEyMCkscnIu
+          dHJhamVjdG9yeS5tYXB7aXQuaG9yaXpvbk1pbnV0ZXN9KVxuICAgICAgICBhc3NlcnRUcnVlKHJyLnRyYWplY3RvcnkubGFzdCgpLnJhbmdlLnVwcGVyRz4w
+          LjApXG4gICAgICAgIGFzc2VydEVxdWFscyhycixwLnJlYWRRMTRMaW5lYXJTY2VuYXJpbyhyZXF1ZXN0LnJldmVyc2VkKCksYXNPZikpXG4gICAgICAgIGFz
+          c2VydEVxdWFscyhyZXYscy5yZXZpc2lvbigpKVxuICAgICAgICBhc3NlcnRFcXVhbHMoXCJEVVBMSUNBVEVfTUVBTFwiLHAucmVhZFExNExpbmVhclNjZW5h
+          cmlvKHJlcXVlc3QrcmVxdWVzdFswXSxhc09mKS5yZXN1bHQucmVhc29uKVxuICAgICAgICBhc3NlcnRFcXVhbHMoXCJNRUFMX0VWSURFTkNFX01JU1NJTkdc
+          IixwLnJlYWRRMTRMaW5lYXJTY2VuYXJpbyhsaXN0T2YocmVxdWVzdFswXS5jb3B5KHNlc3Npb25JZD1cInFhLW5vLW1lYWxcIikpLGFzT2YpLnJlc3VsdC5y
+          ZWFzb24pXG4gICAgICAgIGFzc2VydE5vdE51bGwocnVuQ2F0Y2hpbmd7Zy5iaW5kSW5zdGFsbGVkQWRhcHRlcihcIkdGU2V0dGluZ3NcIikucmVhZFExNExp
+          bmVhclNjZW5hcmlvKHJlcXVlc3QsYXNPZil9LmV4Y2VwdGlvbk9yTnVsbCgpKVxuICAgICAgICBjb3JyZWN0aW9uKHMsZywwLEpTT05PYmplY3QoKS5wdXQo
+          XCJhY3R1YWxQbGF0ZVwiLHBsYXRlKDIzLjApKSlcbiAgICAgICAgdmFsIG5ld2VyPXAucmVhZFExNExpbmVhclNjZW5hcmlvKHJlcXVlc3QsSW5zdGFudC5u
+          b3coKSlcbiAgICAgICAgYXNzZXJ0RXF1YWxzKDQ4LjAsbmV3ZXIucmVzdWx0Lm1lYWxzLnN1bU9me2l0LmNhcmJzfSwwLjApXG4gICAgICAgIGFzc2VydE5v
+          dEVxdWFscyhyci5zdGFtcC5pbnB1dFJldmlzaW9uLG5ld2VyLnN0YW1wLmlucHV0UmV2aXNpb24pXG4gICAgICAgIGFzc2VydEVxdWFscygwTCxoLnJlYWRh
+          YmxlRGF0YWJhc2UucmF3UXVlcnkoXCJTRUxFQ1QgQ09VTlQoKikgRlJPTSB2M19tZWFsX2Fic29ycHRpb25cIixudWxsKS51c2V7aXQubW92ZVRvRmlyc3Qo
+          KTtpdC5nZXRMb25nKDApfSlcbiAgICB9XG4iXV0sICJjb3JlIjogImNHRmphMkZuWlNCdmNtY3VaMngxYTI5d1lYQmhMbll6TG0wd01Bb0tMeW9xSUVkR1Ew
+          OUNVbVZ6WldGeVkyZ2dkakF1TVM0eElHUnZibTl5SUdWeGRXRjBhVzl1Y3pzZ1pYaHdiR2xqYVhRZ2FIbHdiM1JvWlhScFkyRnNJR2x1Y0hWMGN5QnZibXg1
+          TGdvZ0tpQlRaWEJoY21GMFpTQm1jbTl0SUhSb1pTQkhZVzF0WVNCVU9UVWdZMjl1ZG1WdWRHbHZiam9nWkhWeVlYUnBiMjV6SUdobGNtVWdiV1ZoYmlCamIy
+          MXdiR1YwWlNCc2FXNWxZWElnWVdKemIzSndkR2x2Ymk0S0lDb2dUbThnYm1GMGFYWmxJSEJsY20xcGMzTnBiMjV6TENCb2FYTjBiM0o1SUdOdmRtVnlZV2Rs
+          SUhCeWIyOW1MQ0J3YjJsdWRDQmxjM1JwYldGMFpTQnZjaUJqYkdsdWFXTmhiQ0J3ZFdKc2FXTmhkR2x2Ymk0Z0tpOEthVzUwWlhKdVlXd2diMkpxWldOMElF
+          ZG1Wak5STVRSTWFXNWxZWEpUWTJWdVlYSnBieUI3Q2lBZ0lDQmpiMjV6ZENCMllXd2dWa1ZTVTBsUFRpQTlJQ0pIUmtOUFFpMXNhVzVsWVhJdGMyTmxibUZ5
+          YVc4dGRqRWlDaUFnSUNCa1lYUmhJR05zWVhOeklFbHVjSFYwS0haaGJDQnRaV0ZzU1dRNlUzUnlhVzVuTEhaaGJDQmpZWEppY3pwRWIzVmliR1VzZG1Gc0lH
+          VnNZWEJ6WldSTmFXNTFkR1Z6T2tSdmRXSnNaU3dLSUNBZ0lDQWdJQ0IyWVd3Z2JHRm5UV2x1ZFhSbGN6cEViM1ZpYkdVc2RtRnNJR1poYzNSRWRYSmhkR2x2
+          YmsxcGJuVjBaWE02Ukc5MVlteGxMSFpoYkNCemJHOTNSSFZ5WVhScGIyNU5hVzUxZEdWek9rUnZkV0pzWlN4MllXd2daWFpwWkdWdVkyVkpaRHBUZEhKcGJt
+          Y3BDaUFnSUNCa1lYUmhJR05zWVhOeklGSmhibWRsS0haaGJDQnNiM2RsY2tjNlJHOTFZbXhsTEhaaGJDQjFjSEJsY2tjNlJHOTFZbXhsS1FvZ0lDQWdaR0Yw
+          WVNCamJHRnpjeUJTWlhOMWJIUW9kbUZzSUhOMFlYUjFjenBUZEhKcGJtY3NkbUZzSUhKbFlYTnZianBUZEhKcGJtY3NkbUZzSUcxbFlXeHpPa3hwYzNROFNX
+          NXdkWFErTEhaaGJDQnlZVzVuWlRwU1lXNW5aVDhzQ2lBZ0lDQWdJQ0FnZG1Gc0lHTnZkbVZ5WVdkbE9sTjBjbWx1WnowaVRrOVVYMUJTVDFaRlRpSXNkbUZz
+          SUdOMWNuSmxiblJEYjJJNlJHOTFZbXhsUHoxdWRXeHNMSFpoYkNCaGJHeHZkMFJ2YzJVNlFtOXZiR1ZoYmoxbVlXeHpaU2tLSUNBZ0lIQnlhWFpoZEdVZ1pu
+          VnVJSFpoYkdsa0tHazZTVzV3ZFhRcE9rSnZiMnhsWVc0Z1BTQnBMbTFsWVd4SlpDNXRZWFJqYUdWektGSmxaMlY0S0NKYlFTMWFZUzE2TUMwNUxsODZMVjE3
+          TVN3eE5qQjlJaWtwSUNZbUNpQWdJQ0FnSUNBZ2FTNWxkbWxrWlc1alpVbGtMbTFoZEdOb1pYTW9VbVZuWlhnb0lsdEJMVnBoTFhvd0xUa3VYem90WFhzeExE
+          RTJNSDBpS1NrZ0ppWUtJQ0FnSUNBZ0lDQnBMbU5oY21KekxtbHpSbWx1YVhSbEtDa2dKaVlnYVM1allYSmljeUJwYmlBd0xqQXVMakkxTURBd0xqQWdKaVln
+          YVM1bGJHRndjMlZrVFdsdWRYUmxjeTVwYzBacGJtbDBaU2dwSUNZbUlHa3VaV3hoY0hObFpFMXBiblYwWlhNZ1BqMGdNQzR3SUNZbUNpQWdJQ0FnSUNBZ2FT
+          NXNZV2ROYVc1MWRHVnpMbWx6Um1sdWFYUmxLQ2tnSmlZZ2FTNXNZV2ROYVc1MWRHVnpJR2x1SURBdU1DNHVNVEl3TGpBZ0ppWUtJQ0FnSUNBZ0lDQnBMbVpo
+          YzNSRWRYSmhkR2x2YmsxcGJuVjBaWE11YVhOR2FXNXBkR1VvS1NBbUppQnBMbVpoYzNSRWRYSmhkR2x2YmsxcGJuVjBaWE1nYVc0Z01UVXVNQzR1TnpJd0xq
+          QWdKaVlLSUNBZ0lDQWdJQ0JwTG5Oc2IzZEVkWEpoZEdsdmJrMXBiblYwWlhNdWFYTkdhVzVwZEdVb0tTQW1KaUJwTG5Oc2IzZEVkWEpoZEdsdmJrMXBiblYw
+          WlhNZ2FXNGdhUzVtWVhOMFJIVnlZWFJwYjI1TmFXNTFkR1Z6TGk0M01qQXVNQW9nSUNBZ2NISnBkbUYwWlNCbWRXNGdjbVZ0WVdsdWFXNW5LR2s2U1c1d2RY
+          UXNaRHBFYjNWaWJHVXBPa1J2ZFdKc1pTQjdDaUFnSUNBZ0lDQWdkbUZzSUhVOUtHa3VaV3hoY0hObFpFMXBiblYwWlhNdGFTNXNZV2ROYVc1MWRHVnpLUzVq
+          YjJWeVkyVkJkRXhsWVhOMEtEQXVNQ2tLSUNBZ0lDQWdJQ0J5WlhSMWNtNGdhUzVqWVhKaWN5b29NUzR3TFhVdlpDa3VZMjlsY21ObFNXNG9NQzR3TERFdU1D
+          a0tJQ0FnSUgwS0lDQWdJSEJ5YVhaaGRHVWdablZ1SUhWdWEyNXZkMjRvY21WaGMyOXVPbE4wY21sdVp5azlVbVZ6ZFd4MEtDSlZUa3RPVDFkT0lpeHlaV0Z6
+          YjI0c1pXMXdkSGxNYVhOMEtDa3NiblZzYkNrS0lDQWdJR1oxYmlCelpXeGxZM1JsWkNocGJuQjFkSE02VEdsemREeEpibkIxZEQ0cE9sSmxjM1ZzZENCN0Np
+          QWdJQ0FnSUNBZ2FXWW9hVzV3ZFhSekxtbHpSVzF3ZEhrb0tYeDhhVzV3ZFhSekxuTnBlbVUrTVRJNEtYSmxkSFZ5YmlCMWJtdHViM2R1S0NKVFJVeEZRMVJK
+          VDA1ZlEwOVZUbFFpS1FvZ0lDQWdJQ0FnSUdsbUtHbHVjSFYwY3k1aGJubDdJWFpoYkdsa0tHbDBLWDBwY21WMGRYSnVJSFZ1YTI1dmQyNG9Ja2xPVmtGTVNV
+          UmZSVmhRVEVsRFNWUmZTVTVRVlZRaUtRb2dJQ0FnSUNBZ0lHbG1LR2x1Y0hWMGN5NXRZWEI3YVhRdWJXVmhiRWxrZlM1MGIxTmxkQ2dwTG5OcGVtVWhQV2x1
+          Y0hWMGN5NXphWHBsS1hKbGRIVnliaUIxYm10dWIzZHVLQ0pFVlZCTVNVTkJWRVZmVFVWQlRDSXBDaUFnSUNBZ0lDQWdkbUZzSUhOdmNuUmxaRDFwYm5CMWRI
+          TXVjMjl5ZEdWa1FubDdhWFF1YldWaGJFbGtmUW9nSUNBZ0lDQWdJSFpoYkNCc2J6MXpiM0owWldRdWMzVnRUMlo3Y21WdFlXbHVhVzVuS0dsMExHbDBMbVpo
+          YzNSRWRYSmhkR2x2YmsxcGJuVjBaWE1wZlFvZ0lDQWdJQ0FnSUhaaGJDQm9hVDF6YjNKMFpXUXVjM1Z0VDJaN2NtVnRZV2x1YVc1bktHbDBMR2wwTG5Oc2Iz
+          ZEVkWEpoZEdsdmJrMXBiblYwWlhNcGZRb2dJQ0FnSUNBZ0lIWmhiQ0J6ZFcwOWMyOXlkR1ZrTG5OMWJVOW1lMmwwTG1OaGNtSnpmUW9nSUNBZ0lDQWdJR2xt
+          S0NGc2J5NXBjMFpwYm1sMFpTZ3BmSHdoYUdrdWFYTkdhVzVwZEdVb0tYeDhiRzg4TUh4OGFHazhiRzk4ZkdocFBuTjFiU2x5WlhSMWNtNGdkVzVyYm05M2Jp
+          Z2lUbFZOUlZKSlExOUpUbFpCVWtsQlRsUWlLUW9nSUNBZ0lDQWdJSEpsZEhWeWJpQlNaWE4xYkhRb0lsSkZVMFZCVWtOSVgwbE9WRVZTVmtGTUlpd2lSVmhR
+          VEVsRFNWUmZVMFZNUlVOVVJVUmZVME5GVGtGU1NVOGlMSE52Y25SbFpDeFNZVzVuWlNoc2J5eG9hU2twQ2lBZ0lDQjlDbjBLIiwgInNoYSI6ICJhNTBiYmNh
+          OTc0NTlkNmQ1ZWFlOTM0ZGRkZmNiODNmYTg1NTI2MDk0ZTI3ZDA1ZGEwNWFhNTcwY2MzMmY5YWNkIn0=
+          PAYLOAD
+          python3 - <<'PYV20'
+          from pathlib import Path
+          import base64,hashlib,json,os
+          root=Path('q07-ci/android-app')
+          data=json.loads(base64.b64decode(''.join((Path(os.environ['RUNNER_TEMP'])/'q14-linear.b64').read_text().split()),validate=True))
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          core=base64.b64decode(data['core'],validate=True)
+          assert h(core)==data['sha']=='a50bbca97459d6d5eae934dddfcb83fa85526094e27d05da05aa570cc32f9acd'
+          path=root/'app/src/main/java/org/glukopapa/v3/m00/GfV3Q14LinearScenario.kt'
+          assert not path.exists()
+          updates={path:core}
+          for name,before,after,anchor,insert in data['patch']:
+              p=root/name; b=p.read_bytes()
+              assert h(b)==before,name
+              s=b.decode()
+              assert s.count(anchor)==1,name
+              v=s.replace(anchor,insert+anchor).encode()
+              assert h(v)==after,name
+              updates[p]=v
+          for p,v in updates.items():p.write_bytes(v)
+          PYV20
       - name: Compile Q13 writer audit candidate
         shell: bash
         run: |
@@ -2712,7 +2846,7 @@ jobs:
           exit "$rc"
           BASH
           bash -n "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Android API ${{ matrix.api }} verify 253 integrated and 8 offline
+      - name: Android API ${{ matrix.api }} verify 254 integrated and 8 offline
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -2725,7 +2859,7 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: true
           script: bash "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Verify exact 253 integrated and 8 offline native test IDs
+      - name: Verify exact 254 integrated and 8 offline native test IDs
         if: always()
         shell: bash
         run: |
@@ -2777,9 +2911,10 @@ jobs:
           expected.extend(["org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ReadsConfirmedActualOnce","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ReadsLatestCorrectionWithOriginalReceipt","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14DeniesWrongOwnerAndRevokedPermission","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14RejectsTamperedReceiptAndHistory","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14RejectsWrongProfileAndFutureAsOf"])
           expected.extend(["org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ScenarioReadsActualAndDoesNotPublish","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ScenarioCorrectionAndMissingDuration","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ScenarioPermissionAndWrongMeal","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14AggregateOverlappingMealsAndCorrection","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14AggregateMissingInputsAndDuplicateSelection","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14AggregateUnconfirmedAndPermission","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14AggregateRetainsInputProvenance","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14AggregatePagesLongLedgerWithoutSilentTruncation"])
           expected.extend(['org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ArchiveAtomicReplayAndHistory', 'org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ArchiveRejectsTamperConflictAndDeniedWriter', 'org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ArchiveEncryptedRestoreHistoricalOnly'])
-          assert len(expected)==len(set(expected))==95
+          expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14LinearReadsConfirmedFactsWithoutPublishing')
+          assert len(expected)==len(set(expected))==96
           s=s.replace(a,"a=check('integrated',(old|earlier)-{legacy}|{new}|set("+repr(expected)+"))")
-          s=s.replace("'additional_case_ids':1","'additional_case_ids':96,'q14_cases':30,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
+          s=s.replace("'additional_case_ids':1","'additional_case_ids':97,'q14_cases':31,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
           (Path(os.environ['RUNNER_TEMP'])/'q11_verify.py').write_text(s)
           PY
           python3 "$RUNNER_TEMP/q11_verify.py" | tee qa-results/q11/gate.json
@@ -2792,7 +2927,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q14-v019-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q14-v020-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/
