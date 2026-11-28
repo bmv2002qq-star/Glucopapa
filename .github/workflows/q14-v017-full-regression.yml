@@ -1,8 +1,8 @@
-name: Q14 v021 approved UI read-only regression
+name: Q14 v022 settings route regression
 on:
   push:
     branches:
-      - 'qa/v3-q14-runtime-v021'
+      - 'qa/v3-q14-settings-v022'
     paths:
       - '.github/workflows/q14-v017-full-regression.yml'
   workflow_dispatch:
@@ -2945,6 +2945,145 @@ jobs:
           assert not a.exists()
           a.write_text(d['html'])
           PYUI
+      - name: Install isolated Q14 settings route with native owner confirmation
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/q14-route.b64" <<'PAYLOAD'
+          H4sIAAAAAAACA+19/3PbRpbnvwLLdya4JiFSX2yLEqSRZdnjGVtyIju5rSilAoGmiBEIMACoL0OzKnEml9ub2WTndqp26m4n2bm5X6/K49iJx0mUqvsLqH/h
+          /pJ773U30PhCSs7MXtXuxFUWSaD79ev39fMaDWA40w/CeKalzWjwz/VjFvqWp3UGvtYeuJ5zP3CYt9G1/H2ms+M+s2Pm7MRWr9/aiUPX36/1sIH4UW39ZGd7
+          a7v9M2immdqdzlvzb7IoDkJ2m/k2M2yrHw9Cpg13fU38i0PLjyw7dgNf71hexKpDp11fTRvgv5C9N3BDptNYwKQWsXi7o+/O3Ll9G4jbVhTvztTw58b2zd2Z
+          anW4O/NGc2Hv/vatzXt7j7Z2Hj14sP3mw81buzOjLOU+C3tuFMHoke60a5yDbJNDEIdt2oMwZH6MjSZNa/jId+OR0XHDKM7RsLvMPtAHLklOt6ummZGl5PfR
+          3b2dh+v3H+xt/Hh9604Ju1IQthFhPyNiHlEhLV0yST7Zya/fe3Nz/dbf7u1s3tvcKJMATs91zN2Z95oL9U4QOHWiUt+dufro0d1bBujHCXr4Vc9NKtW1XjX6
+          gxj0EZ/0mdDEzubDh3e37uzsvTW/t/321uabe3e3Hm5uPQT1ZMngP9E9OPJZuBH4IMIec4BQHA6YpN0Pg47rsbt4XM4/OTaZphT0m+zQRT1T71D8kLTDwON8
+          g2HFYMjR26ELngC8igZ20OuBINQ20ybiOqzXD2KwjpOfshPo5U7hsG+deIGFtEskKgbjHkhzB1LZc3yE3RlUHhlCKWfKgKDyAZs0nGJQ0IRblDwZDEKby4lr
+          9P761qP1e+hwU8djnQ4QdQ/ZevwotqH/XR/U58eGHxzByHHAo4deVekIMx2BjdsBSN6fqWkz7dB19hlGqyRS2Z4VRRRqwOh3hPpuUjudk+gyD9y8dadzq/1j
+          +lrjx/uhe2jFjDzgvQEbsBZSkSS20Rbvwih+/Aae3PWrMm6pHTF6mmL0W6617wdR7NoP4KjeFYOBM9xnlrfejoKwH5MJinn+6CfWoRXZoduPcaSwY9mMQi/6
+          OUQY0oIeTQ63/BNCbRyeqFFVxgnuJR7z9+OuaV5bUOQ7OThzYRjMp08dZ2gUcgFRluahaDBRmHJQaFKzrdjuavpea/PYZiSJqsp0mTnGIGcyuDc3fyLiV7VI
+          +Rxp9gPP00ErByw+V3J87kqP6v/fiYy4oWNGPHTjEzT1vmUfWPtMC8J9Y98bHAR9q28Zh/NGr9HY9Xd9t4cq0iA8hYHrGFa/b6yL7uUnPRbGYKtesF84H0TG
+          zYHvQDTMnzli7QM3Nt5mbbAaCgRvciO9UMuoDxl2GlHpdlOavOWyo3NOb3gu+GvS6GdgEIYbGDdPYrYehtbJXR/UATJnVg8ll4kdUmYt+UUvOLwHf1xI8uD5
+          YTGsTGmLbgYq5AGGf8+HklA7hAm0xETWTH/gecU2Mj+9cW68mkTB5unVQqttKaZQ3t7TBqEH4KAbx/2oNTu73z+crwNSMLzAtrzZ3RneIThkIYRc7m6BvwEC
+          jiFGWIfM4bHeZjvoAS1uXGtVxVuiAcjOmNJJCVpc5mYqcx0M2nNtmg0Ah5gdq9ALuQENs1j3rR6Tvm/SocgI+swH13Tas/8BT6NDtgeQqkIEC5YDxKvGIGJD
+          MC9gzXkItPWqgp6EUk1FqTLm80F3ZyA+Djy2B/yhiPcOm8bPIor/SYsjAhp7+wCz4mjvsGE055I2KhodlQoaHGvQY3qZOOWp9Axqcx/keWSdEM9bFubk+8Ti
+          HX5cF3Oqpec5EhITq9KJjQCwMEH23EnxmQ6ZcYKL5NhMGDantdXVkw/DQQSoZd2BHAb8iFkabdfnpuR56UkCpzLaAHSpDnssinDSHWA16haKj4G/7T9yH3bR
+          CNQwL/+5HT3jlpdMk9h//NiNbkGADIMT5uCP20Qf2j1+rHrhJfK86rAcQ3GmRG20HDLI0f6PMjwV+42Kh1ABIYRjD7zLJGLFNmhTTuAzdKoQLM1p3QwAGFt+
+          dQhzvCS7V4cJIcTny4JD2ak6Kh3e0xyKM6YScyDXAKwAncRdN6oCcIgfurEHuG1m/PvxN+MX42/HTzX4cjp+Dj++Hr/Uzj48+2D8DA7guZdnn6LTQrf7XIO6
+          0OQkOAotHwSRi2Z9cxDHAbr/+HMkf/YEqL44ex8Genn25OxXQHe4V9urr5I8Muo1hXqvXFGVuGYcgbEFR2uGA/AnpBhudK3obTp6O7AHkQ5lHxU0o8nsbbF9
+          K8veZ8CaEEWWKW4RI8PmcbNkzip/piMSfr4RP45jb/u33Air4XsuOBN4G2o9Q8MUVKqZo2i9yypLxUEAZA3lQF0E/SOCUBkENZxKdFl0dziLen6UUaFyoGCY
+          Udx72RiDNnlkioTLTTA9eWTIvoiZvJOcdyKy2CGouelbbU+4QrYNRB3QPJSn67YNdlnmddSE8pYfT27VhmR7sMXioyA8uAeVYlQyGNToIgdJhkoI9dxj5ojh
+          EMybCvAy7t/9T5u39ja2qUrf29p8Cwq89Xv3tt+eNPMNy9+GFMotPFofxAHqDmCBd1I2OMhzZ9BHXHZ/4MVu32Oip55fdRmpajhSkZ0ZEKxuZeCeng+dmSQJ
+          9jbwnG1x6FHooQQRc2fgVk1UXK0ivl2ryjBYIvaSoaj2QKMW/V9noBLMXJ5wBJU1A7JKEN63XP92CBiGB5grV8Rpo8fibuCYAODubD7cnUlPAKpTqg/ThN+T
+          EhBPOVoJa7jgA6Bothv3PKptHj28Xb8B3+YaDVwj+CkuIFh9XKkrpYz/dmc2LLvL6miVYQBktDiAg35Qp9IUyU7ry225vsPsAUCRk/qDANDgiaTisI4FtlaP
+          Qlur+BBMKssaLxD5oYEfWR1Wd33P5efiE4+Vn+qgeDOEIFz5YIuZY50g7NX5aqY4JhFy/p9AgAkKPTo6mgVcPdtjlle3kqUCg8u2bIGlJMyer6q+B6aS0dVC
+          Yx5+gRG1XcdheI71+vHJfauvV2tlhZOeHNQb1TxjowlebDlOSXWui9LrkSsWbCSQBHt9AMcRhm/73klmQes8Yrk1IIHIKfYnhBX8p+QD8E/zKJM8hH1RgjjK
+          8IArdhBMdHScaQj9gQUlRCZCJctNZiY7TUpaaVWWT+lraTIsb5DrS4OuGTYWVt4D5mMUhJzPEaqeE8Sa4bE4FxGgEAKn7MsAWi2cDVkPpl+mm2kKvWjnUqXh
+          Px169y1cnodqby1ZGsBpGKi6O2Ew6FfXxAikTDcuMuAUJTHKWUdWoLLUEjqeZgaJlIf5YtawvSDKwDdJNqeZdHEIYwIuDK1ccgIbl9w1PAJlywp+QtHl70PE
+          Dwe7M6srXZD46grkAUuzu1YItgWnBnEHfV8cx+IXDuIEMTtD8LS52cPBI9eJu6bDDl2b1elHTcOCDsBYPYJUz8xmno4deEEIJ7sMa2qFlufud2NsHSPIXx3/
+          4/jrs0/GrwB+fz5+Ov4OoP7/+UoDPePH+A8qzh+/AOA//gIqgBd08Dn8f7Yyy+nAtCluw5dWGATxsAMj1jtWz/VOWmREtegEAG2vPnBrkeVH9YiFbmeZ+Gxd
+          bl6fs+bnltuWfbAPduI7rcuMdRY6c8tEJzrx4y6L3KiF4Xy5Xt8PGfOx2zX7WhN+9wZQeLYuL85dW7rWgd+YL1qXHZvdYAvwEyCZvw8H2tevOXPzo78ZtoPj
+          euT+HAy51Q5CKH7qcGTUDpyTYc8K912/1Rj1IEjDr2Mu8db8AljusjhrAc5a7kMIRApNY24RzmnGDfqYgz+jLq1dJMS0hmYspce1fnJGSAAqQ11Moyrm7P6c
+          tYwb1Kk5TA81jWs4zDJOsd5lqE441lyUrBnIp9YYdecynRqLCvuNUcSXDqDaZp4D9lhzwHhcL8pwfB27KDo56roxW+YCazX7xxoUoK6jXbZvOG3nmjhRDyEw
+          DaIWzTeRkbHEx3d9Ic7GKJGBsUBya+SmtLA4inqAY2sGiWU4XVDXbxSFAhTaVMLVXMyctWjQgyFPSC4t1++CBcaixVDMqpGfBRe2IgTOABlgVSiPy4WYOeJj
+          X1tspFMnEloT6QBAAlDR6gd05YTEIbhdWOgfC15aHSxU63hxDGoIznvumJhJ9ugwGMRk+POpapqNeWd+aVmcqQedDigbG8ixIHtRpTIM+paNC68gNcmmQG6i
+          qbikgAIs2ISqGyGaopksWW2nvZi3blUI8zf6x6ncyJC59EYGsg/VawTYCabtseNlC0KZX4fRe1HLZiTPnw2i2O2c1EW4a0UwJ1ZvQ9EGLC3vW/2WwalBAs0S
+          m96zZKiE2DL2rx+F8Bv/jAw/gPqLDTOxbJF1mH1hz7me8ZxrPLbQUHl75x4EwQsU1BMdcz4wwqu0cZRMdx8S4jL+qcN0+rg2CJP2Bj0/aoWsz6xYn6+BSiDw
+          6Y1asxNWq3yuC2oAIeeGIEO0h6pX0xGNHDcZkkrnDPNzOcXPGUuoFt4X8q2/P7Gz7eHV+6Yxj/zUrh0e1ZrEjYgGYIOuBZ/+oAfubbdiqz3wrBB/R8tkrHXS
+          LWQSri4y12HRgMFIQlDhUHB4HSwzq6alJTykaFmkGwQdHS84anUJyyciIz1CVKX8YHRcEJDUUqPxH88hnnGtRNYe2wcEmbXkrDkquuMRSHKzKGJu3qQkUQ2k
+          5LfaDIopNpReAXXUzLIcjVdlda4fztJcI5USuJgSiDL8g4BoiaJOftXqgZw8Jm05JJEsQoTKcOJZUVy3u67nSKZy4zhW1GVyIJ7wqwmJZI/GUI3S1xcbqH+r
+          3x1y/kkRQimU4jNGODKoKBsqeZ9HKJQrFnZiPiJCqKbRWezc6Fwv5BZKCdPzP49XHbHB5jW8eLHUi5uL5cwK4aMwia10SM1xD5Mpc6/TjOZcLite7jQ71zoL
+          +RkuZNk/z7eNpbkkzE1zZJUiRRqFxDXCWQaW8Cnb17mxJ1iPwmUzZ51ozlXeUzG3YbZTgzeQM8nzLs4aZMVDRc50oDQAKR2KVJtcY7IVR0I5q+y7WQnw6FqS
+          knMIBeLtoB0HMQhK8aVSqchsJAxESQX8yDzyKLHksNh4JCJVxvsameiztJA3KVEBSCVC6KRhPKvNvMlQgOIfJJIwFjl6MZtNuQHPFdEYJ3yVkz9PILxxWZ4b
+          EV4bWjZ6Vr1ECzICz/Ho0eRpoTG6jBdd1UCUETBJ8bK4tDIsAIGycdL0CpFKCf0LckSB+TWJi3PoNG8uovk7uFj2btIpB0EoeDheAdtfIHBl4pWW+aWmMWF+
+          hcTlxCUlwshx0lKr4I4yVfN8afknR1ATsFGMiFjVhLAGIO9Z/QgwiPiSYQJjzAhK89hR/d5jnTif8ECjCsoVEZXXGRcIUHF3YikkldVojN7h6OPdxDixcr7E
+          t2RAWB39qMcc19KV+nYRknd1SFVvwhyvaLkPTa4ZM2FW4k3S2NximMd1amwjfx7hJhBqMoiKKL8MzsyniLgEmefrixJhJSBIQbF8cMllGR6k7UPDPPl82Sdp
+          zwvDL6N0ZIUScl5emltcbDpAHdiHlBecW+RMqjyKsxIUNQ5+hti81VRr8OVU/WTnamFckGOiZcVSS8q7HAJYLF1DyCz7QMnEcONAEjOuiwCVi9pl8CkDEqlI
+          tMLvAxCpe9QLAhBFefcijhVFab7+U409m+9DyBaZAkktfXEuvHR8x7Fiq442AnOna0nvZqrJTqezyK4rQQlFyW7YbAnNCAnzix9DNYGQI2oFJFaEmhxo5GaW
+          xSp4chVgYYt2WQuYpBaBWgYF8YzcDV3/gM4ldslTbZLfc2gbiODGRpBJSb5LvKzoZCLwU1QBTg9o23cmr2ZXXRJaIhMTzYssewmDL3NwHNdzAa/jnzqtjPKl
+          y3SyubKwwTuFwdFfYpXjehnoaSyfi2qIB9fvBKo6l3ngSE+WgV8cL4dL0+YlKInOOkGcrwVwKJKUUBi4nqzI6Hs2BixiclZcY8m25q1OQtwIDjKeM9dcWlpo
+          p6fprgOYSKaKb86350WbkFlRkERqCFVLc0uZnJ+sTR30cTc7O8pY6rxqqc1FaV4cymEn3B7mxcM80Nr1V2b5avrKLL90gCvTqyuYm+kCAy0ir670V8e/Gz89
+          ++Dsydn749Pxn8avxi+1WW38z8peHbGaf9gwFldm+6sr3ebqhZb1od0KuDjf2W3uzoDN4FUDUuXq+Dfjp9D327NfQu87t8WeB2Cazq7w9cKka7JuuDvDb3KI
+          LEB+eFkCL5vAb94efmPJVwdJRhHDdnz/wswq7Q56BUN+BbN9cvYrbfwdTPgl7sg5e39llncHWQG/nGk+iggzN4NjvAIimRFH4RBHSKsrHMpDZMycXh3/fnyK
+          soW/nwpBqeOOn67MUk8QCuXX7KgorICuHmu009+kHf+ug4T/YfwKyL4EcXMJcrJnvx5/c/bLlVneq9D75ywkrn4Hgz/RQBgKjbOPSnU4gVIfaiPX8gSx8XfQ
+          +Gvc2XT2qQZc8BkjP59OpICb+Ugx/0Lm9/HZr4El3BUGfZ9CXzC9iX0HvnUIqBEhdp4CMPECeSeL/hAYAwNN6cxyMUs9zwovAH9Q7ZSnUGlpyS+8t4QzDkAP
+          dUNE8KoVB7Xc9EifHnPaJ9iWFzh1usBFV/HmhIpzJ8b/Exh9BdP/O/h8kdsdN34BnM5lfSmFm+RSAD1WU589+1VLW+EBNjOcuBlkNb3bCoMENkPRIA2ixPtA
+          2OrkpNvS/u/7v5EtuQj7GY4SockfRZn1i/OgE/mDSqT4g2qWZ7/Uxs+KtpvaP7D7URJGVCHQMgWQ5XOQ004cfsLgyvRBF6dZ1ZzmB5JEKIlLYdAukDbeB/Wa
+          Y38mvOEJxi5tY/tm6bzsoF1OuUiflqMlW/0w2Mc4mapJHmlboYykZM5wKicHcnQMEV/Dl+JeTt6X3BVAAHRvZI9Zx3AMgJQSQVU2cWFbcsm/T55S4gIoGDEx
+          3Lblx4lQhMhk2nnJL1JDJjgdfytNmrfJ2zThQMkJz+TSiCclKE1Bz2nPDoi1W5KtxOzH/wT8fHH2PkSsr/i+VWHhcOAp+jNF+T9NSloiAE2PRbhrIE4jUZkM
+          ZXTKNs2ZYWmmn0vk+0VOmJlxqFBK7c/FoHRPHCwkX+JiE5fLldzL+O/V8T9i+jz7BUjjlYb5BxLsMxLdB2iaeOAD5FLjuQlM9GNpnhA/UKjQ8zm6MMwGvPp9
+          xbyfGoKV6HBfYUXhghb84TfCNcAGaOAAy+YXGlrz+vXUn9zefsGP/kB8nYrELVSKTCArX2kCL6CwAa2UCBu4h35/RIYRPiFmy+ysVlxqFvgnpRIQRF9SKrUb
+          +fVXPFCi7Y8JqLwYf1XMQZ3kll3hqsnvczyJxLdhiXvoVptzDZzCS5DIh5DCwSE1VAqZOjkp5vVTYojP+0upypqG+8q/lfjnBRdCISAZPO2IpcokzdOKgeTJ
+          DnoAalzh4SJhAoCjAZ8RHXTLNHUC0NHoPmWQs2g9xdhT8pPtnZqwiRbPURvM7JSbN2oJbR4hH6I30hIYDISLRIHPiqbMR9n4V7FoFDlwmMhMVgegl2eglI9U
+          S32BhnuetResuWBRORVx+CMz1DcpIpJmIsz5OTT4tYwW4FRoWn/HKxklFCDY4CEXJ/hl1p5mhUFdNADjekZ0sQCcbToV7OOUXiLrShSWmh4UkmDO5GicElub
+          kGc1ebGHXIRjjfFnQnJ/EgBFQBAVoeAwO4PeBPwj3JJadl3cLayaf+Kl0g4S1/wn0jqo8+y/gCi+nS6bjIuqQ4mdoVNiFnkeht2PCH9+itEoj0DRll+Sx30x
+          zThwW7EQiYDiK3IlHGpICgwZGI+O8zVZKPjYi8R/0MnRf6B65H1UpuWCV85w0CFyVQFyQ/dIskk1QV9UtqsrdEVKwhdcOcHqV2wUFHNJyjP1YQ78iQnMETVK
+          YjWfwwyeSr5whaFsfAEpMgL5jjA4yeFrSE5PySM/SQ1cFCeC7e/FPT17Is/w/8D8hEJXWc5aPOf2H0QAxjjzLYW2RP7ZgJTPUpPmIJCmWPY4VBY9wB17LgpZ
+          7sDiCw4fCXAggCThBUynKWLsS7+kS4GT6rTZ1DZn0VaoTla91bY8e+BZIo2nnqnUCqrnwVycuGCUGaGA38BojiMKJ1vc2FioWh2H0/o9zx4oSly14r7/Manq
+          aZaWWrbLzrhnFdEXLRYUFQLo4otZDkxytPosreYktVyhiCHjlDbFfivNFOt4lQy/3y5PB9dTTlU4w4NbwiXZHCeDHTWdEpvIWh/g5AkYgACqKdH/RnHyA4K/
+          gJSf87UnQYXHt+9IC69wL6/AyqdKf2LnG+ydQcrZCaE9PHRxt3BeNC8IqHxF4ws9nRJ4R0eYRUR+StxzzhFLfJ2ufVyczc8gRj9Dg8isQmH8z7CJ12zJ7rNs
+          /lZ0+ZgGfpV2W03WJ7W35kHgf4QA9JwWa14Sgsdhzp5Ui5S4Nb4Awb9KM6Sczq+zVBD+UtQAuUCYAYPGtUohqg84zhU3UdJthJSGuFq4qPjws+hmE3A36meL
+          p4Zskso7Nr/d+Z7rH0RZNAwjfopq1JC9JBfBsW8ySVYNWZQABKlC/augC36RhZZqqSLit3HyGIZ+yQdWY1jpHNM18WJYE6AMYgqWn4Hn8iypjvcqKSi48D8k
+          3WG5iFb/KxJbbmRNWbsvI0ewAEEpBIMkoT/nOsbbVWGMT2jdDwvRjGsIoDnwMnLC60EFEC41k66pK1DhJSrRczNUwuAIEwdeJuy4x/jAEDgRHJQgU7oAoyC+
+          NxpNqtHURftsCvwNTUq6wCmx9CnPmdJZEJy95DWLiAxkQMpSTZZbsfaiVAMqoKVVS7W9E8TTi5bfSagoNUWRBC0UQfe0Fkp+dv+iUl3gle/nSQCn4JcT7efJ
+          asZTKgeFSJUbn7+E7+fD4b9mQV/ngv4Xggn/i1/9upCgeTZ/Qkv1H1CSgZ//lX7+Zwzif+VyXSK5bty5fyFhotN/k/BF63IvJb+YvD+iivt5CgP+mmXbbMiQ
+          a3VYfHIhAT8nGEkJjESbW1CWgPLfq2DFhfkLSZcnNLyRjRelVNCf/T0IjCqpEnFnVpFQ3CIsfJhZC/mrF+w8F6xSPnxIUfRrLB3OF2rmWnIBSP8g3kUBGTKX
+          ELBYgOj5lNd45wsZZElY7AkZ+wuqzrnEP/lBxm80r3EZ/3eQyd+f/QKROSV7qsBwr8WfYcV5QPGDuN9oCnD2z3hFT0v3gmAldWFj/iNeCaGLDrSlKbnI92G6
+          bPGDoG9wQf+OgBi3xzRyXMisTzNXClP0JgLRD0J+o7kk898v6brdD2L+VxHzHEfH6/x5EesPdi4E2H4hEDGtRPwQiotS5aj4+Fbo9n8Q6F9CoCK3/W+UiFwI
+          e20A8QlJ95lc0P/3u5rzOpIVyey3xTV0kNWXkPjpWhxuKX3NSu4FUSgHcLRIjNewPi5cwvs3pIrZgZe5EoA7x2mX+Ap/fA8cqgwiuqvJtePK8q5vB34Ua+2T
+          u47pOuaqE9iDHvNjY5/Fmx7DrzfhnO461aQxKDgy6VlTRicMenrS570BC092aFduEK57nl65rFx80OQNDZVqSos/O9zkj2k0Mo8jgjYewxtTrF6fP3lw1+8M
+          fL4jI2IxEtWBXI1fEahxpfBn+XDiIHYTGmT50ityu3+lWuO3nExsxElWkF18mF9skFK38FpzRRK5qvPxTdOsBAeVtYoGf1vpMWH5eEJ+bVUUkjCT9RjU0R7E
+          TK+kZlGRE0paclvgR+kgtTPw5kKx8aF4khsof/LfMj2rKBFhyIQQo+QJnSQ7VC/eF7Rp2V2Ur7mqCrsy8A/84Miv1CoTbJKrVyOb0ivpJZxKNcOqGLPAFO2u
+          1GF8m5ni3RM0HW4KMSPa+OhK+mXiY73xOVMR07kt0WOB6RHFOjDCH2kp2pIRjVL7oA34Jl7GCjqc+Bp/hQHqLaLH8FWuXHmnkl6shlnTRoHKu4br297AYRGp
+          n/F7k/jEOXEf5mrSCGu8BX9ivDBk2cqmB7c7Jp28ZJrYi07jUz75uaqiqMrrXN+S16fUGIjbTp7LC0tnHwk7FD4mxwbh65w919FANO9U1D3nIIN0swn8UC7s
+          V96tcrXj6xBUZaty4A/Lr0CMr+Rm+vgxqb2qjE97PYAFbkzUFeyoGGioIVgefRpinwof9soVfpDvCTFNhQvFTulopYzrirKfXyxXld6ZAG4tb8ZQz4CKXiky
+          H3+D999UciMPovKhH239dGv77S0g/Whr/a31u/fWb97b5J3FYwWpIXciQY5upgFywvXpacDJyfQemEKLP1vqcuNKbkjrELkpPylJW46zeQjzlg+5hW60HaZS
+          Y3jYXKUPAy/Mwuct/hwinQKNIMSjSU6KlYrSAGJJ/nTm5hl1Nb1kH3FKSm6NBWoh63uWzTbwjseQ+bphGO80F2vzjdq1Rm2pUWvONd41elZf981VJTHh7Xtm
+          kjb5s4JFttUrACEwM8UuZJlJbQhuYCtu1BObET4STo4Es9O/WrnqX62I7bqVZaKVbUFOitzi83aZ7+hIpEYN5WOvaTJogEpWF1GcPy/Z5FITx4gZelaq0qSa
+          +VViDbbn2geYEalZqvZ0P0KpEYluelVInz8wm2eYKj0xOw2sv0l9Vngs3lvwhby2QptIXtDWZfj5If2l6/1oQRUpDJ5dMFeFlPOSZMV/lmSrdAb87R1pzhJd
+          0qQlHvcNBx8/5p+GTBv0+fjxJY7K3Ig/CVQ0whQcVZM+9FO8fgS6Urrnv4BAIp3yIeSTEqempOyNXxgAX9Kth4WgCXA7lRwSVnIzcQkp6UjDh55mWEd/wm/m
+          6jv4YbhODT/frarpt4cyhHBD04OoEZ5wLMNJdK1ILwF90l9UJzAiMCKmN2rzVTEA6kGQz9nQZ+LC/ZNy8xEi4DfYQUGdM5s0AANrGH6RdynxVComnwIA9O8z
+          hWVOToV0JEQBoum7CjxHF4ByWRMgENjSKleF0kQyXo8pSMCf74tnKryzMFD4LqqGot/TY/Ay4UI0hYHp4ZMQwXSKCqjLJHryfFhNhhjV5hYbDewuA5t8Cmym
+          YJGPQBUFi3iaM9iewHrCIDHVAY7smZnUlz1PT/TNFFdJtynpVy2MBn2ovDkaE09vjnS1JuJoTfCgQreMSnMw8BitUWGwepzm80tSJhA9RBhKJICANot3CRUr
+          lIwOCFI/NlePpZ1U1zhSUxFSDkJcYEg4g0M9fkwDmiafKcdJqUhLMgYh0UqtRIwo5mldJWLJZJvzOa0q8e97yQiHycz1HN2qA5K9pklKzU/Jk/aLr72q4UBp
+          opLJKVzjj0SBiVUebG7durt1p/L4sSivQoO/uelSWlrJ0DYVwU1650RpMlmW2SmbUVKPlFwsl7qJYnKTuPls/CXda8Z3ZhR3a8nFo4oMdpMCT5rQBW+vqxZ6
+          G1bae6I2zIw21KPrDx7c+1s8rA5diF5aUpPTazLoyPeTnjr27btbd3d+vHkL6uvQ4IlizcBnZPVxaFN5qD/UX+o9A3jpJdkUT3ZRaamEN9a3Njbv3QPK0PG3
+          fFuSevPSafLmDr5Y0cqS5+nnZaYf2dWoNr9IqWDS3EsUXdIU6gKRUFZmxZLcyix/mgM9sX8VHyUdgwLkyz9/9BB+0POq32suECn+CPUHLIwg9ES4UrbegQG3
+          ldc00i5+MDOx/jrs1qLavvoKHXrzC7PpdYsmvZBrELueAfFHvFLTsOKg59rGOn28yfAFTL7NVnT58pn6Kr5YczX/KqM/8xVBF3050F7yWiA5CxS8zg+qbyFB
+          nnBByCw81D7HOA/85oTH1Ysn1atvSD3Jv3XokJ4CiAspyqvmcOzMihTiNvGGB9rL3OsXnpyOhPgzh8woeSlm/sHu+KKCMN58bwBlra6+wE59gSSfVFkE3525
+          FwT9n+INJ0WecCd1tXS8LYgJeiJyhKD5dsqLEnX5Qj/zgiwlb4rNMMQjdqmU+FPzERIkQ06REpdpTZVprrk6s3Xf2cF3lGGKNlz/MDhgetmbaHOKSOJPqSYo
+          aCdcv47kLzwHlIt869MksZw3T4r0RbLMd8wdemq74Vt+gHeH6NWrpeEDz2GAMHY2N7a3bu0YcbAFXSJ9sUA31JTiuERcySuscj2Puq7HZGVYJkf1ncQiA9JL
+          NmTegyZXrhTmswKzLHvrCn+tF5RSjPX1uQaWbt+H69FU65FpEficMrHzDeRqc5qJ5AYVble7cNgSd9lV/9IhSb3X8HzfGEG0x9caDfnbQSe9QWOUvKhhZvT/
+          AHVFw2hYewAA
+          PAYLOAD
+          python3 - <<'PYROUTE'
+          from pathlib import Path
+          import base64,gzip,json,os
+          root=Path('q07-ci/android-app/app/src')
+          src=root/'main/java/org/glukopapa/v3/m00'
+          tests=root/'androidTest/java/org/glukopapa/v3/m00'
+          d=json.loads(gzip.decompress(base64.b64decode(''.join((Path(os.environ['RUNNER_TEMP'])/'q14-route.b64').read_text().split()),validate=True)))
+          def patch(f,anchor,insert):
+              s=f.read_text()
+              assert s.count(anchor)==1,(f,anchor)
+              f.write_text(s.replace(anchor,insert+'\n'+anchor))
+          patch(src/'GfV3Q14DiagnosticPort.kt','    private val archiveDomain=',d['port'])
+          bridge=src/'GfV3Q14UiBridge.kt'
+          bridge.write_text(bridge.read_text()+'\n'+d['bridge'])
+          patch(tests/'Q14MealEvidenceInstrumentedTest.kt','    @Test fun q14ArchiveAtomicReplayAndHistory',d['test'])
+          a=src/'GfV3Q14Activity.kt'
+          assert not a.exists()
+          a.write_text(d['activity'])
+          html=root/'main/assets/www/q14/meal-absorption.html'
+          assert not html.exists()
+          html.parent.mkdir(parents=True,exist_ok=True)
+          html.write_text(d['html'])
+          patch(root/'main/AndroidManifest.xml','        <activity android:name=".GfV3Q12AnalyticsActivity"', '        <activity android:name=".GfV3Q14Activity" android:exported="false" android:configChanges="orientation|screenSize"/>')
+          anchor='                    val q12=GfV3Q12RoutePolicy.target('
+          patch(src/'MainActivity.kt',anchor,'''                    if(request?.isForMainFrame==true&&request.method=="GET"&&request.url.toString()=="https://appassets.androidplatform.net/q14/meal-absorption.html"){
+                                  if(activityResumed&&!isFinishing&&!isDestroyed&&scopedOwnerDialog==null)
+                                      startActivity(android.content.Intent(this@MainActivity,GfV3Q14Activity::class.java))
+                                  return true
+                              }''')
+          patch(root/'main/assets/www/index.html','        <a href="/q12/policy.html"', '        <a href="/q14/meal-absorption.html" class="secondary-action" style="display:block;text-decoration:none;text-align:center">Усвоение углеводов →</a>')
+          PYROUTE
       - name: Compile Q13 writer audit candidate
         shell: bash
         run: |
@@ -3007,7 +3146,7 @@ jobs:
           exit "$rc"
           BASH
           bash -n "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Android API ${{ matrix.api }} verify 255 integrated and 8 offline
+      - name: Android API ${{ matrix.api }} verify 256 integrated and 8 offline
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -3020,7 +3159,7 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: true
           script: bash "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Verify exact 255 integrated and 8 offline native test IDs
+      - name: Verify exact 256 integrated and 8 offline native test IDs
         if: always()
         shell: bash
         run: |
@@ -3074,9 +3213,10 @@ jobs:
           expected.extend(['org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ArchiveAtomicReplayAndHistory', 'org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ArchiveRejectsTamperConflictAndDeniedWriter', 'org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ArchiveEncryptedRestoreHistoricalOnly'])
           expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14LinearReadsConfirmedFactsWithoutPublishing')
           expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ApprovedUiReadOnlyChecksActualLinks')
-          assert len(expected)==len(set(expected))==97
+          expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ModelBridgePersistsOnlyAfterOwnerConfirmation')
+          assert len(expected)==len(set(expected))==98
           s=s.replace(a,"a=check('integrated',(old|earlier)-{legacy}|{new}|set("+repr(expected)+"))")
-          s=s.replace("'additional_case_ids':1","'additional_case_ids':98,'q14_cases':32,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
+          s=s.replace("'additional_case_ids':1","'additional_case_ids':99,'q14_cases':33,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
           (Path(os.environ['RUNNER_TEMP'])/'q11_verify.py').write_text(s)
           PY
           python3 "$RUNNER_TEMP/q11_verify.py" | tee qa-results/q11/gate.json
@@ -3089,7 +3229,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q14-v021-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q14-v022-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/
