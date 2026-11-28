@@ -1,4 +1,4 @@
-name: Q14 v022 settings route regression
+name: Q14 v023 actual Android screen and settings regression
 on:
   push:
     branches:
@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 jobs:
-  q11-qa:
+  q14-schema14-qa:
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
-      - name: Checkout isolated Q11 QA branch
+      - name: Checkout isolated Q14 QA branch
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -3109,6 +3109,138 @@ jobs:
           a='            assertEquals("REJECTED",JSONObject(change.requestModel(stamp,"GFForecast")).getString("state"))'
           patch(t,a,a+'\n'+base64.b64decode('ICAgICAgICAgICAgdmFsIGN1cnJlbnQ9SlNPTk9iamVjdChyZWFkLnJlYWRTdGF0ZSgpKS5nZXRTdHJpbmcoInN0YW1wIikKICAgICAgICAgICAgdmFsIHJldm9rZT1KU09OT2JqZWN0KGNoYW5nZS5yZXF1ZXN0TW9kZWwoY3VycmVudCwiR0ZGb3JlY2FzdCIpKS5nZXRTdHJpbmcoInRpY2tldCIpCiAgICAgICAgICAgIGgud3JpdGFibGVEYXRhYmFzZS5leGVjU1FMKCJVUERBVEUgdjNfbW9kdWxlX3JlZ2lzdHJ5IFNFVCBmZWF0dXJlX2VuYWJsZWQ9MCBXSEVSRSBtb2R1bGVfaWQ9PyIsYXJyYXlPZihvd25lcikpCiAgICAgICAgICAgIGRlY2lzaW9uLmdldEFuZFNldChudWxsKS5pbnZva2UodHJ1ZSkKICAgICAgICAgICAgdmFsIGxpbWl0PVN5c3RlbS5uYW5vVGltZSgpK2phdmEudXRpbC5jb25jdXJyZW50LlRpbWVVbml0LlNFQ09ORFMudG9OYW5vcyg1KQogICAgICAgICAgICB2YXIgcmVqZWN0ZWQ9SlNPTk9iamVjdChjaGFuZ2UucG9sbChyZXZva2UpKQogICAgICAgICAgICB3aGlsZShyZWplY3RlZC5nZXRTdHJpbmcoInN0YXRlIikgaW4gc2V0T2YoIlBFTkRJTkciLCJBUFBMWUlORyIpJiZTeXN0ZW0ubmFub1RpbWUoKTxsaW1pdCl7CiAgICAgICAgICAgICAgICBUaHJlYWQuc2xlZXAoMjApO3JlamVjdGVkPUpTT05PYmplY3QoY2hhbmdlLnBvbGwocmV2b2tlKSkKICAgICAgICAgICAgfQogICAgICAgICAgICBhc3NlcnRFcXVhbHMoIlJFSkVDVEVEIixyZWplY3RlZC5nZXRTdHJpbmcoInN0YXRlIikpCiAgICAgICAgICAgIGFzc2VydEVxdWFscyhiZWZvcmUrMSxzLnJldmlzaW9uKCkpCg==').decode())
           PYGUARD
+      - name: Install Q14 actual shell route instrumentation test
+        shell: bash
+        run: |
+          cat > q07-ci/android-app/app/src/androidTest/java/org/glukopapa/v3/m00/Q14ShellRouteInstrumentedTest.kt <<'KOTLIN'
+          package org.glukopapa.v3.m00
+          
+          import android.app.Activity
+          import android.content.ComponentName
+          import android.content.Intent
+          import android.view.ViewGroup
+          import android.view.accessibility.AccessibilityNodeInfo
+          import android.webkit.WebView
+          import androidx.test.ext.junit.runners.AndroidJUnit4
+          import androidx.test.platform.app.InstrumentationRegistry
+          import org.json.JSONObject
+          import org.junit.Assert.*
+          import org.junit.Test
+          import org.junit.runner.RunWith
+          import java.time.Instant
+          import java.util.concurrent.CountDownLatch
+          import java.util.concurrent.TimeUnit
+          import java.util.concurrent.atomic.AtomicReference
+          
+          @RunWith(AndroidJUnit4::class)
+          class Q14ShellRouteInstrumentedTest {
+              private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
+              private val context get() = instrumentation.targetContext
+          
+              private fun web(activity: Activity): WebView {
+                  val result = AtomicReference<WebView>()
+                  instrumentation.runOnMainSync {
+                      result.set(activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as WebView)
+                  }
+                  return result.get()
+              }
+          
+              private fun evaluate(webView: WebView, expression: String): String {
+                  val done = CountDownLatch(1)
+                  val result = AtomicReference<String>()
+                  instrumentation.runOnMainSync {
+                      webView.evaluateJavascript(expression) { value -> result.set(value); done.countDown() }
+                  }
+                  assertTrue("WebView result missing", done.await(20, TimeUnit.SECONDS))
+                  return result.get()
+              }
+          
+              private fun await(webView: WebView, expression: String) {
+                  repeat(80) {
+                      if (evaluate(webView, expression) == "true") return
+                      Thread.sleep(250)
+                  }
+                  fail("Q14 screen condition: $expression")
+              }
+          
+              private fun clickNativeDialog(label: String, id: String) {
+                  repeat(80) {
+                      val root = instrumentation.uiAutomation.rootInActiveWindow
+                      if (root?.findAccessibilityNodeInfosByText("Смена модели усвоения")?.isNotEmpty() == true) {
+                          val buttons = root.findAccessibilityNodeInfosByViewId("android:id/$id") +
+                              root.findAccessibilityNodeInfosByText(label)
+                          if (buttons.any { it.isEnabled && it.isClickable &&
+                                  it.text?.toString()?.equals(label, ignoreCase = true) == true &&
+                                  it.performAction(AccessibilityNodeInfo.ACTION_CLICK) }) return
+                      }
+                      Thread.sleep(250)
+                  }
+                  fail("Q14 owner dialog button missing: $label")
+              }
+          
+              @Test fun q14ShellRouteLoadsOwnAssetAndConfirmsThroughAndroid() {
+                  val dbName = "glukopapa_v3.db"
+                  instrumentation.waitForIdleSync()
+                  context.deleteDatabase(dbName)
+                  val helper = GfDbHelper(context)
+                  var main: MainActivity? = null
+                  var q14: Activity? = null
+                  try {
+                      fun asset(name: String) = context.assets.open("db/$name").bufferedReader().use { it.readText() }
+                      val store = GfV3Storage(helper, asset("module_catalog_v1.json"), asset("writer_grants_v0.12.json"))
+                      store.initializeProfile("qa-q14-actual-route", "Europe/Minsk", store.revision())
+                      val db = helper.writableDatabase
+                      db.execSQL("UPDATE v3_module_registry SET status='OWNER_INTEGRATION_ACCEPTED',feature_enabled=1,read_roles_json='[\"mealAbsorption\"]' WHERE module_id='GFMealAbsorption'")
+                      db.execSQL("UPDATE v3_module_registry SET status='OWNER_INTEGRATION_ACCEPTED',feature_enabled=1,read_roles_json='[\"settings\"]',write_roles_json='[\"settingsWriter\"]' WHERE module_id='GFSettings'")
+                      val gateway = GfV3NativeModuleGateway(store, GfV3NativeWriter(helper), GfV3CorrectionWriter(helper), helper)
+                      gateway.bindInstalledAdapter("GFSettings").append(
+                          "settingsWriter", "qa-q14-actual-route-model", store.revision(),
+                          JSONObject().put("settingChangeId", "qa-q14-actual-route-initial")
+                              .put("settingKey", "foodModel")
+                              .put("value", JSONObject().put("selectedModel", "GFForecast").put("source", "OWNER_MANUAL"))
+                              .put("effectiveAtUtc", Instant.now().toString())
+                      )
+                      val initial = store.revision()
+                      val shell = instrumentation.startActivitySync(Intent(context, MainActivity::class.java)
+                          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+                      main = shell
+                      val shellView = web(shell)
+                      val link = "document.querySelector('a[href=\"/q14/meal-absorption.html\"]')"
+                      await(shellView, "!!$link")
+                      val monitor = instrumentation.addMonitor(GfV3Q14Activity::class.java.name, null, false)
+                      val meal = try {
+                          evaluate(shellView, "document.querySelector('[data-screen=\"settings\"]').click();$link.click();true")
+                          instrumentation.waitForMonitorWithTimeout(monitor, 20000) ?: error("Q14 screen did not open")
+                      } finally {
+                          instrumentation.removeMonitor(monitor)
+                      }
+                      q14 = meal
+                      instrumentation.runOnMainSync { meal.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+                      instrumentation.waitForIdleSync()
+                      assertFalse(context.packageManager.getActivityInfo(ComponentName(context, GfV3Q14Activity::class.java), 0).exported)
+                      val view = web(meal)
+                      await(view, "location.origin==='https://gpv3-q14.local' && document.readyState==='complete' && !document.querySelector('[value=GFCOB]').disabled")
+                      assertEquals("true", evaluate(view, "typeof GPV3V3Bridge==='undefined' && typeof GPQ14Settings.approve==='undefined' && document.querySelector('#cob').textContent==='—'"))
+                      fun chooseLinear() {
+                          evaluate(view, "document.querySelector('[value=GFCOB]').click();document.querySelector('#save').click();true")
+                      }
+                      chooseLinear()
+                      clickNativeDialog("Отмена", "button2")
+                      await(view, "document.querySelector('#message').textContent.includes('отменено')")
+                      assertEquals(initial, store.revision())
+                      chooseLinear()
+                      clickNativeDialog("Подтвердить", "button1")
+                      await(view, "document.querySelector('#activeModel').textContent==='GFCOB'")
+                      assertEquals(initial + 1, store.revision())
+                  } finally {
+                      q14?.let { GfV3QaActivityLifecycle.finishAndAwait(instrumentation, it) }
+                      main?.let { GfV3QaActivityLifecycle.finishAndAwait(instrumentation, it) }
+                      helper.close()
+                      context.deleteDatabase(dbName)
+                  }
+              }
+          }
+          KOTLIN
       - name: Compile Q13 writer audit candidate
         shell: bash
         run: |
@@ -3171,7 +3303,7 @@ jobs:
           exit "$rc"
           BASH
           bash -n "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Android API ${{ matrix.api }} verify 256 integrated and 8 offline
+      - name: Android API ${{ matrix.api }} verify 257 integrated and 8 offline
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -3184,7 +3316,7 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: true
           script: bash "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Verify exact 256 integrated and 8 offline native test IDs
+      - name: Verify exact 257 integrated and 8 offline native test IDs
         if: always()
         shell: bash
         run: |
@@ -3239,9 +3371,10 @@ jobs:
           expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14LinearReadsConfirmedFactsWithoutPublishing')
           expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ApprovedUiReadOnlyChecksActualLinks')
           expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ModelBridgePersistsOnlyAfterOwnerConfirmation')
-          assert len(expected)==len(set(expected))==98
+          expected.append('org.glukopapa.v3.m00.Q14ShellRouteInstrumentedTest#q14ShellRouteLoadsOwnAssetAndConfirmsThroughAndroid')
+          assert len(expected)==len(set(expected))==99
           s=s.replace(a,"a=check('integrated',(old|earlier)-{legacy}|{new}|set("+repr(expected)+"))")
-          s=s.replace("'additional_case_ids':1","'additional_case_ids':99,'q14_cases':33,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
+          s=s.replace("'additional_case_ids':1","'additional_case_ids':100,'q14_cases':34,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
           (Path(os.environ['RUNNER_TEMP'])/'q11_verify.py').write_text(s)
           PY
           python3 "$RUNNER_TEMP/q11_verify.py" | tee qa-results/q11/gate.json
@@ -3254,7 +3387,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q14-v022-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q14-v023-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/
