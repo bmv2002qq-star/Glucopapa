@@ -3278,7 +3278,7 @@ jobs:
           s=t.read_text()
           a='            fun chooseLinear() {'
           b='''            evaluate(view, "document.querySelector('#checkLinks').click();true")
-                      await(view, "document.querySelector('#linkResult').textContent.startsWith('Проверено: ') && document.querySelectorAll('#moduleLinks .linkrow').length===16 && Array.from(document.querySelectorAll('#moduleLinks .linkreason')).every(x=>x.textContent.trim() && x.textContent!=='Не проверено')")
+                      await(view, "document.querySelector('#linkResult').textContent.startsWith('Проверено: ') && Array.from(document.querySelectorAll('#moduleLinks .linkrow')).map(r=>r.querySelector('strong').textContent.slice(0,3)+':'+r.querySelector('.linkdot').className).join(',')==='Q01:linkdot ok,Q04:linkdot,Q07:linkdot missing,Q09:linkdot missing,Q10:linkdot missing,Q11:linkdot missing,Q13:linkdot missing,Q15:linkdot missing,Q16:linkdot missing,Q17:linkdot missing,Q18:linkdot missing,Q19:linkdot missing,Q20:linkdot missing,Q21:linkdot missing,Q27:linkdot missing,Q28:linkdot missing' && Array.from(document.querySelectorAll('#moduleLinks .linkreason')).every(x=>x.textContent.trim() && x.textContent!=='Не проверено')")
                       assertEquals(initial, store.revision())
                       fun chooseLinear() {'''
           assert s.count(a)==1
@@ -3287,7 +3287,7 @@ jobs:
           b=a+'''
                       await(view, "!document.querySelector('#linkResult').textContent.startsWith('Проверено:') && Array.from(document.querySelectorAll('#moduleLinks .linkreason')).every(x=>x.textContent==='Не проверено')")
                       evaluate(view, "document.querySelector('#checkLinks').click();true")
-                      await(view, "document.querySelector('#linkResult').textContent.startsWith('Проверено: ') && Array.from(document.querySelectorAll('#moduleLinks .linkreason')).every(x=>x.textContent.trim() && x.textContent!=='Не проверено')")
+                      await(view, "document.querySelector('#linkResult').textContent.startsWith('Проверено: ') && Array.from(document.querySelectorAll('#moduleLinks .linkrow')).map(r=>r.querySelector('strong').textContent.slice(0,3)+':'+r.querySelector('.linkdot').className).join(',')==='Q01:linkdot ok,Q04:linkdot,Q07:linkdot missing,Q09:linkdot missing,Q10:linkdot missing,Q11:linkdot missing,Q13:linkdot missing,Q15:linkdot missing,Q16:linkdot missing,Q17:linkdot missing,Q18:linkdot missing,Q19:linkdot missing,Q20:linkdot missing,Q21:linkdot missing,Q27:linkdot missing,Q28:linkdot missing' && Array.from(document.querySelectorAll('#moduleLinks .linkreason')).every(x=>x.textContent.trim() && x.textContent!=='Не проверено')")
                       assertEquals(initial + 1, store.revision())'''
           assert s.count(a)==1
           t.write_text(s.replace(a,b))
