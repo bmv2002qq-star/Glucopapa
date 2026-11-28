@@ -2,7 +2,7 @@ name: Q14 v024 guarded link diagnostics regression
 on:
   push:
     branches:
-      - 'qa/v3-q14-settings-v022'
+      - 'qa/v3-q14-link-guard-v024'
     paths:
       - '.github/workflows/q14-v017-full-regression.yml'
   workflow_dispatch:
