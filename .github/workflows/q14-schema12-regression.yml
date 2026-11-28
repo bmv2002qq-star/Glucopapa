@@ -2213,6 +2213,24 @@ jobs:
               assert s.count(a)==1,a
               s=s.replace(a,b)
           p.write_text(s)
+          # Q14 regression repair: Q11 screen registry includes two schema-owned IDs.
+          import hashlib,json
+          # Resolve against the known Android source root rather than the test directory depth.
+          catalog=Path('q07-ci/android-app/app/src/main/assets/db/module_catalog_v1.json')
+          assert hashlib.sha256(catalog.read_bytes()).hexdigest()=='cc311e08ed2d11399bdb2f754f51b4524e1722ed5d64948bbe7974ecbc1b1ff0'
+          entries=json.loads(catalog.read_text())
+          ids={x['moduleId'] for x in entries}
+          assert len(entries)==len(ids)==97
+          assert {'GFShell','GFStorage'}.isdisjoint(ids)
+          assert [x for x in entries if x['moduleId']=='GFMealAbsorption']==[{'moduleId':'GFMealAbsorption','systemId':'SYS-29'}]
+          p=d/'Q11ShellRouteInstrumentedTest.kt'
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='bbb2c26eb0a96ad20205cff43679529bb5be5f134c0a19143181f94bfba64148'
+          s=p.read_text()
+          old='            assertEquals(98,count(h,"SELECT COUNT(*) FROM v3_module_registry"))'
+          new="            assertEquals(99,count(h,\"SELECT COUNT(*) FROM v3_module_registry\"))\n            val catalogEntries=JSONArray(ctx.assets.open(\"db/module_catalog_v1.json\").bufferedReader().use{it.readText()})\n            val expectedIds=(0 until catalogEntries.length()).map{catalogEntries.getJSONObject(it).getString(\"moduleId\")}.toSet()+setOf(\"GFShell\",\"GFStorage\")\n            assertEquals(99,expectedIds.size)\n            val actualIds=mutableSetOf<String>()\n            h.readableDatabase.rawQuery(\"SELECT module_id FROM v3_module_registry\",null).use{c->while(c.moveToNext())actualIds.add(c.getString(0))}\n            assertEquals(expectedIds,actualIds)\n            assertEquals(1,count(h,\"SELECT COUNT(*) FROM v3_module_registry WHERE module_id='GFMealAbsorption' AND status='NOT_CONNECTED' AND feature_enabled=0\"))\n            assertEquals(0,count(h,\"SELECT COUNT(*) FROM v3_write_grants WHERE module_id='GFMealAbsorption'\"))"
+          assert s.count(old)==1
+          p.write_text(s.replace(old,new))
+          print('Q11 registry exact membership and inactive Q14 regression gate added; no test removed')
           print('Schema12 expectations updated; no test removed')
           PY
       - name: Compile Q13 writer audit candidate
