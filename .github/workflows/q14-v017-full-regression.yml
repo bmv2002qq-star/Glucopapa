@@ -2629,7 +2629,7 @@ jobs:
               assert h(a['content'].encode())==a['afterSha256'],a['path']
           for a in d['changes']: (root/a['path']).write_bytes(a['content'].encode())
           tests=root/'app/src/androidTest/java/org/glukopapa/v3/m00'
-          names=['Q01AndroidRuntimeTest','Q04NativeDraftsInstrumentedTest','Q05ActivityInstrumentedTest','Q07RinFastNativeIntegrationInstrumentedTest','Q08LevemirNativeInstrumentedTest','GfV3Schema10InstrumentedTest','GfV3Schema10UpgradeInstrumentedTest','Q14Schema11InstrumentedTest']
+          names=['Q01AndroidRuntimeTest','Q04NativeDraftsInstrumentedTest','Q05ActivityInstrumentedTest','Q07RinFastNativeIntegrationInstrumentedTest','Q08LevemirNativeInstrumentedTest','GfV3Schema10InstrumentedTest','GfV3Schema10UpgradeInstrumentedTest','Q14Schema11InstrumentedTest','Q14DiagnosticPortInstrumentedTest']
           for name in names:
               f=tests/(name+'.kt')
               s,n=re.subn(r'assertEquals\(13,([^;\n]*?\.(?:dbVersion|version))\)',r'assertEquals(14,\1)',f.read_text())
@@ -2784,6 +2784,49 @@ jobs:
               updates[p]=v
           for p,v in updates.items():p.write_bytes(v)
           PYV20
+      - name: Enforce global archive budget without deleting history
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/q14-budget.b64" <<'PAYLOAD'
+          eyJwb3J0IjogIiAgICBwcml2YXRlIGZ1biByZXF1aXJlQXJjaGl2ZUNhcGFjaXR5KGRiOlNRTGl0ZURhdGFiYXNlLG5ld1BheWxvYWRCeXRlczpJbnQpIHtc
+          biAgICAgICAgdmFsIG1heFJvd3M9NDA5NkxcbiAgICAgICAgdmFsIG1heFBheWxvYWRCeXRlcz0xNkwqMTAyNCoxMDI0XG4gICAgICAgIGNoZWNrKG5ld1Bh
+          eWxvYWRCeXRlcyBpbiAxLi5HZlYzUTE0U2NlbmFyaW9BcmNoaXZlLk1BWF9CWVRFUylcbiAgICAgICAgZGIucmF3UXVlcnkoXCJTRUxFQ1QgQ09VTlQoKiks
+          IENPQUxFU0NFKFNVTShsZW5ndGgocGF5bG9hZCkpLDApIEZST00gdjNfcTE0X3NjZW5hcmlvX2FyY2hpdmVcIixudWxsKS51c2UgeyBjdXJzb3IgLT5cbiAg
+          ICAgICAgICAgIGNoZWNrKGN1cnNvci5tb3ZlVG9GaXJzdCgpKVxuICAgICAgICAgICAgY2hlY2soY3Vyc29yLmdldExvbmcoMCk8bWF4Um93cyAmJiBjdXJz
+          b3IuZ2V0TG9uZygxKTw9bWF4UGF5bG9hZEJ5dGVzLW5ld1BheWxvYWRCeXRlcykge1xuICAgICAgICAgICAgICAgIFwiUTE0X0FSQ0hJVkVfQ0FQQUNJVFlf
+          UkVBQ0hFRFwiXG4gICAgICAgICAgICB9XG4gICAgICAgIH1cbiAgICB9XG4iLCAidGVzdCI6ICIgICAgICAgIHZhbCBzcWw9XCJJTlNFUlQgSU5UTyB2M19x
+          MTRfc2NlbmFyaW9fYXJjaGl2ZSBTRUxFQ1QgJ3FhLXF1b3RhLSd8fGksJ3FhLXF1b3RhLW90aGVyLXByb2ZpbGUnLCdRMTQtU0VMRUNURUQtU0NFTkFSSU8t
+          QVJDSElWRS0xJywnSElTVE9SSUNBTF9SRVNFQVJDSF9PTkxZJyx6ZXJvYmxvYig/KSxwcmludGYoJyUwNjR4JyxpKSwncWEtcXVvdGEta2V5LSd8fGksMTAw
+          MDAwK2ksJzIwMjYtMDEtMDFUMDA6MDA6MDBaJywnR0ZNZWFsQWJzb3JwdGlvbicgRlJPTSAoV0lUSCBSRUNVUlNJVkUgc2VxKGkpIEFTIChTRUxFQ1QgMSBV
+          TklPTiBBTEwgU0VMRUNUIGkrMSBGUk9NIHNlcSBXSEVSRSBpPD8pIFNFTEVDVCBpIEZST00gc2VxKVwiXG4gICAgICAgIHZhbCBkYj1oLndyaXRhYmxlRGF0
+          YWJhc2VcbiAgICAgICAgZm9yKCh3aWR0aCxjb3VudCkgaW4gbGlzdE9mKDEgdG8gNDA5NSwxMzEwNzIgdG8gMTI4KSl7XG4gICAgICAgICAgICBkYi5leGVj
+          U1FMKHNxbCxhcnJheU9mKHdpZHRoLGNvdW50KSlcbiAgICAgICAgICAgIGFzc2VydEVxdWFscyhhLHAuYXJjaGl2ZVExNFNlbGVjdGVkU2NlbmFyaW8oXCJx
+          YS1hcmNoaXZlLW9uZVwiLFwicWEtYXJjaGl2ZS1rZXlcIixyZXEsbm93KSlcbiAgICAgICAgICAgIHZhbCBmYWlsZWQ9cnVuQ2F0Y2hpbmd7cC5hcmNoaXZl
+          UTE0U2VsZWN0ZWRTY2VuYXJpbyhcInFhLW92ZXItY2FwYWNpdHlcIixcInFhLW92ZXItY2FwYWNpdHkta2V5XCIscmVxLG5vdyl9LmV4Y2VwdGlvbk9yTnVs
+          bCgpXG4gICAgICAgICAgICBhc3NlcnRFcXVhbHMoXCJRMTRfQVJDSElWRV9DQVBBQ0lUWV9SRUFDSEVEXCIsZmFpbGVkPy5tZXNzYWdlKVxuICAgICAgICAg
+          ICAgYXNzZXJ0RXF1YWxzKG9sZCsxLHMucmV2aXNpb24oKSlcbiAgICAgICAgICAgIGFzc2VydEVxdWFscygwTCxkYi5yYXdRdWVyeShcIlNFTEVDVCBDT1VO
+          VCgqKSBGUk9NIHYzX2V4dGVuZGVkX3JlY2VpcHRzIFdIRVJFIGlkZW1wb3RlbmN5X2tleT0ncWEtb3Zlci1jYXBhY2l0eS1rZXknXCIsbnVsbCkudXNle2l0
+          Lm1vdmVUb0ZpcnN0KCk7aXQuZ2V0TG9uZygwKX0pXG4gICAgICAgICAgICBkYi5leGVjU1FMKFwiREVMRVRFIEZST00gdjNfcTE0X3NjZW5hcmlvX2FyY2hp
+          dmUgV0hFUkUgcHJvZmlsZV9pZD0ncWEtcXVvdGEtb3RoZXItcHJvZmlsZSdcIilcbiAgICAgICAgfVxuIn0=
+          PAYLOAD
+          python3 - <<'PYBUDGET'
+          import base64,json,os
+          from pathlib import Path
+          root=Path('q07-ci/android-app/app/src')
+          d=json.loads(base64.b64decode(''.join((Path(os.environ['RUNNER_TEMP'])/'q14-budget.b64').read_text().split()),validate=True))
+          def change(path,pairs):
+              f=root/path
+              s=f.read_text()
+              for a,b in pairs:
+                  assert s.count(a)==1,a
+                  s=s.replace(a,b)
+              f.write_text(s)
+          marker='    private val archiveDomain='
+          a='            val bytes=archiveCodec.encode(snapshot);val hash=archiveCodec.hash(bytes)'
+          change('main/java/org/glukopapa/v3/m00/GfV3Q14DiagnosticPort.kt',[(marker,d['port']+marker),(a,a+'\n            requireArchiveCapacity(db,bytes.size)')])
+          anchor='        assertEquals(a,p.archiveQ14SelectedScenario("qa-archive-one","qa-archive-key",req.reversed(),now));assertEquals(old+1,s.revision())'
+          change('androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt',[(anchor,anchor+'\n'+d['test'])])
+          PYBUDGET
       - name: Compile Q13 writer audit candidate
         shell: bash
         run: |
