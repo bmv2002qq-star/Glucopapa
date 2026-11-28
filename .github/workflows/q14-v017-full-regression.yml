@@ -2629,7 +2629,7 @@ jobs:
               assert h(a['content'].encode())==a['afterSha256'],a['path']
           for a in d['changes']: (root/a['path']).write_bytes(a['content'].encode())
           tests=root/'app/src/androidTest/java/org/glukopapa/v3/m00'
-          names=['Q01AndroidRuntimeTest','Q04NativeDraftsInstrumentedTest','Q05ActivityInstrumentedTest','Q07RinFastNativeIntegrationInstrumentedTest','Q08LevemirNativeInstrumentedTest','GfV3Schema10InstrumentedTest','GfV3Schema10UpgradeInstrumentedTest','Q14Schema11InstrumentedTest']
+          names=['Q01AndroidRuntimeTest','Q04NativeDraftsInstrumentedTest','Q05ActivityInstrumentedTest','Q07RinFastNativeIntegrationInstrumentedTest','Q08LevemirNativeInstrumentedTest','GfV3Schema10InstrumentedTest','GfV3Schema10UpgradeInstrumentedTest','Q14Schema11InstrumentedTest','Q14DiagnosticPortInstrumentedTest']
           for name in names:
               f=tests/(name+'.kt')
               s,n=re.subn(r'assertEquals\(13,([^;\n]*?\.(?:dbVersion|version))\)',r'assertEquals(14,\1)',f.read_text())
