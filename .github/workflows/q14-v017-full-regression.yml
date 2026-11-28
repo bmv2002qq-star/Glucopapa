@@ -3084,6 +3084,31 @@ jobs:
                               }''')
           patch(root/'main/assets/www/index.html','        <a href="/q12/policy.html"', '        <a href="/q14/meal-absorption.html" class="secondary-action" style="display:block;text-decoration:none;text-align:center">Усвоение углеводов →</a>')
           PYROUTE
+      - name: Recheck Q14 permission stamp at owner confirmation commit
+        shell: bash
+        run: |
+          python3 - <<'PYGUARD'
+          from pathlib import Path
+          import base64
+          root=Path('q07-ci/android-app/app/src')
+          pkg=Path('java/org/glukopapa/v3/m00')
+          def patch(f,a,b):
+              s=f.read_text()
+              assert s.count(a)==1,(f,a)
+              f.write_text(s.replace(a,b))
+          q=root/'main'/pkg/'GfV3SettingsOwnerIntentQueue.kt'
+          patch(q,'var result: JSONObject? = null)','var result: JSONObject? = null, val beforeApply: ()->Unit)')
+          patch(q,'fun enqueue(raw:String):JSONObject','fun enqueue(raw:String):JSONObject=enqueueGuarded(raw) {}\n\n    internal fun enqueueGuarded(raw:String,beforeApply:()->Unit):JSONObject')
+          patch(q,'pending[ticket]=Request(intent)','pending[ticket]=Request(intent,beforeApply=beforeApply)')
+          marker='                                    installedAdapter.applyOwnerIntent(intent)'
+          patch(q,marker,'                                    synchronized(lock){checkNotNull(pending[ticket]).beforeApply}.invoke()\n'+marker)
+          f=root/'main'/pkg/'GfV3Q14UiBridge.kt'
+          a='queue.enqueue(port.buildModelChange(stamp,model).toString())'
+          patch(f,a,a.replace('queue.enqueue(', 'queue.enqueueGuarded(')+' { check(port.readUiState().getString("stamp")==stamp){"Q14_UI_STAMP_CHANGED"} }')
+          t=root/'androidTest'/pkg/'Q14MealEvidenceInstrumentedTest.kt'
+          a='            assertEquals("REJECTED",JSONObject(change.requestModel(stamp,"GFForecast")).getString("state"))'
+          patch(t,a,a+'\n'+base64.b64decode('ICAgICAgICAgICAgdmFsIGN1cnJlbnQ9SlNPTk9iamVjdChyZWFkLnJlYWRTdGF0ZSgpKS5nZXRTdHJpbmcoInN0YW1wIikKICAgICAgICAgICAgdmFsIHJldm9rZT1KU09OT2JqZWN0KGNoYW5nZS5yZXF1ZXN0TW9kZWwoY3VycmVudCwiR0ZGb3JlY2FzdCIpKS5nZXRTdHJpbmcoInRpY2tldCIpCiAgICAgICAgICAgIGgud3JpdGFibGVEYXRhYmFzZS5leGVjU1FMKCJVUERBVEUgdjNfbW9kdWxlX3JlZ2lzdHJ5IFNFVCBmZWF0dXJlX2VuYWJsZWQ9MCBXSEVSRSBtb2R1bGVfaWQ9PyIsYXJyYXlPZihvd25lcikpCiAgICAgICAgICAgIGRlY2lzaW9uLmdldEFuZFNldChudWxsKS5pbnZva2UodHJ1ZSkKICAgICAgICAgICAgdmFsIGxpbWl0PVN5c3RlbS5uYW5vVGltZSgpK2phdmEudXRpbC5jb25jdXJyZW50LlRpbWVVbml0LlNFQ09ORFMudG9OYW5vcyg1KQogICAgICAgICAgICB2YXIgcmVqZWN0ZWQ9SlNPTk9iamVjdChjaGFuZ2UucG9sbChyZXZva2UpKQogICAgICAgICAgICB3aGlsZShyZWplY3RlZC5nZXRTdHJpbmcoInN0YXRlIikgaW4gc2V0T2YoIlBFTkRJTkciLCJBUFBMWUlORyIpJiZTeXN0ZW0ubmFub1RpbWUoKTxsaW1pdCl7CiAgICAgICAgICAgICAgICBUaHJlYWQuc2xlZXAoMjApO3JlamVjdGVkPUpTT05PYmplY3QoY2hhbmdlLnBvbGwocmV2b2tlKSkKICAgICAgICAgICAgfQogICAgICAgICAgICBhc3NlcnRFcXVhbHMoIlJFSkVDVEVEIixyZWplY3RlZC5nZXRTdHJpbmcoInN0YXRlIikpCiAgICAgICAgICAgIGFzc2VydEVxdWFscyhiZWZvcmUrMSxzLnJldmlzaW9uKCkpCg==').decode())
+          PYGUARD
       - name: Compile Q13 writer audit candidate
         shell: bash
         run: |
