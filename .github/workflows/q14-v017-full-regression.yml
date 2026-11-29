@@ -2,7 +2,7 @@ name: Q14 v025 strict link timestamp regression
 on:
   push:
     branches:
-      - 'qa/v3-q14-link-guard-v024'
+      - 'qa/v3-q14-time-guard-v025'
     paths:
       - '.github/workflows/q14-v017-full-regression.yml'
   workflow_dispatch:
