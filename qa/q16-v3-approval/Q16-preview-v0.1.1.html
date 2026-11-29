@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>ГлюкоПапа V3 · Q16 · Коэффициенты</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.45 Inter, system-ui, sans-serif;
+      color: #172a32;
+      background: #eef4f2;
+      --ink: #18362f;
+      --green: #176c61;
+      --muted: #52696f;
+      --line: #c8dbd6;
+      --mist: #f0f6f4;
+      --warn: #78440e;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    main { max-width: 37rem; margin: 0 auto; padding: 1.25rem .85rem 2.5rem; }
+    header { margin: 0 0 .8rem; }
+    h1, h2, h3, p, dl { margin: 0; }
+    h1 { font-size: clamp(1.65rem, 5vw, 2.1rem); line-height: 1.15; margin: .23rem 0 .65rem; }
+    h2 { font-size: 1.06rem; line-height: 1.35; }
+    h3 { font-size: .92rem; }
+    p { margin-top: .35rem; }
+    small, .muted { color: var(--muted); font-size: .82rem; }
+    .line { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .42rem .75rem; }
+    .card { background: white; border: 1px solid var(--line); border-radius: .9rem; margin-bottom: .7rem; padding: .85rem; min-width: 0; }
+    .notice { color: var(--warn); background: #fff5e7; border: 1px solid #e8ce9d; padding: .65rem .75rem; border-radius: .7rem; margin: .7rem 0; font-size: .82rem; }
+    .sample { background: #e5efec; }
+    button, select, summary { font: inherit; }
+    button, select {
+      min-height: 44px;
+      border: 1px solid #8bad9f;
+      border-radius: .65rem;
+      color: var(--green);
+      background: white;
+      font-size: .85rem;
+      font-weight: 650;
+      padding: .48rem .65rem;
+      max-width: 100%;
+    }
+    button, summary { cursor: pointer; }
+    button[aria-pressed="true"] { color: white; background: var(--green); border-color: var(--green); }
+    :focus-visible { outline: 3px solid #103d39; outline-offset: 3px; }
+    .slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .42rem; margin-top: .65rem; }
+    .slots button { display: grid; gap: .05rem; text-align: left; }
+    .slots button span { font-weight: 500; font-size: .75rem; }
+    .label { color: var(--green); font-size: .82rem; font-weight: 720; }
+    .warning { color: var(--warn); }
+    .values, .phases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; margin-top: .6rem; }
+    .value, .phase { padding: .53rem .58rem; background: var(--mist); border-radius: .6rem; min-width: 0; }
+    .value dt { color: var(--muted); font-size: .81rem; font-weight: 650; }
+    dd { margin: 0; }
+    .number { font-size: clamp(1.2rem, 5vw, 1.57rem); font-variant-numeric: tabular-nums; color: var(--ink); }
+    .unit { display: block; font-size: .74rem; color: var(--muted); }
+    .phase strong, .phase span { display: block; }
+    .phase span { margin-top: .15rem; }
+    .record-list, .links { padding: 0; margin: .4rem 0 0; list-style: none; }
+    .record-list li, .links li { padding: .54rem 0; border-top: 1px solid #dce8e4; }
+    .record-list small, .links small { display: block; margin-top: .18rem; }
+    .record-list li:last-child, .links li:last-child { padding-bottom: 0; }
+    .history-group + .history-group { margin-top: .7rem; }
+    .links .label { margin-left: .2rem; }
+    summary { min-height: 40px; display: list-item; padding: .35rem 0; font-weight: 700; }
+    .facts { margin-top: .25rem; }
+    .facts div { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: .5rem; padding: .33rem 0; border-top: 1px solid #dce8e4; font-size: .82rem; }
+    .facts dd { overflow-wrap: anywhere; }
+    @media (min-width: 520px) { .slots { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 350px) { main { padding: .85rem .55rem 1.5rem; } .card { padding: .68rem; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <small>Модули / Q16 · GFCoefficients</small>
+    <h1>Коэффициенты</h1>
+    <div class="line">
+      <small>Макет v0.1.1 · для согласования</small>
+      <button id="sampleToggle" type="button" aria-pressed="false" aria-controls="samplePanel">Показать пример</button>
+    </div>
+  </header>
+
+  <aside class="notice" aria-label="Границы макета">
+    <strong>Предварительный экран.</strong> Все примеры синтетические. Переключатели меняют только отображение макета. Расчёт, запись и применение коэффициентов отключены.
+  </aside>
+  <section class="card sample" id="samplePanel" aria-label="Пример" hidden>
+    <div class="line">
+      <label for="scenario">Состояние примера</label>
+      <select id="scenario">
+        <option value="ready">Достаточная история</option>
+        <option value="no-data">История отсутствует</option>
+        <option value="partial">Неполная история</option>
+        <option value="stale">Снимок устарел</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="windowsHeading">
+    <div class="line">
+      <h2 id="windowsHeading">Окно суток</h2>
+      <small id="zone">Часовой пояс профиля пока неизвестен</small>
+    </div>
+    <div class="slots" role="group" aria-label="Четыре окна GFTimeGrid">
+      <button type="button" data-slot="00-06" aria-pressed="true">00–06<span>Ночь</span></button>
+      <button type="button" data-slot="06-12" aria-pressed="false">06–12<span>Утро</span></button>
+      <button type="button" data-slot="12-18" aria-pressed="false">12–18<span>День</span></button>
+      <button type="button" data-slot="18-00" aria-pressed="false">18–00<span>Вечер</span></button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="activeHeading">
+    <div class="line">
+      <h2 id="activeHeading">Действующие значения</h2>
+      <span id="mode" class="label">Режим Q01 неизвестен</span>
+    </div>
+    <p id="activeSource" class="muted">Источник настроек Q01 недоступен в макете.</p>
+    <dl class="values">
+      <div class="value"><dt>УК</dt><dd><strong class="number" id="activeCarb">—</strong><small class="unit">г/ЕД</small><small id="activeCarbMode">Режим неизвестен</small></dd></div>
+      <div class="value"><dt>ФЧИ</dt><dd><strong class="number" id="activeIsf">—</strong><small class="unit">ммоль/л на ЕД</small><small id="activeIsfMode">Режим неизвестен</small></dd></div>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="proposalHeading">
+    <div class="line">
+      <h2 id="proposalHeading">Исследовательские предложения</h2>
+      <span id="proposalState" class="label warning" role="status" aria-live="polite" aria-atomic="true">Недоступны</span>
+    </div>
+    <dl id="proposalValues" class="values" hidden>
+      <div class="value"><dt>УК</dt><dd><strong class="number" id="proposalCarb">—</strong><small class="unit">г/ЕД</small></dd></div>
+      <div class="value"><dt>ФЧИ</dt><dd><strong class="number" id="proposalIsf">—</strong><small class="unit">ммоль/л на ЕД</small></dd></div>
+    </dl>
+    <p id="reason" class="muted">Для вывода нужен согласованный контракт истории и источник предложений.</p>
+  </section>
+
+  <section class="card" aria-labelledby="evidenceHeading">
+    <div class="line">
+      <h2 id="evidenceHeading">Достаточность истории</h2>
+      <small id="coverage">Покрытие неизвестно</small>
+    </div>
+    <div class="phases">
+      <div class="phase"><strong>3–4 суток</strong><small>Предварительная оценка</small><span id="initial" class="muted">Не проверено</span></div>
+      <div class="phase"><strong>7 суток</strong><small>Уточнение</small><span id="refined" class="muted">Не проверено</span></div>
+    </div>
+    <p class="muted">Для обеих стадий нужна достаточная пригодная история.</p>
+  </section>
+
+  <details class="card">
+    <summary>История изменений и предложений</summary>
+    <section class="history-group" aria-labelledby="changesHeading">
+      <h3 id="changesHeading">Изменения в Q01</h3>
+      <ul class="record-list" id="changes"><li class="muted">История не загружена.</li></ul>
+    </section>
+    <section class="history-group" aria-labelledby="proposalsHeading">
+      <h3 id="proposalsHeading">Предложения Q16</h3>
+      <ul class="record-list" id="proposals"><li class="muted">Предложений для просмотра нет.</li></ul>
+    </section>
+  </details>
+
+  <details class="card">
+    <summary>Источник и расчёт</summary>
+    <dl class="facts">
+      <div><dt>Предусмотренный источник</dt><dd>GFStorage V3 · снимок на момент анализа</dd></div>
+      <div><dt>Область чтения</dt><dd>Профиль, ревизия, состояние после восстановления, окно суток и происхождение</dd></div>
+      <div><dt>Источник на экране</dt><dd id="previewSource">Пример выключен</dd></div>
+      <div><dt>Метод расчёта</dt><dd>Формулы, пороги отбора и независимые эталоны ждут согласования.</dd></div>
+      <div><dt>Клиническая валидность</dt><dd>Не проверена</dd></div>
+    </dl>
+  </details>
+
+  <details class="card">
+    <summary>Связи с модулями</summary>
+    <p class="muted">Перечень связей по плану №20. Подключение Q16 ожидает согласования.</p>
+    <ul class="links">
+      <li><strong>Q00 · GFStorage V3</strong><small>Инфраструктура · разрешённые порты, единый исторический снимок</small></li>
+      <li><strong>Q01 · настройки и GFTimeGrid</strong><small>Вход · профильный часовой пояс, четыре окна, действующие УК/ФЧИ и режимы</small></li>
+      <li><strong>Q04 · фактическая еда</strong><small>Вход · подтверждённые факты питания</small></li>
+      <li><strong>Q05 · активность и болезнь</strong><small>Вход · подтверждённые периоды контекста; правила отбора ещё не утверждены</small></li>
+      <li><strong>Q07 · РинФаст</strong><small>Вход · подтверждённые инъекции РинФаста, версия модели и исторический контекст</small></li>
+      <li><strong>Q09 · CGM</strong><small>Вход · наблюдения с подтверждённым происхождением</small></li>
+      <li><strong>Q10 · безопасность</strong><small>Вход · пригодность и причины отказа для снимка</small></li>
+      <li><strong>Q13 · история</strong><small>Вход · проверка объёма и согласованности исторического среза</small></li>
+      <li><strong>Q16 · предложения</strong><small>Проект выхода · отдельная исследовательская запись с версией, методом и происхождением</small></li>
+      <li><strong>Q17 · GFMealCalc</strong><small>Будущий потребитель · проверка RET-011 остаётся частичной до согласованного сквозного сценария Q17</small></li>
+      <li><strong>Q14 · усвоение и Q15 · прогноз</strong><small>Этапы открыты; Q14 и Q15 не являются обязательными прямыми входами Q16 по плану №20.</small></li>
+    </ul>
+  </details>
+</main>
+
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const buttons = [...document.querySelectorAll('[data-slot]')];
+const number = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
+const fixtures = {
+  '00-06': {modes: ['manual', 'manual'], recorded: [14, 3.2], early: [15, 3.1], refined: [15, 3.0]},
+  '06-12': {modes: ['auto', 'manual'], recorded: [12, 2.8], early: [13, 2.9], refined: [13, 2.9]},
+  '12-18': {modes: ['manual', 'auto'], recorded: [13, 3.0], early: [13, 3.1], refined: [14, 3.1]},
+  '18-00': {modes: ['auto', 'auto'], recorded: [15, 3.3], early: [15, 3.4], refined: [16, 3.4]}
+};
+const modeText = {
+  manual: 'Ручной',
+  auto: 'Авто · ожидает Q16'
+};
+const states = {
+  'no-data': {
+    state: 'Недоступны', coverage: 'История отсутствует', reason: 'В примере отсутствуют сведения о полноте истории.',
+    initial: 'Нет подтверждённой истории', refined: 'Нет подтверждённой истории'
+  },
+  partial: {
+    state: 'Недоступны', coverage: 'Условное покрытие · 2 суток',
+    reason: 'В примере ещё нет достаточной истории для предварительной оценки.',
+    initial: 'Истории пока недостаточно', refined: 'Истории пока недостаточно'
+  },
+  ready: {
+    state: 'Синтетический пример', coverage: 'Условное покрытие · 7 суток',
+    reason: 'Значения заранее заданы для проверки экрана. Пригодность выборки и результат расчёта не определяются макетом.',
+    initial: 'Показан пример записи на 4-е сутки', refined: 'Показан пример записи на 7-е сутки'
+  },
+  stale: {
+    state: 'Снимок устарел', coverage: 'Покрытие требует повторной проверки',
+    reason: 'В примере исследовательский снимок потерял актуальность. Нужен свежий снимок истории для этого профиля.',
+    initial: 'Нужен свежий снимок', refined: 'Нужен свежий снимок'
+  }
+};
+let sample = false;
+let selected = '00-06';
+function renderValues(prefix, pair) {
+  const [carb, isf] = pair ?? [];
+  byId(prefix + 'Carb').textContent = carb == null ? '—' : number.format(carb);
+  byId(prefix + 'Isf').textContent = isf == null ? '—' : number.format(isf);
+}
+function renderList(id, records, fallback) {
+  const elements = records.map(([title, details]) => {
+    const item = document.createElement('li');
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    const caption = document.createElement('small');
+    caption.textContent = details;
+    item.append(heading, caption);
+    return item;
+  });
+  if (elements.length === 0) {
+    const item = document.createElement('li');
+    item.className = 'muted';
+    item.textContent = fallback;
+    elements.push(item);
+  }
+  byId(id).replaceChildren(...elements);
+}
+function recordText(pair) {
+  return 'УК ' + number.format(pair[0]) + ' г/ЕД · ФЧИ ' +
+    number.format(pair[1]) + ' ммоль/л на ЕД · синтетическое значение';
+}
+function render() {
+  const scenario = byId('scenario').value;
+  const data = sample ? states[scenario] : null;
+  const slot = fixtures[selected];
+  const settingsPresent = sample && scenario !== 'no-data';
+  const available = sample && scenario === 'ready';
+  byId('samplePanel').hidden = !sample;
+  byId('sampleToggle').setAttribute('aria-pressed', String(sample));
+  byId('sampleToggle').textContent = sample ? 'Очистить пример' : 'Показать пример';
+  buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.slot === selected)));
+  byId('zone').textContent = sample ? 'Пример · Europe/Minsk' : 'Часовой пояс профиля пока неизвестен';
+  byId('mode').textContent = settingsPresent ? 'Условный снимок Q01' : 'Режимы Q01 неизвестны';
+  byId('activeCarbMode').textContent = modeText[settingsPresent ? slot.modes[0] : null] ?? 'Режим неизвестен';
+  byId('activeIsfMode').textContent = modeText[settingsPresent ? slot.modes[1] : null] ?? 'Режим неизвестен';
+  byId('activeSource').textContent = settingsPresent ?
+    'Авто пока не выдаёт действующего значения. Прежние ручные записи доступны в истории.' :
+    'Источник настроек Q01 недоступен в макете.';
+  renderValues('active', settingsPresent ? slot.recorded.map((value, index) => slot.modes[index] === 'manual' ? value : null) : null);
+  byId('proposalValues').hidden = !available;
+  renderValues('proposal', available ? slot.refined : null);
+  byId('proposalState').textContent = data?.state ?? 'Недоступны';
+  byId('proposalState').classList.toggle('warning', !available);
+  byId('reason').textContent = data?.reason ?? 'Для вывода нужен согласованный контракт истории и источник предложений.';
+  byId('coverage').textContent = data?.coverage ?? 'Покрытие неизвестно';
+  byId('initial').textContent = data?.initial ?? 'Не проверено';
+  byId('refined').textContent = data?.refined ?? 'Не проверено';
+  byId('previewSource').textContent = sample ? 'QA_SYNTHETIC · данные заданы только для макета' : 'Пример выключен';
+  renderList('changes', settingsPresent ? [['Предыдущая ручная запись Q01 · сутки 1', recordText(slot.recorded)]] : [], 'История не загружена.');
+  renderList('proposals', available ? [
+    ['Условное уточнение · сутки 7', recordText(slot.refined)],
+    ['Условная предварительная запись · сутки 4', recordText(slot.early)]
+  ] : [], 'Предложений для просмотра нет.');
+}
+byId('sampleToggle').addEventListener('click', () => {
+  sample = !sample;
+  if (!sample) {
+    byId('scenario').value = 'ready';
+    selected = '00-06';
+  }
+  render();
+});
+byId('scenario').addEventListener('change', render);
+buttons.forEach(button => button.addEventListener('click', () => {
+  selected = button.dataset.slot;
+  render();
+}));
+render();
+</script>
+</body>
+</html>
