@@ -1,12 +1,11 @@
-name: Q14 v037r3 configured research witness integrity regression
+name: Q14 v043 disposable schema17 and Q02 full regression
 on:
   push:
     branches:
-      - 'qa/v3-q14-configured-research-v037'
-      - 'qa/v3-q14-q16-20261129'
+      - 'qa/v3-q14-schema17-v043'
     paths:
       - '.github/workflows/q14-v017-full-regression.yml'
-      - 'qa-transfer/q14/v037r3/**'
+      - 'qa-transfer/q14/v043/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -77,6 +76,7 @@ jobs:
           cat qa-transfer/q14/v037r2-part-0{1,2}.b64 > "$RUNNER_TEMP/v037r2-transfer.b64"
           cp qa-transfer/q14/v037r3/lease-integrity.patch "$RUNNER_TEMP/q14-v037r3-lease-integrity.patch"
           cp qa-transfer/q14/v037r3/Q14LeaseClockInstrumentedTest.kt "$RUNNER_TEMP/Q14LeaseClockInstrumentedTest.kt"
+          cat qa-transfer/q14/v043/part-{01,02,03,04,05,06,07,08,09,10,11}.b64 > "$RUNNER_TEMP/q14-v043.b64"
           git checkout --detach '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test "$(git rev-parse HEAD)" = '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test -z "$(git status --porcelain)"
@@ -3614,6 +3614,38 @@ jobs:
           524464a3ebee69fa1063f23feff96b6e1a9fb47b7eabdff0f7ea23f88ebc136b  $native_test
           0c4e92972211194489629d40df8370edc0a2d914e51bb201c5f410234ad88d9b  $test_target
           CHECK
+      - name: Apply exact disposable Q14 schema17 and Q02 candidate
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p qa-results/q11
+          python3 - <<'PY'
+          import base64,hashlib,os,zipfile,io
+          from pathlib import Path
+          t=Path(os.environ['RUNNER_TEMP'])
+          b64=b''.join((t/'q14-v043.b64').read_bytes().split())
+          assert len(b64)==211628
+          assert hashlib.sha256(b64).hexdigest()=='82089df7ffd9a194fd8b55cb52aff49d7f09f99a9a41f0368812e88f96a3b212'
+          raw=base64.b64decode(b64,validate=True)
+          assert len(raw)==158720
+          assert hashlib.sha256(raw).hexdigest()=='7c630f6133fb9962f6479089dee177332ed90b8cc139f4ef9727e38eedc76312'
+          d=t/'q14-v043-payload'
+          d.mkdir()
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.testzip() is None
+              assert len(z.infolist())==23
+              for x in z.infolist():
+                  p=Path(x.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and '\\' not in x.filename
+                  assert x.filename in ('manifest.json','apply_qa_overlay.py') or x.filename.startswith('overlay/app/src/')
+              z.extractall(d)
+          Path('qa-results/q11/v043-payload-sha256.txt').write_text(hashlib.sha256(raw).hexdigest()+'\n')
+          PY
+          python3 "$RUNNER_TEMP/q14-v043-payload/apply_qa_overlay.py" q07-ci/android-app q07-ci/android-app-v043 --disposable-qa
+          mv q07-ci/android-app "$RUNNER_TEMP/q14-v037r3-tree"
+          mv q07-ci/android-app-v043 q07-ci/android-app
+          test -f q07-ci/android-app/Q14_SCHEMA17_DISPOSABLE_QA_ONLY.txt
+          grep -RnE 'user_version|sqliteUserVersion|dbVersion|[Dd]atabase.version' q07-ci/android-app/app/src/main/java q07-ci/android-app/app/src/androidTest/java > qa-results/q11/v043-schema-reference-audit.txt || test "$?" = 1
       - name: Compile Q14 regression candidate
         shell: bash
         run: |
@@ -3676,7 +3708,7 @@ jobs:
           exit "$rc"
           BASH
           bash -n "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Android API ${{ matrix.api }} verify 264 integrated and 8 offline
+      - name: Android API ${{ matrix.api }} verify 267 integrated and 8 offline
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -3689,7 +3721,7 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: true
           script: bash "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Verify exact 264 integrated and 8 offline native test IDs
+      - name: Verify exact 267 integrated and 8 offline native test IDs
         if: always()
         shell: bash
         run: |
@@ -3751,9 +3783,10 @@ jobs:
           expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ResearchSnapshotPublisherAndQ11HistoricalConsumer')
           expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ConfiguredProtocolFromNativeSettingsPublishesAndRejectsChangedFacts')
           expected.append('org.glukopapa.v3.m00.Q14LeaseClockInstrumentedTest#q14ObservedWallClockRollbackInvalidatesCurrentWitness')
-          assert len(expected)==len(set(expected))==106
+          expected.extend(['org.glukopapa.v3.m00.Q14Schema17ArchiveInstrumentedTest#q14Schema17NativeEncryptedRoundTrip','org.glukopapa.v3.m00.Q14Schema17ArchiveInstrumentedTest#q14Schema17NativeLegacy16RestoreClearsQaHistory','org.glukopapa.v3.m00.Q14Schema17ArchiveInstrumentedTest#q14Schema17NativeCorruptArchiveAndStaleRestoreFailClosed'])
+          assert len(expected)==len(set(expected))==109
           s=s.replace(a,"a=check('integrated',(old|earlier)-{legacy}|{new}|set("+repr(expected)+"))")
-          s=s.replace("'additional_case_ids':1","'additional_case_ids':107,'q14_cases':41,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
+          s=s.replace("'additional_case_ids':1","'additional_case_ids':110,'q14_cases':44,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
           (Path(os.environ['RUNNER_TEMP'])/'q11_verify.py').write_text(s)
           PY
           python3 "$RUNNER_TEMP/q11_verify.py" | tee qa-results/q11/gate.json
@@ -3766,7 +3799,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q14-v037r3-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q14-v043-disposable-schema17-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/
