@@ -3419,6 +3419,13 @@ jobs:
           dest=q07-ci/android-app/app/src/androidTest/java/org/glukopapa/v3/m00/Q14Schema15ResearchRestoreInstrumentedTest.kt
           test ! -e "$dest"
           install -D "$source" "$dest"
+      - name: Install dedicated Q13 historical research archive reader and permission regression
+        shell: bash
+        run: |
+          set -euxo pipefail
+          source=qa-transfer/q14/apply_q13_archive.py
+          echo "924a7f910c3afd1076f91086760db320202b2af5ff1814de826d66d6be17e407  $source" | sha256sum -c -
+          python3 "$source" q07-ci/android-app/app/src
       - name: Compile Q13 writer audit candidate
         shell: bash
         run: |
