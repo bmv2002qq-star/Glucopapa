@@ -1,0 +1,68 @@
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Q14FreshResearch.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q14FreshResearch.kt
+@@ -15,6 +15,25 @@
+-        private var entry:Pair<DatabaseKey,Witness>?=null
+-        @Synchronized fun publish(key:DatabaseKey?,witness:Witness) { entry=key?.let{it to witness} }
+-        @Synchronized fun get(key:DatabaseKey?):Witness?=entry?.takeIf{key!=null&&it.first==key}?.second
+-        @Synchronized fun invalidate(key:DatabaseKey?,witness:Witness){
+-            val e=entry
+-            if(e!=null&&e.first==key&&e.second===witness)entry=null
++        private data class Entry(val key: DatabaseKey, val witness: Witness, var lastWallRead: Instant? = null)
++
++        private var entry: Entry? = null
++
++        @Synchronized fun publish(key: DatabaseKey?, witness: Witness) {
++            entry = key?.let { Entry(it, witness) }
++        }
++
++        @Synchronized fun get(key: DatabaseKey?): Witness? = entry?.takeIf { it.key == key }?.witness
++
++        @Synchronized fun observeWallRead(key: DatabaseKey?, witness: Witness, now: Instant): Boolean {
++            val current = entry ?: return false
++            if (current.key != key || current.witness !== witness) return false
++            val previous = current.lastWallRead
++            if (previous != null && now < previous) {
++                entry = null
++                return false
++            }
++            current.lastWallRead = now
++            return true
++        }
++
++        @Synchronized fun invalidate(key: DatabaseKey?, witness: Witness) {
++            val current = entry
++            if (current != null && current.key == key && current.witness === witness) entry = null
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Storage.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Storage.kt
+@@ -700,2 +700,10 @@
+-                GfV3Q11ReadContract.roles.forEach{validateNativeRead(db,it,moduleId)}
+-                validateNativeRead(db,"research",moduleId)
++                val databaseKey=q14ResearchDatabaseKey(db)
++                val lease=GfV3Q14FreshResearch.processLease
++                val witness=lease.get(databaseKey)
++                try {
++                    GfV3Q11ReadContract.roles.forEach{validateNativeRead(db,it,moduleId)}
++                    validateNativeRead(db,"research",moduleId)
++                } catch (denied: SecurityException) {
++                    if (witness != null) lease.invalidate(databaseKey, witness)
++                    throw denied
++                }
+@@ -704,2 +711,0 @@
+-                val databaseKey=q14ResearchDatabaseKey(db)
+-                val witness=GfV3Q14FreshResearch.processLease.get(databaseKey)
+@@ -724,0 +731 @@
++                    check(lease.observeWallRead(databaseKey,witness,now)){"Q14_WALL_CLOCK_ROLLBACK"}
+@@ -726 +733 @@
+-                }catch(_:Exception){GfV3Q14FreshResearch.processLease.invalidate(databaseKey,witness);unavailable("STALE","RESEARCH_CONTEXT_NOT_CURRENT")}
++                }catch(_:Exception){lease.invalidate(databaseKey,witness);unavailable("STALE","RESEARCH_CONTEXT_NOT_CURRENT")}
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt
+@@ -593,0 +594,8 @@
++        val revisionBeforeReaderRevocation = s.revision()
++        enable("GFMainCGM","[\"graph\",\"settings\",\"journal\"]","[]")
++        denied { separateQ11Read() }
++        enable("GFMainCGM","[\"graph\",\"settings\",\"journal\",\"research\"]","[]")
++        assertEquals(revisionBeforeReaderRevocation,s.revision())
++        assertEquals("UNKNOWN",separateQ11Read().getString("status"))
++        p.publishQ14ConfiguredResearchSnapshot("qa-config-fresh","qa-config-fresh-key")
++        assertEquals("FRESH_RESEARCH_SNAPSHOT",separateQ11Read().getString("status"))

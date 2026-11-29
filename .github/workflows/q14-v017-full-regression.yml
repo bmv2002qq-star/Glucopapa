@@ -1,10 +1,12 @@
-name: Q14 v037r2 configured research and separate Q11 native instance regression
+name: Q14 v037r3 configured research witness integrity regression
 on:
   push:
     branches:
       - 'qa/v3-q14-configured-research-v037'
+      - 'qa/v3-q14-q16-20261129'
     paths:
       - '.github/workflows/q14-v017-full-regression.yml'
+      - 'qa-transfer/q14/v037r3/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -73,6 +75,8 @@ jobs:
           cat qa-transfer/q14/v036-part-0{1,2,3,4}.b64 > "$RUNNER_TEMP/v036-transfer.b64"
           cat qa-transfer/q14/v037r1-part-0{1,2,3}.b64 > "$RUNNER_TEMP/v037r1-transfer.b64"
           cat qa-transfer/q14/v037r2-part-0{1,2}.b64 > "$RUNNER_TEMP/v037r2-transfer.b64"
+          cp qa-transfer/q14/v037r3/lease-integrity.patch "$RUNNER_TEMP/q14-v037r3-lease-integrity.patch"
+          cp qa-transfer/q14/v037r3/Q14LeaseClockInstrumentedTest.kt "$RUNNER_TEMP/Q14LeaseClockInstrumentedTest.kt"
           git checkout --detach '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test "$(git rev-parse HEAD)" = '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test -z "$(git status --porcelain)"
@@ -3583,7 +3587,34 @@ jobs:
               assert sha(p.read_bytes())==a['afterSha256']
           print('Q14_V037R2_CROSS_INSTANCE_RESEARCH_3_OF_3; research only; no treatment use')
           PYV037R2
-      - name: Compile Q13 writer audit candidate
+      - name: Apply verified v037r3 witness integrity fix and install its regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=q07-ci/android-app
+          source="$root/app/src/main/java/org/glukopapa/v3/m00/GfV3Q14FreshResearch.kt"
+          storage="$root/app/src/main/java/org/glukopapa/v3/m00/GfV3Storage.kt"
+          native_test="$root/app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt"
+          patch_file="$RUNNER_TEMP/q14-v037r3-lease-integrity.patch"
+          test_file="$RUNNER_TEMP/Q14LeaseClockInstrumentedTest.kt"
+          test_target="$root/app/src/androidTest/java/org/glukopapa/v3/m00/Q14LeaseClockInstrumentedTest.kt"
+          test ! -e "$test_target"
+          sha256sum -c - <<CHECK
+          5457ea8dada2d0bbaa77450fe2d16590017f3e91b78fdc0f9cc2a02a52c261d1  $source
+          fd99afa0d6b37931f0563e53cd65f37dac3a5a6757c596e2661609d844028a0e  $storage
+          3a779c568a6d2fe1ee2c471d3cea77cb5d97eb731afdeaffb0e60a3a9e762d49  $native_test
+          57854f323e138db207e8ce72076d0fd73b5357db0d8e179abd60930f53450e30  $patch_file
+          0c4e92972211194489629d40df8370edc0a2d914e51bb201c5f410234ad88d9b  $test_file
+          CHECK
+          patch --directory="$root" --batch -p1 --fuzz=0 < "$patch_file"
+          install -D "$test_file" "$test_target"
+          sha256sum -c - <<CHECK
+          f3d2771bf1564911de5a1f0530781035744f88d9c18940ebb77b063dee7ad131  $source
+          51fcfef4b4991b3945fea63561ea263896df0535dea6f46f20bebdd79e2b1ef2  $storage
+          524464a3ebee69fa1063f23feff96b6e1a9fb47b7eabdff0f7ea23f88ebc136b  $native_test
+          0c4e92972211194489629d40df8370edc0a2d914e51bb201c5f410234ad88d9b  $test_target
+          CHECK
+      - name: Compile Q14 regression candidate
         shell: bash
         run: |
           set -euxo pipefail
@@ -3645,7 +3676,7 @@ jobs:
           exit "$rc"
           BASH
           bash -n "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Android API ${{ matrix.api }} verify 263 integrated and 8 offline
+      - name: Android API ${{ matrix.api }} verify 264 integrated and 8 offline
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -3658,7 +3689,7 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: true
           script: bash "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Verify exact 263 integrated and 8 offline native test IDs
+      - name: Verify exact 264 integrated and 8 offline native test IDs
         if: always()
         shell: bash
         run: |
@@ -3719,9 +3750,10 @@ jobs:
           expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14InputContextBindsActualNativeProducerReceipts')
           expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ResearchSnapshotPublisherAndQ11HistoricalConsumer')
           expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ConfiguredProtocolFromNativeSettingsPublishesAndRejectsChangedFacts')
-          assert len(expected)==len(set(expected))==105
+          expected.append('org.glukopapa.v3.m00.Q14LeaseClockInstrumentedTest#q14ObservedWallClockRollbackInvalidatesCurrentWitness')
+          assert len(expected)==len(set(expected))==106
           s=s.replace(a,"a=check('integrated',(old|earlier)-{legacy}|{new}|set("+repr(expected)+"))")
-          s=s.replace("'additional_case_ids':1","'additional_case_ids':106,'q14_cases':40,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
+          s=s.replace("'additional_case_ids':1","'additional_case_ids':107,'q14_cases':41,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
           (Path(os.environ['RUNNER_TEMP'])/'q11_verify.py').write_text(s)
           PY
           python3 "$RUNNER_TEMP/q11_verify.py" | tee qa-results/q11/gate.json
@@ -3734,7 +3766,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q14-v037r2-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q14-v037r3-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/
