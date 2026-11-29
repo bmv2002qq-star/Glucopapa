@@ -1,4 +1,4 @@
-name: Q14 v037r1 configured research and fresh Q11 read regression
+name: Q14 v037r2 configured research and separate Q11 native instance regression
 on:
   push:
     branches:
@@ -72,6 +72,7 @@ jobs:
           cp qa-transfer/q14/source-evidence-v035.b64 "$RUNNER_TEMP/source-evidence-v035.b64"
           cat qa-transfer/q14/v036-part-0{1,2,3,4}.b64 > "$RUNNER_TEMP/v036-transfer.b64"
           cat qa-transfer/q14/v037r1-part-0{1,2,3}.b64 > "$RUNNER_TEMP/v037r1-transfer.b64"
+          cat qa-transfer/q14/v037r2-part-0{1,2}.b64 > "$RUNNER_TEMP/v037r2-transfer.b64"
           git checkout --detach '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test "$(git rev-parse HEAD)" = '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test -z "$(git status --porcelain)"
@@ -3556,6 +3557,32 @@ jobs:
               assert sha(p.read_bytes())==a['afterSha256']
           print('Q14_V037R1_CONFIGURED_RESEARCH_7_OF_7; research only; no treatment use')
           PYV037
+      - name: Apply exact v037r2 cross-instance research lease and real native reader topology
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python3 - <<'PYV037R2'
+          import base64,gzip,hashlib,json,os
+          from pathlib import Path
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          gz=base64.b64decode(''.join((Path(os.environ['RUNNER_TEMP'])/'v037r2-transfer.b64').read_text().split()),validate=True)
+          assert sha(gz)=='e007063ddf18b287e7a89605f3cc90babe9edbdf704e8883984c0873218a495e'
+          raw=gzip.decompress(gz)
+          assert sha(raw)=='7d5dde5876c76ab5770ee230613f5fd629bbb051f971e9d39a1cf8a7cc6cd42f'
+          data=json.loads(raw)
+          assert data['base']=='9dd9c1f7f0c8ea3e6530a6fcb403577a899905e8'
+          root=Path('q07-ci/android-app').resolve()
+          assert len(data['changes'])==len({a['path'] for a in data['changes']})==3
+          for a in data['changes']:
+              p=(root/a['path']).resolve()
+              assert p.is_relative_to(root)
+              assert sha(p.read_bytes())==a['beforeSha256'],p
+              assert sha(a['content'].encode())==a['afterSha256']
+          for a in data['changes']:
+              p=root/a['path'];p.write_bytes(a['content'].encode())
+              assert sha(p.read_bytes())==a['afterSha256']
+          print('Q14_V037R2_CROSS_INSTANCE_RESEARCH_3_OF_3; research only; no treatment use')
+          PYV037R2
       - name: Compile Q13 writer audit candidate
         shell: bash
         run: |
@@ -3707,7 +3734,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q14-v037r1-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q14-v037r2-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/
