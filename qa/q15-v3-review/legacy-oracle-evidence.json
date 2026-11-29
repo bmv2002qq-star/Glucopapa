@@ -1,0 +1,1114 @@
+{
+  "scope": "LEGACY_V2_OFFLINE_SYNTHETIC_CHARACTERIZATION",
+  "nodeVersion": "v24.22.3",
+  "nativeV3": "NOT_TESTED",
+  "clinical": "NOT_VALIDATED",
+  "toleranceMmolPerL": 0.00500001,
+  "total": 11,
+  "passed": 11,
+  "results": [
+    {
+      "id": "Q15-LEGACY-PINS",
+      "status": "PASS",
+      "hashes": {
+        "android-mvp3/app/src/main/assets/www/modules/GFForecast_v0.1.3/src/gfforecast.js": "a788b315305cd1692823ecf97ab2f706859f34150c1255392a623e92b03ef4c1",
+        "android-mvp3/app/src/main/assets/www/modules/GFForecast_v0.1.3/src/gfforecast_storage_adapter.js": "2270b63f1b662de2b63de6bdd500bb81ba8dad03ec0a7b3958b73f32f95c16bd",
+        "android-mvp3/app/src/main/assets/www/shared/RinfastEngine_v0.3.0_UNMODIFIED.js": "9bdc65e84c1ff3930afe554779bd6c7537bac1b04b71fc5095b654d617d5d30f"
+      },
+      "versions": {
+        "forecast": "0.1.2",
+        "rinfast": "0.3.0"
+      }
+    },
+    {
+      "id": "Q15-LEGACY-Q07-DONOR-PARITY",
+      "status": "PASS",
+      "overlayPath": "qa-transfer/q07/Q07_SOURCE_ONLY_OVERLAY_20261124.patch",
+      "firstOverlayLine": 388,
+      "lastOverlayLine": 673,
+      "wrapperNewlines": 1
+    },
+    {
+      "id": "Q15-LEGACY-FLAT",
+      "status": "PASS",
+      "maxAbsErrorMmolPerL": 0,
+      "points": [
+        {
+          "horizonMinutes": 0,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 5,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 10,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 15,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 20,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 25,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 30,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 35,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 40,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 45,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 50,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 55,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 60,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 65,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 70,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 75,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 80,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 85,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 90,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 95,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 100,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 105,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 110,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 115,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 120,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        }
+      ],
+      "expectedPeaks": []
+    },
+    {
+      "id": "Q15-LEGACY-RISE",
+      "status": "PASS",
+      "maxAbsErrorMmolPerL": 0.004886117947789259,
+      "points": [
+        {
+          "horizonMinutes": 0,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 5,
+          "expectedMmolPerL": 7.460570555685203,
+          "actualMmolPerL": 7.46
+        },
+        {
+          "horizonMinutes": 10,
+          "expectedMmolPerL": 7.513077832184938,
+          "actualMmolPerL": 7.51
+        },
+        {
+          "horizonMinutes": 15,
+          "expectedMmolPerL": 7.558595230509119,
+          "actualMmolPerL": 7.56
+        },
+        {
+          "horizonMinutes": 20,
+          "expectedMmolPerL": 7.598053258228973,
+          "actualMmolPerL": 7.6
+        },
+        {
+          "horizonMinutes": 25,
+          "expectedMmolPerL": 7.6322585517591826,
+          "actualMmolPerL": 7.63
+        },
+        {
+          "horizonMinutes": 30,
+          "expectedMmolPerL": 7.6619103663526325,
+          "actualMmolPerL": 7.66
+        },
+        {
+          "horizonMinutes": 35,
+          "expectedMmolPerL": 7.687614870911372,
+          "actualMmolPerL": 7.69
+        },
+        {
+          "horizonMinutes": 40,
+          "expectedMmolPerL": 7.7098975398414415,
+          "actualMmolPerL": 7.71
+        },
+        {
+          "horizonMinutes": 45,
+          "expectedMmolPerL": 7.729213895277221,
+          "actualMmolPerL": 7.73
+        },
+        {
+          "horizonMinutes": 50,
+          "expectedMmolPerL": 7.745958819277691,
+          "actualMmolPerL": 7.75
+        },
+        {
+          "horizonMinutes": 55,
+          "expectedMmolPerL": 7.760474626363059,
+          "actualMmolPerL": 7.76
+        },
+        {
+          "horizonMinutes": 60,
+          "expectedMmolPerL": 7.773058061417917,
+          "actualMmolPerL": 7.77
+        },
+        {
+          "horizonMinutes": 65,
+          "expectedMmolPerL": 7.783966366018493,
+          "actualMmolPerL": 7.78
+        },
+        {
+          "horizonMinutes": 70,
+          "expectedMmolPerL": 7.793422537197348,
+          "actualMmolPerL": 7.79
+        },
+        {
+          "horizonMinutes": 75,
+          "expectedMmolPerL": 7.801619886150053,
+          "actualMmolPerL": 7.8
+        },
+        {
+          "horizonMinutes": 80,
+          "expectedMmolPerL": 7.80872599007704,
+          "actualMmolPerL": 7.81
+        },
+        {
+          "horizonMinutes": 85,
+          "expectedMmolPerL": 7.814886117947789,
+          "actualMmolPerL": 7.81
+        },
+        {
+          "horizonMinutes": 90,
+          "expectedMmolPerL": 7.8202262002199685,
+          "actualMmolPerL": 7.82
+        },
+        {
+          "horizonMinutes": 95,
+          "expectedMmolPerL": 7.824855403223196,
+          "actualMmolPerL": 7.82
+        },
+        {
+          "horizonMinutes": 100,
+          "expectedMmolPerL": 7.828868360835331,
+          "actualMmolPerL": 7.83
+        },
+        {
+          "horizonMinutes": 105,
+          "expectedMmolPerL": 7.832347109073267,
+          "actualMmolPerL": 7.83
+        },
+        {
+          "horizonMinutes": 110,
+          "expectedMmolPerL": 7.8353627631468585,
+          "actualMmolPerL": 7.84
+        },
+        {
+          "horizonMinutes": 115,
+          "expectedMmolPerL": 7.837976971259857,
+          "actualMmolPerL": 7.84
+        },
+        {
+          "horizonMinutes": 120,
+          "expectedMmolPerL": 7.840243174877777,
+          "actualMmolPerL": 7.84
+        }
+      ],
+      "expectedPeaks": []
+    },
+    {
+      "id": "Q15-LEGACY-FALL",
+      "status": "PASS",
+      "maxAbsErrorMmolPerL": 0.004983008462028593,
+      "points": [
+        {
+          "horizonMinutes": 0,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 5,
+          "expectedMmolPerL": 7.3487479913432905,
+          "actualMmolPerL": 7.35
+        },
+        {
+          "horizonMinutes": 10,
+          "expectedMmolPerL": 7.304318757381976,
+          "actualMmolPerL": 7.3
+        },
+        {
+          "horizonMinutes": 15,
+          "expectedMmolPerL": 7.265804035723054,
+          "actualMmolPerL": 7.27
+        },
+        {
+          "horizonMinutes": 20,
+          "expectedMmolPerL": 7.232416473806254,
+          "actualMmolPerL": 7.23
+        },
+        {
+          "horizonMinutes": 25,
+          "expectedMmolPerL": 7.2034735331268465,
+          "actualMmolPerL": 7.2
+        },
+        {
+          "horizonMinutes": 30,
+          "expectedMmolPerL": 7.178383536163158,
+          "actualMmolPerL": 7.18
+        },
+        {
+          "horizonMinutes": 35,
+          "expectedMmolPerL": 7.156633570767301,
+          "actualMmolPerL": 7.16
+        },
+        {
+          "horizonMinutes": 40,
+          "expectedMmolPerL": 7.13777900474955,
+          "actualMmolPerL": 7.14
+        },
+        {
+          "horizonMinutes": 45,
+          "expectedMmolPerL": 7.121434396303891,
+          "actualMmolPerL": 7.12
+        },
+        {
+          "horizonMinutes": 50,
+          "expectedMmolPerL": 7.107265614457339,
+          "actualMmolPerL": 7.11
+        },
+        {
+          "horizonMinutes": 55,
+          "expectedMmolPerL": 7.0949830084620285,
+          "actualMmolPerL": 7.09
+        },
+        {
+          "horizonMinutes": 60,
+          "expectedMmolPerL": 7.084335486492532,
+          "actualMmolPerL": 7.08
+        },
+        {
+          "horizonMinutes": 65,
+          "expectedMmolPerL": 7.075105382599737,
+          "actualMmolPerL": 7.08
+        },
+        {
+          "horizonMinutes": 70,
+          "expectedMmolPerL": 7.0671040069868605,
+          "actualMmolPerL": 7.07
+        },
+        {
+          "horizonMinutes": 75,
+          "expectedMmolPerL": 7.060167788642263,
+          "actualMmolPerL": 7.06
+        },
+        {
+          "horizonMinutes": 80,
+          "expectedMmolPerL": 7.054154931473275,
+          "actualMmolPerL": 7.05
+        },
+        {
+          "horizonMinutes": 85,
+          "expectedMmolPerL": 7.048942515582641,
+          "actualMmolPerL": 7.05
+        },
+        {
+          "horizonMinutes": 90,
+          "expectedMmolPerL": 7.044423984429258,
+          "actualMmolPerL": 7.04
+        },
+        {
+          "horizonMinutes": 95,
+          "expectedMmolPerL": 7.04050696650345,
+          "actualMmolPerL": 7.04
+        },
+        {
+          "horizonMinutes": 100,
+          "expectedMmolPerL": 7.037111386985489,
+          "actualMmolPerL": 7.04
+        },
+        {
+          "horizonMinutes": 105,
+          "expectedMmolPerL": 7.03416783078416,
+          "actualMmolPerL": 7.03
+        },
+        {
+          "horizonMinutes": 110,
+          "expectedMmolPerL": 7.03161612349112,
+          "actualMmolPerL": 7.03
+        },
+        {
+          "horizonMinutes": 115,
+          "expectedMmolPerL": 7.02940410124166,
+          "actualMmolPerL": 7.03
+        },
+        {
+          "horizonMinutes": 120,
+          "expectedMmolPerL": 7.02748654433419,
+          "actualMmolPerL": 7.03
+        }
+      ],
+      "expectedPeaks": []
+    },
+    {
+      "id": "Q15-LEGACY-RAPID",
+      "status": "PASS",
+      "maxAbsErrorMmolPerL": 0.004698254207066377,
+      "points": [
+        {
+          "horizonMinutes": 0,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 5,
+          "expectedMmolPerL": 7.39714332642486,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 10,
+          "expectedMmolPerL": 7.389124518220876,
+          "actualMmolPerL": 7.39
+        },
+        {
+          "horizonMinutes": 15,
+          "expectedMmolPerL": 7.376701291303818,
+          "actualMmolPerL": 7.38
+        },
+        {
+          "horizonMinutes": 20,
+          "expectedMmolPerL": 7.360547246141561,
+          "actualMmolPerL": 7.36
+        },
+        {
+          "horizonMinutes": 25,
+          "expectedMmolPerL": 7.3412609360245025,
+          "actualMmolPerL": 7.34
+        },
+        {
+          "horizonMinutes": 30,
+          "expectedMmolPerL": 7.319373905073923,
+          "actualMmolPerL": 7.32
+        },
+        {
+          "horizonMinutes": 35,
+          "expectedMmolPerL": 7.295357820761031,
+          "actualMmolPerL": 7.3
+        },
+        {
+          "horizonMinutes": 40,
+          "expectedMmolPerL": 7.269630809885596,
+          "actualMmolPerL": 7.27
+        },
+        {
+          "horizonMinutes": 45,
+          "expectedMmolPerL": 7.242563093198809,
+          "actualMmolPerL": 7.24
+        },
+        {
+          "horizonMinutes": 50,
+          "expectedMmolPerL": 7.214482001878852,
+          "actualMmolPerL": 7.21
+        },
+        {
+          "horizonMinutes": 55,
+          "expectedMmolPerL": 7.185676448644173,
+          "actualMmolPerL": 7.19
+        },
+        {
+          "horizonMinutes": 60,
+          "expectedMmolPerL": 7.156400917214201,
+          "actualMmolPerL": 7.16
+        },
+        {
+          "horizonMinutes": 65,
+          "expectedMmolPerL": 7.126879025923105,
+          "actualMmolPerL": 7.13
+        },
+        {
+          "horizonMinutes": 70,
+          "expectedMmolPerL": 7.097306714405335,
+          "actualMmolPerL": 7.1
+        },
+        {
+          "horizonMinutes": 75,
+          "expectedMmolPerL": 7.067855096268785,
+          "actualMmolPerL": 7.07
+        },
+        {
+          "horizonMinutes": 80,
+          "expectedMmolPerL": 7.038673015436508,
+          "actualMmolPerL": 7.04
+        },
+        {
+          "horizonMinutes": 85,
+          "expectedMmolPerL": 7.009889339270837,
+          "actualMmolPerL": 7.01
+        },
+        {
+          "horizonMinutes": 90,
+          "expectedMmolPerL": 6.981615017607043,
+          "actualMmolPerL": 6.98
+        },
+        {
+          "horizonMinutes": 95,
+          "expectedMmolPerL": 6.95394493334178,
+          "actualMmolPerL": 6.95
+        },
+        {
+          "horizonMinutes": 100,
+          "expectedMmolPerL": 6.926959567178844,
+          "actualMmolPerL": 6.93
+        },
+        {
+          "horizonMinutes": 105,
+          "expectedMmolPerL": 6.900726496474051,
+          "actualMmolPerL": 6.9
+        },
+        {
+          "horizonMinutes": 110,
+          "expectedMmolPerL": 6.8753017457929335,
+          "actualMmolPerL": 6.88
+        },
+        {
+          "horizonMinutes": 115,
+          "expectedMmolPerL": 6.850731004756463,
+          "actualMmolPerL": 6.85
+        },
+        {
+          "horizonMinutes": 120,
+          "expectedMmolPerL": 6.827050726963524,
+          "actualMmolPerL": 6.83
+        }
+      ],
+      "expectedPeaks": [
+        {
+          "id": "invented-injection-a",
+          "at": "2026-11-29T11:49:00.000Z",
+          "inMinutes": 49
+        }
+      ]
+    },
+    {
+      "id": "Q15-LEGACY-FOOD-EXPLICIT-TAU",
+      "status": "PASS",
+      "maxAbsErrorMmolPerL": 0.0046948493043421635,
+      "points": [
+        {
+          "horizonMinutes": 0,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 5,
+          "expectedMmolPerL": 7.402837332278487,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 10,
+          "expectedMmolPerL": 7.410787047133072,
+          "actualMmolPerL": 7.41
+        },
+        {
+          "horizonMinutes": 15,
+          "expectedMmolPerL": 7.423082788527334,
+          "actualMmolPerL": 7.42
+        },
+        {
+          "horizonMinutes": 20,
+          "expectedMmolPerL": 7.4390511575630205,
+          "actualMmolPerL": 7.44
+        },
+        {
+          "horizonMinutes": 25,
+          "expectedMmolPerL": 7.4581007100839924,
+          "actualMmolPerL": 7.46
+        },
+        {
+          "horizonMinutes": 30,
+          "expectedMmolPerL": 7.479712288303159,
+          "actualMmolPerL": 7.48
+        },
+        {
+          "horizonMinutes": 35,
+          "expectedMmolPerL": 7.50343051951828,
+          "actualMmolPerL": 7.5
+        },
+        {
+          "horizonMinutes": 40,
+          "expectedMmolPerL": 7.528856336401814,
+          "actualMmolPerL": 7.53
+        },
+        {
+          "horizonMinutes": 45,
+          "expectedMmolPerL": 7.555640391975748,
+          "actualMmolPerL": 7.56
+        },
+        {
+          "horizonMinutes": 50,
+          "expectedMmolPerL": 7.583477258582192,
+          "actualMmolPerL": 7.58
+        },
+        {
+          "horizonMinutes": 55,
+          "expectedMmolPerL": 7.612100314253996,
+          "actualMmolPerL": 7.61
+        },
+        {
+          "horizonMinutes": 60,
+          "expectedMmolPerL": 7.641277232153229,
+          "actualMmolPerL": 7.64
+        },
+        {
+          "horizonMinutes": 65,
+          "expectedMmolPerL": 7.670805999419837,
+          "actualMmolPerL": 7.67
+        },
+        {
+          "horizonMinutes": 70,
+          "expectedMmolPerL": 7.700511401066345,
+          "actualMmolPerL": 7.7
+        },
+        {
+          "horizonMinutes": 75,
+          "expectedMmolPerL": 7.730241912648223,
+          "actualMmolPerL": 7.73
+        },
+        {
+          "horizonMinutes": 80,
+          "expectedMmolPerL": 7.759866952490698,
+          "actualMmolPerL": 7.76
+        },
+        {
+          "horizonMinutes": 85,
+          "expectedMmolPerL": 7.789274450397393,
+          "actualMmolPerL": 7.79
+        },
+        {
+          "horizonMinutes": 90,
+          "expectedMmolPerL": 7.818368695123054,
+          "actualMmolPerL": 7.82
+        },
+        {
+          "horizonMinutes": 95,
+          "expectedMmolPerL": 7.847068427564004,
+          "actualMmolPerL": 7.85
+        },
+        {
+          "horizonMinutes": 100,
+          "expectedMmolPerL": 7.875305150695658,
+          "actualMmolPerL": 7.88
+        },
+        {
+          "horizonMinutes": 105,
+          "expectedMmolPerL": 7.903021630843413,
+          "actualMmolPerL": 7.9
+        },
+        {
+          "horizonMinutes": 110,
+          "expectedMmolPerL": 7.930170567979197,
+          "actualMmolPerL": 7.93
+        },
+        {
+          "horizonMinutes": 115,
+          "expectedMmolPerL": 7.956713415449126,
+          "actualMmolPerL": 7.96
+        },
+        {
+          "horizonMinutes": 120,
+          "expectedMmolPerL": 7.982619331909039,
+          "actualMmolPerL": 7.98
+        }
+      ],
+      "expectedPeaks": []
+    },
+    {
+      "id": "Q15-LEGACY-COMBINED",
+      "status": "PASS",
+      "maxAbsErrorMmolPerL": 0.004882946984806402,
+      "points": [
+        {
+          "horizonMinutes": 0,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 5,
+          "expectedMmolPerL": 7.350024439828251,
+          "actualMmolPerL": 7.35
+        },
+        {
+          "horizonMinutes": 10,
+          "expectedMmolPerL": 7.309146949004398,
+          "actualMmolPerL": 7.31
+        },
+        {
+          "horizonMinutes": 15,
+          "expectedMmolPerL": 7.2760737629922305,
+          "actualMmolPerL": 7.28
+        },
+        {
+          "horizonMinutes": 20,
+          "expectedMmolPerL": 7.249558196687403,
+          "actualMmolPerL": 7.25
+        },
+        {
+          "horizonMinutes": 25,
+          "expectedMmolPerL": 7.2286257340163,
+          "actualMmolPerL": 7.23
+        },
+        {
+          "horizonMinutes": 30,
+          "expectedMmolPerL": 7.212470320161727,
+          "actualMmolPerL": 7.21
+        },
+        {
+          "horizonMinutes": 35,
+          "expectedMmolPerL": 7.2003994042843,
+          "actualMmolPerL": 7.2
+        },
+        {
+          "horizonMinutes": 40,
+          "expectedMmolPerL": 7.191818369501467,
+          "actualMmolPerL": 7.19
+        },
+        {
+          "horizonMinutes": 45,
+          "expectedMmolPerL": 7.186217055084683,
+          "actualMmolPerL": 7.19
+        },
+        {
+          "horizonMinutes": 50,
+          "expectedMmolPerL": 7.183158092590302,
+          "actualMmolPerL": 7.18
+        },
+        {
+          "horizonMinutes": 55,
+          "expectedMmolPerL": 7.182266814538305,
+          "actualMmolPerL": 7.18
+        },
+        {
+          "horizonMinutes": 60,
+          "expectedMmolPerL": 7.183222526258529,
+          "actualMmolPerL": 7.18
+        },
+        {
+          "horizonMinutes": 65,
+          "expectedMmolPerL": 7.185750959286239,
+          "actualMmolPerL": 7.19
+        },
+        {
+          "horizonMinutes": 70,
+          "expectedMmolPerL": 7.189617748770838,
+          "actualMmolPerL": 7.19
+        },
+        {
+          "horizonMinutes": 75,
+          "expectedMmolPerL": 7.194622798251427,
+          "actualMmolPerL": 7.19
+        },
+        {
+          "horizonMinutes": 80,
+          "expectedMmolPerL": 7.200595413274746,
+          "actualMmolPerL": 7.2
+        },
+        {
+          "horizonMinutes": 85,
+          "expectedMmolPerL": 7.2073901010514785,
+          "actualMmolPerL": 7.21
+        },
+        {
+          "horizonMinutes": 90,
+          "expectedMmolPerL": 7.214882946984806,
+          "actualMmolPerL": 7.21
+        },
+        {
+          "horizonMinutes": 95,
+          "expectedMmolPerL": 7.222968490736496,
+          "actualMmolPerL": 7.22
+        },
+        {
+          "horizonMinutes": 100,
+          "expectedMmolPerL": 7.231557034760193,
+          "actualMmolPerL": 7.23
+        },
+        {
+          "horizonMinutes": 105,
+          "expectedMmolPerL": 7.240572327136712,
+          "actualMmolPerL": 7.24
+        },
+        {
+          "horizonMinutes": 110,
+          "expectedMmolPerL": 7.249949568272058,
+          "actualMmolPerL": 7.25
+        },
+        {
+          "horizonMinutes": 115,
+          "expectedMmolPerL": 7.25963369772211,
+          "actualMmolPerL": 7.26
+        },
+        {
+          "horizonMinutes": 120,
+          "expectedMmolPerL": 7.269577923223327,
+          "actualMmolPerL": 7.27
+        }
+      ],
+      "expectedPeaks": [
+        {
+          "id": "invented-injection-a",
+          "at": "2026-11-29T11:49:00.000Z",
+          "inMinutes": 49
+        }
+      ]
+    },
+    {
+      "id": "Q15-LEGACY-BASAL-AND-ENDED",
+      "status": "PASS",
+      "maxAbsErrorMmolPerL": 0.004886117947789259,
+      "points": [
+        {
+          "horizonMinutes": 0,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 5,
+          "expectedMmolPerL": 7.460570555685203,
+          "actualMmolPerL": 7.46
+        },
+        {
+          "horizonMinutes": 10,
+          "expectedMmolPerL": 7.513077832184938,
+          "actualMmolPerL": 7.51
+        },
+        {
+          "horizonMinutes": 15,
+          "expectedMmolPerL": 7.558595230509119,
+          "actualMmolPerL": 7.56
+        },
+        {
+          "horizonMinutes": 20,
+          "expectedMmolPerL": 7.598053258228973,
+          "actualMmolPerL": 7.6
+        },
+        {
+          "horizonMinutes": 25,
+          "expectedMmolPerL": 7.6322585517591826,
+          "actualMmolPerL": 7.63
+        },
+        {
+          "horizonMinutes": 30,
+          "expectedMmolPerL": 7.6619103663526325,
+          "actualMmolPerL": 7.66
+        },
+        {
+          "horizonMinutes": 35,
+          "expectedMmolPerL": 7.687614870911372,
+          "actualMmolPerL": 7.69
+        },
+        {
+          "horizonMinutes": 40,
+          "expectedMmolPerL": 7.7098975398414415,
+          "actualMmolPerL": 7.71
+        },
+        {
+          "horizonMinutes": 45,
+          "expectedMmolPerL": 7.729213895277221,
+          "actualMmolPerL": 7.73
+        },
+        {
+          "horizonMinutes": 50,
+          "expectedMmolPerL": 7.745958819277691,
+          "actualMmolPerL": 7.75
+        },
+        {
+          "horizonMinutes": 55,
+          "expectedMmolPerL": 7.760474626363059,
+          "actualMmolPerL": 7.76
+        },
+        {
+          "horizonMinutes": 60,
+          "expectedMmolPerL": 7.773058061417917,
+          "actualMmolPerL": 7.77
+        },
+        {
+          "horizonMinutes": 65,
+          "expectedMmolPerL": 7.783966366018493,
+          "actualMmolPerL": 7.78
+        },
+        {
+          "horizonMinutes": 70,
+          "expectedMmolPerL": 7.793422537197348,
+          "actualMmolPerL": 7.79
+        },
+        {
+          "horizonMinutes": 75,
+          "expectedMmolPerL": 7.801619886150053,
+          "actualMmolPerL": 7.8
+        },
+        {
+          "horizonMinutes": 80,
+          "expectedMmolPerL": 7.80872599007704,
+          "actualMmolPerL": 7.81
+        },
+        {
+          "horizonMinutes": 85,
+          "expectedMmolPerL": 7.814886117947789,
+          "actualMmolPerL": 7.81
+        },
+        {
+          "horizonMinutes": 90,
+          "expectedMmolPerL": 7.8202262002199685,
+          "actualMmolPerL": 7.82
+        },
+        {
+          "horizonMinutes": 95,
+          "expectedMmolPerL": 7.824855403223196,
+          "actualMmolPerL": 7.82
+        },
+        {
+          "horizonMinutes": 100,
+          "expectedMmolPerL": 7.828868360835331,
+          "actualMmolPerL": 7.83
+        },
+        {
+          "horizonMinutes": 105,
+          "expectedMmolPerL": 7.832347109073267,
+          "actualMmolPerL": 7.83
+        },
+        {
+          "horizonMinutes": 110,
+          "expectedMmolPerL": 7.8353627631468585,
+          "actualMmolPerL": 7.84
+        },
+        {
+          "horizonMinutes": 115,
+          "expectedMmolPerL": 7.837976971259857,
+          "actualMmolPerL": 7.84
+        },
+        {
+          "horizonMinutes": 120,
+          "expectedMmolPerL": 7.840243174877777,
+          "actualMmolPerL": 7.84
+        }
+      ],
+      "expectedPeaks": []
+    },
+    {
+      "id": "Q15-LEGACY-MEAL-AT-ASOF",
+      "status": "PASS",
+      "maxAbsErrorMmolPerL": 0.004817252889785628,
+      "points": [
+        {
+          "horizonMinutes": 0,
+          "expectedMmolPerL": 7.4,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 5,
+          "expectedMmolPerL": 7.402836393995279,
+          "actualMmolPerL": 7.4
+        },
+        {
+          "horizonMinutes": 10,
+          "expectedMmolPerL": 7.410897018768772,
+          "actualMmolPerL": 7.41
+        },
+        {
+          "horizonMinutes": 15,
+          "expectedMmolPerL": 7.423553882728573,
+          "actualMmolPerL": 7.42
+        },
+        {
+          "horizonMinutes": 20,
+          "expectedMmolPerL": 7.440235009998466,
+          "actualMmolPerL": 7.44
+        },
+        {
+          "horizonMinutes": 25,
+          "expectedMmolPerL": 7.460420010781983,
+          "actualMmolPerL": 7.46
+        },
+        {
+          "horizonMinutes": 30,
+          "expectedMmolPerL": 7.483635979777548,
+          "actualMmolPerL": 7.48
+        },
+        {
+          "horizonMinutes": 35,
+          "expectedMmolPerL": 7.509453699333828,
+          "actualMmolPerL": 7.51
+        },
+        {
+          "horizonMinutes": 40,
+          "expectedMmolPerL": 7.537484125644357,
+          "actualMmolPerL": 7.54
+        },
+        {
+          "horizonMinutes": 45,
+          "expectedMmolPerL": 7.5673751377815215,
+          "actualMmolPerL": 7.57
+        },
+        {
+          "horizonMinutes": 50,
+          "expectedMmolPerL": 7.598808530769435,
+          "actualMmolPerL": 7.6
+        },
+        {
+          "horizonMinutes": 55,
+          "expectedMmolPerL": 7.6314972351997215,
+          "actualMmolPerL": 7.63
+        },
+        {
+          "horizonMinutes": 60,
+          "expectedMmolPerL": 7.665182747110214,
+          "actualMmolPerL": 7.67
+        },
+        {
+          "horizonMinutes": 65,
+          "expectedMmolPerL": 7.699632752979897,
+          "actualMmolPerL": 7.7
+        },
+        {
+          "horizonMinutes": 70,
+          "expectedMmolPerL": 7.734638935749655,
+          "actualMmolPerL": 7.73
+        },
+        {
+          "horizonMinutes": 75,
+          "expectedMmolPerL": 7.7700149487626415,
+          "actualMmolPerL": 7.77
+        },
+        {
+          "horizonMinutes": 80,
+          "expectedMmolPerL": 7.805594545435219,
+          "actualMmolPerL": 7.81
+        },
+        {
+          "horizonMinutes": 85,
+          "expectedMmolPerL": 7.84122985332387,
+          "actualMmolPerL": 7.84
+        },
+        {
+          "horizonMinutes": 90,
+          "expectedMmolPerL": 7.876789782049546,
+          "actualMmolPerL": 7.88
+        },
+        {
+          "horizonMinutes": 95,
+          "expectedMmolPerL": 7.912158555282438,
+          "actualMmolPerL": 7.91
+        },
+        {
+          "horizonMinutes": 100,
+          "expectedMmolPerL": 7.947234357680818,
+          "actualMmolPerL": 7.95
+        },
+        {
+          "horizonMinutes": 105,
+          "expectedMmolPerL": 7.9819280883208465,
+          "actualMmolPerL": 7.98
+        },
+        {
+          "horizonMinutes": 110,
+          "expectedMmolPerL": 8.01616221275324,
+          "actualMmolPerL": 8.02
+        },
+        {
+          "horizonMinutes": 115,
+          "expectedMmolPerL": 8.04986970638047,
+          "actualMmolPerL": 8.05
+        },
+        {
+          "horizonMinutes": 120,
+          "expectedMmolPerL": 8.082993082367404,
+          "actualMmolPerL": 8.08
+        }
+      ],
+      "expectedPeaks": []
+    },
+    {
+      "id": "Q15-LEGACY-CONDITIONS-FLAGS-ONLY",
+      "status": "PASS",
+      "expected": "UNCHANGED_CENTER_WIDER_BAND_WITH_UNMODELED_FLAG",
+      "horizons": 25
+    }
+  ]
+}

@@ -1,0 +1,2310 @@
+{
+  "scope": "Chromium standalone synthetic interface preview",
+  "clinical_status": "CLINICAL_NOT_VALIDATED",
+  "artifact": "Q16-preview.html",
+  "sha256": "f28bfd68a9c0141410faa6c453dc4d6faeba09ee1241f39d16733a42dc550f71",
+  "browser": "156.0.8078.79",
+  "passed": 212,
+  "viewports": {
+    "320": [
+      {
+        "id": "Q16-HTML-320-initial",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          false
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          false
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-initial-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-320-initial-data",
+        "expected": [
+          "Часовой пояс профиля пока неизвестен",
+          "Покрытие неизвестно",
+          "Пример выключен"
+        ],
+        "actual": [
+          "Часовой пояс профиля пока неизвестен",
+          "Покрытие неизвестно",
+          "Пример выключен"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-focus",
+        "expected": "sampleToggle",
+        "actual": "sampleToggle"
+      },
+      {
+        "id": "Q16-HTML-320-sample-switch",
+        "expected": [
+          "true",
+          true,
+          "ready"
+        ],
+        "actual": [
+          "true",
+          true,
+          "ready"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-sample-marked",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-320-ready-stages",
+        "expected": [
+          "Показан пример записи на 4-е сутки",
+          "Показан пример записи на 7-е сутки"
+        ],
+        "actual": [
+          "Показан пример записи на 4-е сутки",
+          "Показан пример записи на 7-е сутки"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-00-06-selection",
+        "expected": "00-06",
+        "actual": "00-06"
+      },
+      {
+        "id": "Q16-HTML-320-00-06-split-values",
+        "expected": [
+          [
+            "14",
+            "3,2"
+          ],
+          [
+            "15",
+            "3"
+          ]
+        ],
+        "actual": [
+          [
+            "14",
+            "3,2"
+          ],
+          [
+            "15",
+            "3"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-00-06-modes",
+        "expected": [
+          "Ручной",
+          "Ручной"
+        ],
+        "actual": [
+          "Ручной",
+          "Ручной"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-00-06-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-320-06-12-selection",
+        "expected": "06-12",
+        "actual": "06-12"
+      },
+      {
+        "id": "Q16-HTML-320-06-12-split-values",
+        "expected": [
+          [
+            "—",
+            "2,8"
+          ],
+          [
+            "13",
+            "2,9"
+          ]
+        ],
+        "actual": [
+          [
+            "—",
+            "2,8"
+          ],
+          [
+            "13",
+            "2,9"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-06-12-modes",
+        "expected": [
+          "Авто · ожидает Q16",
+          "Ручной"
+        ],
+        "actual": [
+          "Авто · ожидает Q16",
+          "Ручной"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-06-12-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-320-12-18-selection",
+        "expected": "12-18",
+        "actual": "12-18"
+      },
+      {
+        "id": "Q16-HTML-320-12-18-split-values",
+        "expected": [
+          [
+            "13",
+            "—"
+          ],
+          [
+            "14",
+            "3,1"
+          ]
+        ],
+        "actual": [
+          [
+            "13",
+            "—"
+          ],
+          [
+            "14",
+            "3,1"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-12-18-modes",
+        "expected": [
+          "Ручной",
+          "Авто · ожидает Q16"
+        ],
+        "actual": [
+          "Ручной",
+          "Авто · ожидает Q16"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-12-18-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-320-18-00-selection",
+        "expected": "18-00",
+        "actual": "18-00"
+      },
+      {
+        "id": "Q16-HTML-320-18-00-split-values",
+        "expected": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "16",
+            "3,4"
+          ]
+        ],
+        "actual": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "16",
+            "3,4"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-18-00-modes",
+        "expected": [
+          "Авто · ожидает Q16",
+          "Авто · ожидает Q16"
+        ],
+        "actual": [
+          "Авто · ожидает Q16",
+          "Авто · ожидает Q16"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-18-00-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-320-units",
+        "expected": [
+          "г/ЕД",
+          "ммоль/л на ЕД",
+          "г/ЕД",
+          "ммоль/л на ЕД"
+        ],
+        "actual": [
+          "г/ЕД",
+          "ммоль/л на ЕД",
+          "г/ЕД",
+          "ммоль/л на ЕД"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-separate-histories",
+        "expected": [
+          1,
+          2
+        ],
+        "actual": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-history-explicit-provenance",
+        "expected": [
+          true,
+          true
+        ],
+        "actual": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-history-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-320-approved-input-map",
+        "expected": [
+          "Q01",
+          "Q04",
+          "Q05",
+          "Q07",
+          "Q09",
+          "Q10",
+          "Q13"
+        ],
+        "actual": [
+          "Q01",
+          "Q04",
+          "Q05",
+          "Q07",
+          "Q09",
+          "Q10",
+          "Q13"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-future-ret011",
+        "expected": 1,
+        "actual": 1
+      },
+      {
+        "id": "Q16-HTML-320-q14-q15-open",
+        "expected": 1,
+        "actual": 1
+      },
+      {
+        "id": "Q16-HTML-320-no-active-method",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-320-no-data-status",
+        "expected": [
+          "Недоступны",
+          "История отсутствует"
+        ],
+        "actual": [
+          "Недоступны",
+          "История отсутствует"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-no-data-proposal-withdrawn",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-no-data-active-snapshot",
+        "expected": [
+          "—",
+          "—"
+        ],
+        "actual": [
+          "—",
+          "—"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-no-data-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-320-partial-status",
+        "expected": [
+          "Недоступны",
+          "Условное покрытие · 2 суток"
+        ],
+        "actual": [
+          "Недоступны",
+          "Условное покрытие · 2 суток"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-partial-proposal-withdrawn",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-partial-active-snapshot",
+        "expected": [
+          "14",
+          "3,2"
+        ],
+        "actual": [
+          "14",
+          "3,2"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-partial-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-320-stale-status",
+        "expected": [
+          "Снимок устарел",
+          "Покрытие требует повторной проверки"
+        ],
+        "actual": [
+          "Снимок устарел",
+          "Покрытие требует повторной проверки"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-stale-proposal-withdrawn",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-stale-active-snapshot",
+        "expected": [
+          "14",
+          "3,2"
+        ],
+        "actual": [
+          "14",
+          "3,2"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-stale-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-320-clear-values",
+        "expected": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ],
+          false,
+          "Пример выключен"
+        ],
+        "actual": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ],
+          false,
+          "Пример выключен"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-clear-history",
+        "expected": [
+          "История не загружена.",
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          "История не загружена.",
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-clear-controls",
+        "expected": [
+          "ready",
+          "00-06"
+        ],
+        "actual": [
+          "ready",
+          "00-06"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-no-false-approvals",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-320-control-targets",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-320-access-annotations",
+        "expected": [
+          "status",
+          "samplePanel"
+        ],
+        "actual": [
+          "status",
+          "samplePanel"
+        ]
+      },
+      {
+        "id": "Q16-HTML-320-no-network",
+        "expected": [],
+        "actual": []
+      },
+      {
+        "id": "Q16-HTML-320-no-storage-or-network-calls",
+        "expected": [],
+        "actual": []
+      },
+      {
+        "id": "Q16-HTML-320-no-script-or-console-errors",
+        "expected": [],
+        "actual": []
+      },
+      {
+        "id": "Q16-HTML-320-reload-clears-preview",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ]
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ]
+        ]
+      }
+    ],
+    "360": [
+      {
+        "id": "Q16-HTML-360-initial",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          false
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          false
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-initial-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-360-initial-data",
+        "expected": [
+          "Часовой пояс профиля пока неизвестен",
+          "Покрытие неизвестно",
+          "Пример выключен"
+        ],
+        "actual": [
+          "Часовой пояс профиля пока неизвестен",
+          "Покрытие неизвестно",
+          "Пример выключен"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-focus",
+        "expected": "sampleToggle",
+        "actual": "sampleToggle"
+      },
+      {
+        "id": "Q16-HTML-360-sample-switch",
+        "expected": [
+          "true",
+          true,
+          "ready"
+        ],
+        "actual": [
+          "true",
+          true,
+          "ready"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-sample-marked",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-360-ready-stages",
+        "expected": [
+          "Показан пример записи на 4-е сутки",
+          "Показан пример записи на 7-е сутки"
+        ],
+        "actual": [
+          "Показан пример записи на 4-е сутки",
+          "Показан пример записи на 7-е сутки"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-00-06-selection",
+        "expected": "00-06",
+        "actual": "00-06"
+      },
+      {
+        "id": "Q16-HTML-360-00-06-split-values",
+        "expected": [
+          [
+            "14",
+            "3,2"
+          ],
+          [
+            "15",
+            "3"
+          ]
+        ],
+        "actual": [
+          [
+            "14",
+            "3,2"
+          ],
+          [
+            "15",
+            "3"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-00-06-modes",
+        "expected": [
+          "Ручной",
+          "Ручной"
+        ],
+        "actual": [
+          "Ручной",
+          "Ручной"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-00-06-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-360-06-12-selection",
+        "expected": "06-12",
+        "actual": "06-12"
+      },
+      {
+        "id": "Q16-HTML-360-06-12-split-values",
+        "expected": [
+          [
+            "—",
+            "2,8"
+          ],
+          [
+            "13",
+            "2,9"
+          ]
+        ],
+        "actual": [
+          [
+            "—",
+            "2,8"
+          ],
+          [
+            "13",
+            "2,9"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-06-12-modes",
+        "expected": [
+          "Авто · ожидает Q16",
+          "Ручной"
+        ],
+        "actual": [
+          "Авто · ожидает Q16",
+          "Ручной"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-06-12-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-360-12-18-selection",
+        "expected": "12-18",
+        "actual": "12-18"
+      },
+      {
+        "id": "Q16-HTML-360-12-18-split-values",
+        "expected": [
+          [
+            "13",
+            "—"
+          ],
+          [
+            "14",
+            "3,1"
+          ]
+        ],
+        "actual": [
+          [
+            "13",
+            "—"
+          ],
+          [
+            "14",
+            "3,1"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-12-18-modes",
+        "expected": [
+          "Ручной",
+          "Авто · ожидает Q16"
+        ],
+        "actual": [
+          "Ручной",
+          "Авто · ожидает Q16"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-12-18-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-360-18-00-selection",
+        "expected": "18-00",
+        "actual": "18-00"
+      },
+      {
+        "id": "Q16-HTML-360-18-00-split-values",
+        "expected": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "16",
+            "3,4"
+          ]
+        ],
+        "actual": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "16",
+            "3,4"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-18-00-modes",
+        "expected": [
+          "Авто · ожидает Q16",
+          "Авто · ожидает Q16"
+        ],
+        "actual": [
+          "Авто · ожидает Q16",
+          "Авто · ожидает Q16"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-18-00-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-360-units",
+        "expected": [
+          "г/ЕД",
+          "ммоль/л на ЕД",
+          "г/ЕД",
+          "ммоль/л на ЕД"
+        ],
+        "actual": [
+          "г/ЕД",
+          "ммоль/л на ЕД",
+          "г/ЕД",
+          "ммоль/л на ЕД"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-separate-histories",
+        "expected": [
+          1,
+          2
+        ],
+        "actual": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-history-explicit-provenance",
+        "expected": [
+          true,
+          true
+        ],
+        "actual": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-history-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-360-approved-input-map",
+        "expected": [
+          "Q01",
+          "Q04",
+          "Q05",
+          "Q07",
+          "Q09",
+          "Q10",
+          "Q13"
+        ],
+        "actual": [
+          "Q01",
+          "Q04",
+          "Q05",
+          "Q07",
+          "Q09",
+          "Q10",
+          "Q13"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-future-ret011",
+        "expected": 1,
+        "actual": 1
+      },
+      {
+        "id": "Q16-HTML-360-q14-q15-open",
+        "expected": 1,
+        "actual": 1
+      },
+      {
+        "id": "Q16-HTML-360-no-active-method",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-360-no-data-status",
+        "expected": [
+          "Недоступны",
+          "История отсутствует"
+        ],
+        "actual": [
+          "Недоступны",
+          "История отсутствует"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-no-data-proposal-withdrawn",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-no-data-active-snapshot",
+        "expected": [
+          "—",
+          "—"
+        ],
+        "actual": [
+          "—",
+          "—"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-no-data-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-360-partial-status",
+        "expected": [
+          "Недоступны",
+          "Условное покрытие · 2 суток"
+        ],
+        "actual": [
+          "Недоступны",
+          "Условное покрытие · 2 суток"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-partial-proposal-withdrawn",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-partial-active-snapshot",
+        "expected": [
+          "14",
+          "3,2"
+        ],
+        "actual": [
+          "14",
+          "3,2"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-partial-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-360-stale-status",
+        "expected": [
+          "Снимок устарел",
+          "Покрытие требует повторной проверки"
+        ],
+        "actual": [
+          "Снимок устарел",
+          "Покрытие требует повторной проверки"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-stale-proposal-withdrawn",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-stale-active-snapshot",
+        "expected": [
+          "14",
+          "3,2"
+        ],
+        "actual": [
+          "14",
+          "3,2"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-stale-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-360-clear-values",
+        "expected": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ],
+          false,
+          "Пример выключен"
+        ],
+        "actual": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ],
+          false,
+          "Пример выключен"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-clear-history",
+        "expected": [
+          "История не загружена.",
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          "История не загружена.",
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-clear-controls",
+        "expected": [
+          "ready",
+          "00-06"
+        ],
+        "actual": [
+          "ready",
+          "00-06"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-no-false-approvals",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-360-control-targets",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-360-access-annotations",
+        "expected": [
+          "status",
+          "samplePanel"
+        ],
+        "actual": [
+          "status",
+          "samplePanel"
+        ]
+      },
+      {
+        "id": "Q16-HTML-360-no-network",
+        "expected": [],
+        "actual": []
+      },
+      {
+        "id": "Q16-HTML-360-no-storage-or-network-calls",
+        "expected": [],
+        "actual": []
+      },
+      {
+        "id": "Q16-HTML-360-no-script-or-console-errors",
+        "expected": [],
+        "actual": []
+      },
+      {
+        "id": "Q16-HTML-360-reload-clears-preview",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ]
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ]
+        ]
+      }
+    ],
+    "412": [
+      {
+        "id": "Q16-HTML-412-initial",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          false
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          false
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-initial-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-412-initial-data",
+        "expected": [
+          "Часовой пояс профиля пока неизвестен",
+          "Покрытие неизвестно",
+          "Пример выключен"
+        ],
+        "actual": [
+          "Часовой пояс профиля пока неизвестен",
+          "Покрытие неизвестно",
+          "Пример выключен"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-focus",
+        "expected": "sampleToggle",
+        "actual": "sampleToggle"
+      },
+      {
+        "id": "Q16-HTML-412-sample-switch",
+        "expected": [
+          "true",
+          true,
+          "ready"
+        ],
+        "actual": [
+          "true",
+          true,
+          "ready"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-sample-marked",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-412-ready-stages",
+        "expected": [
+          "Показан пример записи на 4-е сутки",
+          "Показан пример записи на 7-е сутки"
+        ],
+        "actual": [
+          "Показан пример записи на 4-е сутки",
+          "Показан пример записи на 7-е сутки"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-00-06-selection",
+        "expected": "00-06",
+        "actual": "00-06"
+      },
+      {
+        "id": "Q16-HTML-412-00-06-split-values",
+        "expected": [
+          [
+            "14",
+            "3,2"
+          ],
+          [
+            "15",
+            "3"
+          ]
+        ],
+        "actual": [
+          [
+            "14",
+            "3,2"
+          ],
+          [
+            "15",
+            "3"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-00-06-modes",
+        "expected": [
+          "Ручной",
+          "Ручной"
+        ],
+        "actual": [
+          "Ручной",
+          "Ручной"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-00-06-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-412-06-12-selection",
+        "expected": "06-12",
+        "actual": "06-12"
+      },
+      {
+        "id": "Q16-HTML-412-06-12-split-values",
+        "expected": [
+          [
+            "—",
+            "2,8"
+          ],
+          [
+            "13",
+            "2,9"
+          ]
+        ],
+        "actual": [
+          [
+            "—",
+            "2,8"
+          ],
+          [
+            "13",
+            "2,9"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-06-12-modes",
+        "expected": [
+          "Авто · ожидает Q16",
+          "Ручной"
+        ],
+        "actual": [
+          "Авто · ожидает Q16",
+          "Ручной"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-06-12-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-412-12-18-selection",
+        "expected": "12-18",
+        "actual": "12-18"
+      },
+      {
+        "id": "Q16-HTML-412-12-18-split-values",
+        "expected": [
+          [
+            "13",
+            "—"
+          ],
+          [
+            "14",
+            "3,1"
+          ]
+        ],
+        "actual": [
+          [
+            "13",
+            "—"
+          ],
+          [
+            "14",
+            "3,1"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-12-18-modes",
+        "expected": [
+          "Ручной",
+          "Авто · ожидает Q16"
+        ],
+        "actual": [
+          "Ручной",
+          "Авто · ожидает Q16"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-12-18-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-412-18-00-selection",
+        "expected": "18-00",
+        "actual": "18-00"
+      },
+      {
+        "id": "Q16-HTML-412-18-00-split-values",
+        "expected": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "16",
+            "3,4"
+          ]
+        ],
+        "actual": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "16",
+            "3,4"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-18-00-modes",
+        "expected": [
+          "Авто · ожидает Q16",
+          "Авто · ожидает Q16"
+        ],
+        "actual": [
+          "Авто · ожидает Q16",
+          "Авто · ожидает Q16"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-18-00-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-412-units",
+        "expected": [
+          "г/ЕД",
+          "ммоль/л на ЕД",
+          "г/ЕД",
+          "ммоль/л на ЕД"
+        ],
+        "actual": [
+          "г/ЕД",
+          "ммоль/л на ЕД",
+          "г/ЕД",
+          "ммоль/л на ЕД"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-separate-histories",
+        "expected": [
+          1,
+          2
+        ],
+        "actual": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-history-explicit-provenance",
+        "expected": [
+          true,
+          true
+        ],
+        "actual": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-history-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-412-approved-input-map",
+        "expected": [
+          "Q01",
+          "Q04",
+          "Q05",
+          "Q07",
+          "Q09",
+          "Q10",
+          "Q13"
+        ],
+        "actual": [
+          "Q01",
+          "Q04",
+          "Q05",
+          "Q07",
+          "Q09",
+          "Q10",
+          "Q13"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-future-ret011",
+        "expected": 1,
+        "actual": 1
+      },
+      {
+        "id": "Q16-HTML-412-q14-q15-open",
+        "expected": 1,
+        "actual": 1
+      },
+      {
+        "id": "Q16-HTML-412-no-active-method",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-412-no-data-status",
+        "expected": [
+          "Недоступны",
+          "История отсутствует"
+        ],
+        "actual": [
+          "Недоступны",
+          "История отсутствует"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-no-data-proposal-withdrawn",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-no-data-active-snapshot",
+        "expected": [
+          "—",
+          "—"
+        ],
+        "actual": [
+          "—",
+          "—"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-no-data-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-412-partial-status",
+        "expected": [
+          "Недоступны",
+          "Условное покрытие · 2 суток"
+        ],
+        "actual": [
+          "Недоступны",
+          "Условное покрытие · 2 суток"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-partial-proposal-withdrawn",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-partial-active-snapshot",
+        "expected": [
+          "14",
+          "3,2"
+        ],
+        "actual": [
+          "14",
+          "3,2"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-partial-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-412-stale-status",
+        "expected": [
+          "Снимок устарел",
+          "Покрытие требует повторной проверки"
+        ],
+        "actual": [
+          "Снимок устарел",
+          "Покрытие требует повторной проверки"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-stale-proposal-withdrawn",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-stale-active-snapshot",
+        "expected": [
+          "14",
+          "3,2"
+        ],
+        "actual": [
+          "14",
+          "3,2"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-stale-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-412-clear-values",
+        "expected": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ],
+          false,
+          "Пример выключен"
+        ],
+        "actual": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ],
+          false,
+          "Пример выключен"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-clear-history",
+        "expected": [
+          "История не загружена.",
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          "История не загружена.",
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-clear-controls",
+        "expected": [
+          "ready",
+          "00-06"
+        ],
+        "actual": [
+          "ready",
+          "00-06"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-no-false-approvals",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-412-control-targets",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-412-access-annotations",
+        "expected": [
+          "status",
+          "samplePanel"
+        ],
+        "actual": [
+          "status",
+          "samplePanel"
+        ]
+      },
+      {
+        "id": "Q16-HTML-412-no-network",
+        "expected": [],
+        "actual": []
+      },
+      {
+        "id": "Q16-HTML-412-no-storage-or-network-calls",
+        "expected": [],
+        "actual": []
+      },
+      {
+        "id": "Q16-HTML-412-no-script-or-console-errors",
+        "expected": [],
+        "actual": []
+      },
+      {
+        "id": "Q16-HTML-412-reload-clears-preview",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ]
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ]
+        ]
+      }
+    ],
+    "768": [
+      {
+        "id": "Q16-HTML-768-initial",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          false
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          false
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-initial-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-768-initial-data",
+        "expected": [
+          "Часовой пояс профиля пока неизвестен",
+          "Покрытие неизвестно",
+          "Пример выключен"
+        ],
+        "actual": [
+          "Часовой пояс профиля пока неизвестен",
+          "Покрытие неизвестно",
+          "Пример выключен"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-focus",
+        "expected": "sampleToggle",
+        "actual": "sampleToggle"
+      },
+      {
+        "id": "Q16-HTML-768-sample-switch",
+        "expected": [
+          "true",
+          true,
+          "ready"
+        ],
+        "actual": [
+          "true",
+          true,
+          "ready"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-sample-marked",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-768-ready-stages",
+        "expected": [
+          "Показан пример записи на 4-е сутки",
+          "Показан пример записи на 7-е сутки"
+        ],
+        "actual": [
+          "Показан пример записи на 4-е сутки",
+          "Показан пример записи на 7-е сутки"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-00-06-selection",
+        "expected": "00-06",
+        "actual": "00-06"
+      },
+      {
+        "id": "Q16-HTML-768-00-06-split-values",
+        "expected": [
+          [
+            "14",
+            "3,2"
+          ],
+          [
+            "15",
+            "3"
+          ]
+        ],
+        "actual": [
+          [
+            "14",
+            "3,2"
+          ],
+          [
+            "15",
+            "3"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-00-06-modes",
+        "expected": [
+          "Ручной",
+          "Ручной"
+        ],
+        "actual": [
+          "Ручной",
+          "Ручной"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-00-06-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-768-06-12-selection",
+        "expected": "06-12",
+        "actual": "06-12"
+      },
+      {
+        "id": "Q16-HTML-768-06-12-split-values",
+        "expected": [
+          [
+            "—",
+            "2,8"
+          ],
+          [
+            "13",
+            "2,9"
+          ]
+        ],
+        "actual": [
+          [
+            "—",
+            "2,8"
+          ],
+          [
+            "13",
+            "2,9"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-06-12-modes",
+        "expected": [
+          "Авто · ожидает Q16",
+          "Ручной"
+        ],
+        "actual": [
+          "Авто · ожидает Q16",
+          "Ручной"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-06-12-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-768-12-18-selection",
+        "expected": "12-18",
+        "actual": "12-18"
+      },
+      {
+        "id": "Q16-HTML-768-12-18-split-values",
+        "expected": [
+          [
+            "13",
+            "—"
+          ],
+          [
+            "14",
+            "3,1"
+          ]
+        ],
+        "actual": [
+          [
+            "13",
+            "—"
+          ],
+          [
+            "14",
+            "3,1"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-12-18-modes",
+        "expected": [
+          "Ручной",
+          "Авто · ожидает Q16"
+        ],
+        "actual": [
+          "Ручной",
+          "Авто · ожидает Q16"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-12-18-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-768-18-00-selection",
+        "expected": "18-00",
+        "actual": "18-00"
+      },
+      {
+        "id": "Q16-HTML-768-18-00-split-values",
+        "expected": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "16",
+            "3,4"
+          ]
+        ],
+        "actual": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "16",
+            "3,4"
+          ]
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-18-00-modes",
+        "expected": [
+          "Авто · ожидает Q16",
+          "Авто · ожидает Q16"
+        ],
+        "actual": [
+          "Авто · ожидает Q16",
+          "Авто · ожидает Q16"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-18-00-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-768-units",
+        "expected": [
+          "г/ЕД",
+          "ммоль/л на ЕД",
+          "г/ЕД",
+          "ммоль/л на ЕД"
+        ],
+        "actual": [
+          "г/ЕД",
+          "ммоль/л на ЕД",
+          "г/ЕД",
+          "ммоль/л на ЕД"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-separate-histories",
+        "expected": [
+          1,
+          2
+        ],
+        "actual": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-history-explicit-provenance",
+        "expected": [
+          true,
+          true
+        ],
+        "actual": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-history-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-768-approved-input-map",
+        "expected": [
+          "Q01",
+          "Q04",
+          "Q05",
+          "Q07",
+          "Q09",
+          "Q10",
+          "Q13"
+        ],
+        "actual": [
+          "Q01",
+          "Q04",
+          "Q05",
+          "Q07",
+          "Q09",
+          "Q10",
+          "Q13"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-future-ret011",
+        "expected": 1,
+        "actual": 1
+      },
+      {
+        "id": "Q16-HTML-768-q14-q15-open",
+        "expected": 1,
+        "actual": 1
+      },
+      {
+        "id": "Q16-HTML-768-no-active-method",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-768-no-data-status",
+        "expected": [
+          "Недоступны",
+          "История отсутствует"
+        ],
+        "actual": [
+          "Недоступны",
+          "История отсутствует"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-no-data-proposal-withdrawn",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-no-data-active-snapshot",
+        "expected": [
+          "—",
+          "—"
+        ],
+        "actual": [
+          "—",
+          "—"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-no-data-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-768-partial-status",
+        "expected": [
+          "Недоступны",
+          "Условное покрытие · 2 суток"
+        ],
+        "actual": [
+          "Недоступны",
+          "Условное покрытие · 2 суток"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-partial-proposal-withdrawn",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-partial-active-snapshot",
+        "expected": [
+          "14",
+          "3,2"
+        ],
+        "actual": [
+          "14",
+          "3,2"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-partial-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-768-stale-status",
+        "expected": [
+          "Снимок устарел",
+          "Покрытие требует повторной проверки"
+        ],
+        "actual": [
+          "Снимок устарел",
+          "Покрытие требует повторной проверки"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-stale-proposal-withdrawn",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-stale-active-snapshot",
+        "expected": [
+          "14",
+          "3,2"
+        ],
+        "actual": [
+          "14",
+          "3,2"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-stale-layout",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-768-clear-values",
+        "expected": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ],
+          false,
+          "Пример выключен"
+        ],
+        "actual": [
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ],
+          false,
+          "Пример выключен"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-clear-history",
+        "expected": [
+          "История не загружена.",
+          "Предложений для просмотра нет."
+        ],
+        "actual": [
+          "История не загружена.",
+          "Предложений для просмотра нет."
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-clear-controls",
+        "expected": [
+          "ready",
+          "00-06"
+        ],
+        "actual": [
+          "ready",
+          "00-06"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-no-false-approvals",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-768-control-targets",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "Q16-HTML-768-access-annotations",
+        "expected": [
+          "status",
+          "samplePanel"
+        ],
+        "actual": [
+          "status",
+          "samplePanel"
+        ]
+      },
+      {
+        "id": "Q16-HTML-768-no-network",
+        "expected": [],
+        "actual": []
+      },
+      {
+        "id": "Q16-HTML-768-no-storage-or-network-calls",
+        "expected": [],
+        "actual": []
+      },
+      {
+        "id": "Q16-HTML-768-no-script-or-console-errors",
+        "expected": [],
+        "actual": []
+      },
+      {
+        "id": "Q16-HTML-768-reload-clears-preview",
+        "expected": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ]
+        ],
+        "actual": [
+          false,
+          [
+            "—",
+            "—"
+          ],
+          [
+            "—",
+            "—"
+          ]
+        ]
+      }
+    ]
+  }
+}
