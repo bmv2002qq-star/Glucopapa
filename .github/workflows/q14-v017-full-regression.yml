@@ -1,4 +1,4 @@
-name: Q14 v035 native input evidence regression
+name: Q14 v035 native input evidence and research calculation regression
 on:
   push:
     branches:
@@ -3465,13 +3465,13 @@ jobs:
           from pathlib import Path
           sha=lambda b:hashlib.sha256(b).hexdigest()
           gz=base64.b64decode((Path(os.environ['RUNNER_TEMP'])/'source-evidence-v035.b64').read_text().strip(),validate=True)
-          assert sha(gz)=='c75aee9cdf0c8028cd596ba37045f7ad84cc9db6222ad0a5190b88aa85eb9af9'
+          assert sha(gz)=='789cdcc41deb7325c0ba6f2770da427fe0ae1bc848f3bd319882bdf3ad95f113'
           raw=gzip.decompress(gz)
-          assert sha(raw)=='925ab6b807a71be2297c158df59076382db8c62f418e87284bccb1821ac41c0d'
+          assert sha(raw)=='324105f2cd6a26f0bc857ad0f3ebf7f7dfff013d6097628f60c61eafcc85c506'
           data=json.loads(raw)
           assert data['baseline']=='fc1a0fa5ad84fdb034fe281d19eb0e44529dceda'
           root=Path('q07-ci/android-app').resolve()
-          assert len(data['changes'])==len({a['path'] for a in data['changes']})==4
+          assert len(data['changes'])==len({a['path'] for a in data['changes']})==5
           for a in data['changes']:
               p=(root/a['path']).resolve()
               assert p.is_relative_to(root)
@@ -3480,7 +3480,7 @@ jobs:
           for a in data['changes']:
               p=root/a['path'];p.write_bytes(a['content'].encode())
               assert sha(p.read_bytes())==a['afterSha256']
-          print('Q14_V035_NATIVE_SOURCE_EVIDENCE_4_OF_4; diagnostic evidence only')
+          print('Q14_V035_NATIVE_SOURCE_AND_RESEARCH_5_OF_5; research only, no publication')
           PYV035
       - name: Compile Q13 writer audit candidate
         shell: bash
