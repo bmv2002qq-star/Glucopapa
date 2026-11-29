@@ -1,8 +1,8 @@
-name: Q14 v025 strict link timestamp regression
+name: Q14 v029 historical-only schema15 migration regression
 on:
   push:
     branches:
-      - 'qa/v3-q14-time-guard-v025'
+      - 'qa/v3-q14-schema15-v029'
     paths:
       - '.github/workflows/q14-v017-full-regression.yml'
   workflow_dispatch:
@@ -3328,6 +3328,70 @@ jobs:
           line = '''            assertEquals("true", evaluate(view, "!validLinkInstant('not-a-date') && !validLinkInstant('2026-02-31T20:00:00Z') && validLinkInstant('2024-02-29T10:15:00.123456789Z')"))'''
           test.write_text(s.replace(anchor,line+'\n'+anchor))
           PYV025
+      - name: Install exact schema15 historical-only migration and extend native backup assertions
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python3 - <<'PYV029'
+          import base64,gzip,hashlib,re
+          from pathlib import Path
+          root=Path('q07-ci/android-app/app/src')
+          src=root/'main/java/org/glukopapa/v3/m00'
+          tests=root/'androidTest/java/org/glukopapa/v3/m00'
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          asset=root/'main/assets/db/schema_v15.sql'
+          raw=gzip.decompress(base64.b64decode('H4sIAAAAAAACA81X23LiOBB95yv6DZgyKQiZXGqGVDlGIa4YmzFmJ6mtXZVjK8RbxGJtwcz+/bbNxZYssvO4vADuo+7WOd0tudeDB28ewDcTLNMd22MzIOC5zvMZjDmkXECS5iJcreBHIt5AvDHY9s8/Q8bCmGXAM1hmYSrQkOSw5lmBh3XG400kEp6etXo9mGUsZ9mWQeGGr2KIk3CZ8lwkEfqJeBbnEKYxbHJWBsjDdwaT+7ngWbhkEPP3EJ2+YqzCUZhFb8WPzUrkZy3TCYgPgXnnENgO6TsLVzR8yXm2LsKDT1xzSiDw4O/BBd0OPlOMXwN8aY19bwa2OyZPkMQ/KfqorBQ38pqsGM3YNslLuOWTgqGTATstWG9eVkkUlg6SGALyFMDMt6em/wyP5BlcLwB34ThGCw7+D7Ca6Z3HbNUwgPVArMfO0Wi70GlP7u858hjmom3gH8u7a3e7RxdblhWpa/2sWLoUbx0J2IU7EnwnxIUBYEXAdb/wlfNNFlVEYOCATJB5xaECux2ViyP+vt4IhsQLuhFRY69JimYaJ0uWi4/yrOO6o8uLMj9pcbFu4nh30P70+5/93k3Ye/3jU7vIYVcxFGtZbHJtEBlRMrtwH13vu4u0zgPTIfjtkzkxfeuBWqZjLRyshfGObGyIHAWPkMrG/iL+QpdYi2b5B5EFF6epXLj2twXZZ6XCbxWKa+KgjJsV0+5NQoywSKZYt+axbCWGIr5WnYzJvblwAmiPbXPi4rywLVoMibZCXbm0ZE4FGu0Hex54vo280SOJpamkD0cD/0FjnrMmH4fo/X20Crsrr10FqHwWvDAhknSZ62yYMs4XRtma4zypnq9Z9p7kBZguWcqyso9r9jCn/PVYxcWCMMN5JVgmdRoaBMe5SaMwe8kr9ctR8YJ6Ks8xwZilKNFfeeWh3C50JHpHTQ2KLviF4u22APbYqlRL5Mz0cUriIJ3Thfub6ZSnwLhY6C18i1DbtbzpzEEEPrM8t0iPWg+mOymq/+B2V+X2fCda8URmoG5p0LA3HnypktaWakStWRVZa5YTwspxK3WlpQ2J61ZZur0FWfF8UJQ72QJNCUfaSaNRcNQmTzOCxwtxUWU69cbEod4imC2CtiLLoZ9Kaf5ZM/7aKY3dXRWg0xXqm6SCLVlW6dpUUeNIAp1wqPF2OGr6pW1wdnVzdXkzHAwvri/Ph4PPV2zYvz5qo6sZTSoq7j+2t+NHTkROUhv8gwW1hDsyMb0d371Gil9H/bN+8Rl80AGavcqo7ui4PY2PkXJyHCLpG0oTrAFU4zUAt6OB3vBVPdaqylb7V5OIBFKTkIx4ATl4Pt3/mghasBpJC6pFlIdJPcr+PnMEdG/7HwwazcoGsHlrO2TRHE+a/Uog3KdgP0W7HlAGHIOd7/p2OOhfnXe7re6Xlu3OiR8UB6anuR935MuxUV2AjcOd1pBuo4ZStIZylzTq1z9DGqFGbUoaZeMZatUZ0r0IR8KcOMQK4P+cJdz73vTj15nd28kpyP4V5lffefBtUCtkxUlj80r+WBX/AkbX+/RnDgAA',validate=True))
+          assert sha(raw)=='4ada09958981f7b6c886a229aff29d7de578507213796ba24193c66a1827d52d'
+          assert not asset.exists()
+          assert sha((asset.parent/'schema_v14.sql').read_bytes())=='cc1aca209fb25c188c84085917cdf2a8003ab9ef62bc4069f275d747350bfa58'
+          def change(p,pairs,expected=None):
+              b=p.read_bytes();s=b.decode()
+              if expected: assert sha(b)==expected,(p,sha(b))
+              for a,c in pairs:
+                  assert s.count(a)==1,(p,a,s.count(a))
+                  s=s.replace(a,c,1)
+              p.write_bytes(s.encode())
+              print(p,sha(b),sha(p.read_bytes()))
+          change(src/'GfDbHelper.kt',[
+              ('null, 14)','null, 15)'),
+              ('        executeAsset(db, "schema_v14.sql")\n    }','        executeAsset(db, "schema_v14.sql")\n        executeAsset(db, "schema_v15.sql")\n    }'),
+              ('                13 -> executeAsset(db, "schema_v14.sql")','                13 -> executeAsset(db, "schema_v14.sql")\n                14 -> executeAsset(db, "schema_v15.sql")')
+          ],'bbfa6792b3528668548a680cb8133cf0f2719df85c1d50ed8d1af5af8741083c')
+          change(src/'GfV3EncryptedSnapshot.kt',[
+              ('require(schema==14)','require(schema==15)'),
+              ('Legacy v7–v13 are supported','Legacy v7–v14 are supported'),
+              ('original in 7..14','original in 7..15'),
+              ('if(original < 14)','if(original < 15)'),
+              ('(original+1)..14','(original+1)..15'),
+              ('version(scratch)==14','version(scratch)==15'),
+              ('version(source)==14','version(source)==15')
+          ],'2ba41bd5798e8898f16fdf8360807678cf3c9be782164ec087b69b3f7c261c4d')
+          a='FROM v3_meal_absorption WHERE publication_id=?'
+          b='FROM v3_meal_absorption WHERE profile_id=? AND source_revision=?'
+          suffix=" AND result_scope='DIAGNOSTIC_ONLY'"
+          change(src/'GfV3Q14DiagnosticPort.kt',[(a,a+suffix),(b,b+suffix)])
+          asset.write_bytes(raw)
+          names=['Q01AndroidRuntimeTest','Q04NativeDraftsInstrumentedTest','Q05ActivityInstrumentedTest','Q07RinFastNativeIntegrationInstrumentedTest','Q08LevemirNativeInstrumentedTest','GfV3Schema10InstrumentedTest','GfV3Schema10UpgradeInstrumentedTest','Q14Schema11InstrumentedTest','Q14DiagnosticPortInstrumentedTest','Q14MealEvidenceInstrumentedTest']
+          for name in names:
+              p=tests/(name+'.kt')
+              s,n=re.subn(r'assertEquals\(14,([^;\n]*?\.(?:dbVersion|version))\)',r'assertEquals(15,\1)',p.read_text())
+              assert n>0,(name,n)
+              p.write_text(s)
+          p=tests/'Q14DiagnosticPortInstrumentedTest.kt'
+          change(p,[
+              ('for(legacyVersion in listOf(11,12))','for(legacyVersion in listOf(11,12,14))'),
+              ('for(i in 1..legacyVersion)ctx.assets.open','for(i in 1..legacyVersion)if(i==13)GfV3Q14PermissionGeneration.install(ctx,old) else ctx.assets.open')
+          ])
+          # Keep the 257 integrated + 8 offline test IDs. Extend existing fixture with
+          # a real schema-v14 encrypted restore. Historical numeric writes are NOT enabled.
+          # Reject any unseen live-schema version assertions or positional inserts that
+          # might accidentally pass a rejection test for the wrong reason.
+          for p in tests.rglob('*.kt'):
+              for i,line in enumerate(p.read_text().splitlines(),1):
+                  if re.search(r'INSERT\s+INTO\s+v3_meal_absorption\s+VALUES',line,re.I):
+                      raise AssertionError(('positional absorption insert needs manual review',p,i))
+          print('Q14_SCHEMA15_SOURCE_OVERLAY_APPLIED; no new grants; historical-only numeric storage')
+          PYV029
       - name: Compile Q13 writer audit candidate
         shell: bash
         run: |
@@ -3474,7 +3538,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q14-v025-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q14-v029-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/
