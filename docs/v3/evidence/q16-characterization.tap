@@ -2,105 +2,117 @@ TAP version 13
 # Subtest: Q16-GRID-00:00 maps to 00-06
 ok 1 - Q16-GRID-00:00 maps to 00-06
   ---
-  duration_ms: 24.58133
+  duration_ms: 29.192657
   type: 'test'
   ...
 # Subtest: Q16-GRID-05:59 maps to 00-06
 ok 2 - Q16-GRID-05:59 maps to 00-06
   ---
-  duration_ms: 0.700831
+  duration_ms: 0.801411
   type: 'test'
   ...
 # Subtest: Q16-GRID-06:00 maps to 06-12
 ok 3 - Q16-GRID-06:00 maps to 06-12
   ---
-  duration_ms: 0.331694
+  duration_ms: 0.317714
   type: 'test'
   ...
 # Subtest: Q16-GRID-11:59 maps to 06-12
 ok 4 - Q16-GRID-11:59 maps to 06-12
   ---
-  duration_ms: 0.635096
+  duration_ms: 0.600248
   type: 'test'
   ...
 # Subtest: Q16-GRID-12:00 maps to 12-18
 ok 5 - Q16-GRID-12:00 maps to 12-18
   ---
-  duration_ms: 0.435292
+  duration_ms: 0.351822
   type: 'test'
   ...
 # Subtest: Q16-GRID-17:59 maps to 12-18
 ok 6 - Q16-GRID-17:59 maps to 12-18
   ---
-  duration_ms: 0.559612
+  duration_ms: 0.358275
   type: 'test'
   ...
 # Subtest: Q16-GRID-18:00 maps to 18-00
 ok 7 - Q16-GRID-18:00 maps to 18-00
   ---
-  duration_ms: 0.766988
+  duration_ms: 0.657457
   type: 'test'
   ...
 # Subtest: Q16-GRID-23:59 maps to 18-00
 ok 8 - Q16-GRID-23:59 maps to 18-00
   ---
-  duration_ms: 0.398378
+  duration_ms: 0.415414
   type: 'test'
   ...
 # Subtest: Q16-GRID-DST uses the profile time zone for both occurrences of a repeated hour
 ok 9 - Q16-GRID-DST uses the profile time zone for both occurrences of a repeated hour
   ---
-  duration_ms: 2.732567
+  duration_ms: 2.380788
   type: 'test'
   ...
 # Subtest: Q16-GRID-midnight uses the date rollover in the selected profile
 ok 10 - Q16-GRID-midnight uses the date rollover in the selected profile
   ---
-  duration_ms: 2.265462
+  duration_ms: 2.631683
   type: 'test'
   ...
 # Subtest: Q16-A11-01 donor uses three legacy intervals; V3 requires explicit review
 ok 11 - Q16-A11-01 donor uses three legacy intervals; V3 requires explicit review
   ---
-  duration_ms: 1.169654
+  duration_ms: 1.520905
   type: 'test'
   ...
 # Subtest: Q16-A11-02 donor rejects schema15 and requires the legacy research port
 ok 12 - Q16-A11-02 donor rejects schema15 and requires the legacy research port
   ---
-  duration_ms: 1.120949
+  duration_ms: 1.444849
   type: 'test'
   ...
 # Subtest: Q16-A11-03 donor flags research-only and makes no proposal or setting change
 ok 13 - Q16-A11-03 donor flags research-only and makes no proposal or setting change
   ---
-  duration_ms: 36.170275
+  duration_ms: 41.885514
   type: 'test'
   ...
 # Subtest: Q16-LEGACY synthetic meal arithmetic agrees with an independent quotient
 ok 14 - Q16-LEGACY synthetic meal arithmetic agrees with an independent quotient
   ---
-  duration_ms: 7.579369
+  duration_ms: 7.575442
+  type: 'test'
+  ...
+# Subtest: Q16-SCOPE-01 legacy donor relies on its caller to scope meal and injection
+ok 15 - Q16-SCOPE-01 legacy donor relies on its caller to scope meal and injection
+  ---
+  duration_ms: 6.270033
+  type: 'test'
+  ...
+# Subtest: Q16-REVISION-01 legacy service does not bind the returned snapshot to a current revision
+ok 16 - Q16-REVISION-01 legacy service does not bind the returned snapshot to a current revision
+  ---
+  duration_ms: 7.952431
   type: 'test'
   ...
 # Subtest: Q16-LEGACY correction observation can consume a CGM reading after as-of
-ok 15 - Q16-LEGACY correction observation can consume a CGM reading after as-of
+ok 17 - Q16-LEGACY correction observation can consume a CGM reading after as-of
   ---
-  duration_ms: 15.392265
+  duration_ms: 12.237704
   type: 'test'
   ...
 # Subtest: Q16-LEGACY complete local calendar days can have 23 or 25 hours
-ok 16 - Q16-LEGACY complete local calendar days can have 23 or 25 hours
+ok 18 - Q16-LEGACY complete local calendar days can have 23 or 25 hours
   ---
-  duration_ms: 10.192551
+  duration_ms: 8.049155
   type: 'test'
   ...
-1..16
-# tests 16
+1..18
+# tests 18
 # suites 0
-# pass 16
+# pass 18
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 233.334486
+# duration_ms 273.630804

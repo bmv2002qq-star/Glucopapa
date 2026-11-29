@@ -67,7 +67,7 @@ test('Q16-A11-03 donor flags research-only and makes no proposal or setting chan
   assert.deepEqual(fixture, before);
 });
 
-test('Q16-LEGACY synthetic meal arithmetic agrees with an independent quotient', () => {
+function mealAndInjection() {
   const snapshot = empty();
   snapshot.mealSessions = [{
     id:'meal',status:'completed',startedAt:'2026-11-27T12:00:00Z',
@@ -77,11 +77,34 @@ test('Q16-LEGACY synthetic meal arithmetic agrees with an independent quotient',
     id:'injection',type:'insulin_injection',status:'confirmed',insulinId:'rinfast',
     units:2,administeredAt:'2026-11-27T11:55:00Z',
   }];
-  const result = run(snapshot);
+  return snapshot;
+}
+
+test('Q16-LEGACY synthetic meal arithmetic agrees with an independent quotient', () => {
+  const result = run(mealAndInjection());
   assert.equal(result.mealObservations.length, 1);
   assert.equal(result.mealObservations[0].observedGramsPerUnit, 24/2);
   assert.equal(result.mealObservations[0].clinicalValidation, false);
   assert.equal(result.statuses.coefficientProposalCreated, false);
+});
+
+test('Q16-SCOPE-01 legacy donor relies on its caller to scope meal and injection', () => {
+  const snapshot = mealAndInjection();
+  snapshot.profile.profileId = 'qa-profile-a';
+  snapshot.mealSessions[0].profileId = 'qa-profile-a';
+  snapshot.events[0].profileId = 'qa-profile-b';
+  assert.equal(run(snapshot).mealObservations.length, 1);
+});
+
+test('Q16-REVISION-01 legacy service does not bind the returned snapshot to a current revision', () => {
+  const snapshot = mealAndInjection();
+  const service = legacy.createService({
+    researchPort: { getSnapshot: () => snapshot, getRevision: () => snapshot.revision + 1 },
+  });
+  assert.equal(service.sourceRevision(), 8);
+  const result = service.run({ asOfIso: end });
+  assert.equal(result.sourceRevision, 7);
+  assert.equal(result.mealObservations.length, 1);
 });
 
 test('Q16-LEGACY correction observation can consume a CGM reading after as-of', () => {

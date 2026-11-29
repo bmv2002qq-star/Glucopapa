@@ -1,9 +1,9 @@
 """Check existing Q14 artifacts without running tests or installing APKs."""
+import argparse
 from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
-import sys
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
@@ -19,6 +19,8 @@ SCREENS = {
 }
 MODES = {"integrated": 263, "offline": 8}
 PREFIX = "qa-results/v042"
+FOLLOWUP_CASE = ("org.glukopapa.v3.m00.Q14LeaseClockInstrumentedTest",
+                 "q14ObservedWallClockRollbackInvalidatesCurrentWitness")
 
 
 def digest(data):
@@ -37,36 +39,83 @@ def verify_mode(archive, mode, count, previous):
         assert not list(root.iter(kind)), (mode, kind)
     assert previous.setdefault(mode, ids) == ids, mode
     apk_path = f"{PREFIX}/{mode}/outputs/apk/debug/app-debug.apk"
-    with ZipFile(BytesIO(archive.read(apk_path))) as apk:
+    apk_bytes = archive.read(apk_path)
+    with ZipFile(BytesIO(apk_bytes)) as apk:
         files = {name: digest(apk.read(name)) for name in apk.namelist()
                  if not name.endswith("/") and (name.startswith("assets/") or
                     (name.startswith("classes") and name.endswith(".dex")))}
         for name, expected in SCREENS.items():
             assert files[name] == expected, name
-    return files
+    return files, digest(apk_bytes)
 
 
-def verify(directory):
+def verify_archives(directory, artifacts, modes):
     previous = {}
+    apis = {}
     results = {}
-    for api, (artifact, expected) in ARTIFACTS.items():
+    for api, (artifact, expected) in artifacts.items():
         path = directory / f"api{api}.zip"
         assert digest(path.read_bytes()) == expected, path.name
         with ZipFile(path) as archive:
             assert archive.testzip() is None, path.name
             results_by_mode = {mode: verify_mode(archive, mode, count, previous)
-                               for mode, count in MODES.items()}
-            assert results_by_mode["integrated"] == results_by_mode["offline"]
-            assert len(results_by_mode["integrated"]) == 60
+                               for mode, count in modes.items()}
+            files = results_by_mode["integrated"][0]
+            assert files == results_by_mode["offline"][0]
+            assert len(files) == 60
             exits = json.loads(archive.read(f"{PREFIX}/exit.json"))
             assert exits == {"integrated_exit": 0, "offline_exit": 0}, exits
             assert not archive.read("qa-results/q11/crash-buffer.log").strip()
+            gate = json.loads(archive.read("qa-results/q11/gate.json"))
+            assert gate["gate_passed"] and gate["same_app_dex_assets"]
+            for mode, count in modes.items():
+                assert gate[mode]["pass"] and gate[mode]["total"] == count
         results[api] = {"artifact": artifact, "sha256": expected, "crc": "pass",
-                        **MODES, "failures_errors_skips": 0, "dex_assets_equal": 60,
+                        **modes, "failures_errors_skips": 0, "dex_assets_equal": len(files),
                         "q11_q14_assets_match": True, "runner_exit": exits, "crash_buffer_empty": True}
+        apis[api] = results_by_mode
+    return results, previous, apis
+
+
+def verify(directory):
+    results, _, _ = verify_archives(directory, ARTIFACTS, MODES)
     return {"run": 46295204719, "head": "2ff2914001e4d4d635e4142ed28f8f2ce96ace2a",
             "kind": "original_ci_artifacts", "same_ids_across_api": True, "results": results}
 
 
+def verify_followup(directory, followup, metadata):
+    _, baseline_ids, baseline_apks = verify_archives(directory, ARTIFACTS, MODES)
+    artifacts = {int(api): (row["id"], row["digest"].removeprefix("sha256:"))
+                 for api, row in metadata["artifacts"].items()}
+    assert artifacts.keys() == ARTIFACTS.keys()
+    modes = {**MODES, "integrated": MODES["integrated"] + 1}
+    results, ids, apks = verify_archives(followup, artifacts, modes)
+    assert ids["offline"] == baseline_ids["offline"]
+    assert ids["integrated"] == baseline_ids["integrated"] | {FOLLOWUP_CASE}
+    for api, row in results.items():
+        before = baseline_apks[api]["integrated"][0]
+        after = apks[api]["integrated"][0]
+        assert before.keys() == after.keys()
+        changed = sorted(name for name in before if before[name] != after[name])
+        assert changed and all(name.startswith("classes") and name.endswith(".dex") for name in changed)
+        row["dex_changed_since_baseline"] = changed
+        row["unchanged_asset_count"] = sum(name.startswith("assets/") for name in before)
+        row["apk_sha256"] = {mode: data[1] for mode, data in apks[api].items()}
+    return {"run": metadata["run"], "head": metadata["head"], "kind": "followup_ci_artifacts",
+            "same_ids_across_api": True, "baseline_ids_retained": True,
+            "added_integrated_case": "#".join(FOLLOWUP_CASE), "results": results}
+
+
 if __name__ == "__main__":
-    print(json.dumps(verify(Path(sys.argv[1])), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("original", type=Path)
+    parser.add_argument("--followup", type=Path)
+    parser.add_argument("--metadata", type=Path)
+    args = parser.parse_args()
+    if args.followup:
+        if args.metadata is None:
+            parser.error("--metadata is required with --followup")
+        output = verify_followup(args.original, args.followup, json.loads(args.metadata.read_text()))
+    else:
+        output = verify(args.original)
+    print(json.dumps(output, indent=2))
