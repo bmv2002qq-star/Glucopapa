@@ -1,4 +1,4 @@
-name: Q14 v035r1 native input evidence regression test-only compile repair
+name: Q14 v036 research publication and Q11 historical consumer regression
 on:
   push:
     branches:
@@ -70,6 +70,7 @@ jobs:
           cp qa-transfer/q14/apply_q13_archive.py "$RUNNER_TEMP/apply_q13_archive.py"
           cp qa-transfer/q14/recorded-ledger-v034.b64 "$RUNNER_TEMP/recorded-ledger-v034.b64"
           cp qa-transfer/q14/source-evidence-v035.b64 "$RUNNER_TEMP/source-evidence-v035.b64"
+          cat qa-transfer/q14/v036-part-0{1,2,3,4}.b64 > "$RUNNER_TEMP/v036-transfer.b64"
           git checkout --detach '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test "$(git rev-parse HEAD)" = '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test -z "$(git status --porcelain)"
@@ -3502,6 +3503,32 @@ jobs:
           p.write_bytes(out)
           print('V035_FIX_NESTED_TYPES_EXACT_TEST_ONLY')
           PYV035FIX
+      - name: Apply exact v036 historical research publication and Q11 consumer candidate
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python3 - <<'PYV036'
+          import base64,gzip,hashlib,json,os
+          from pathlib import Path
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          gz=base64.b64decode(''.join((Path(os.environ['RUNNER_TEMP'])/'v036-transfer.b64').read_text().split()),validate=True)
+          assert sha(gz)=='3aa78b92f8c721417463f767a2a9791b70c882c825aee41e322253e57e435802'
+          raw=gzip.decompress(gz)
+          assert sha(raw)=='fe7fde61a6d29bc0c6e4f3f12ff743ef6f06636d67387e69b5bc452bff6005aa'
+          data=json.loads(raw)
+          assert data['baseline']=='a79ef469eb11aee96baed4d34f3150b7d2b98a02'
+          root=Path('q07-ci/android-app').resolve()
+          assert len(data['changes'])==len({a['path'] for a in data['changes']})==17
+          for a in data['changes']:
+              p=(root/a['path']).resolve()
+              assert p.is_relative_to(root)
+              assert (sha(p.read_bytes()) if p.is_file() else None)==a['beforeSha256'],p
+              assert sha(a['content'].encode())==a['afterSha256']
+          for a in data['changes']:
+              p=root/a['path'];p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(a['content'].encode())
+              assert sha(p.read_bytes())==a['afterSha256']
+          print('Q14_V036_HISTORICAL_RESEARCH_PUBLICATION_17_OF_17; no new production grants or clinical output')
+          PYV036
       - name: Compile Q13 writer audit candidate
         shell: bash
         run: |
@@ -3564,7 +3591,7 @@ jobs:
           exit "$rc"
           BASH
           bash -n "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Android API ${{ matrix.api }} verify 261 integrated and 8 offline
+      - name: Android API ${{ matrix.api }} verify 262 integrated and 8 offline
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -3577,7 +3604,7 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: true
           script: bash "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Verify exact 261 integrated and 8 offline native test IDs
+      - name: Verify exact 262 integrated and 8 offline native test IDs
         if: always()
         shell: bash
         run: |
@@ -3636,9 +3663,10 @@ jobs:
           expected.append('org.glukopapa.v3.m00.Q14Schema15ResearchRestoreInstrumentedTest#q14HistoricalNumericRowsSurviveEncryptedRestoreWithoutBecomingCurrent')
           expected.extend(['org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14RecordedWindowUsesAllNativeFactsAndExactBoundary','org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14RecordedWindowRejectsUnfinishedOrDamagedLedgerAndRevokedSource'])
           expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14InputContextBindsActualNativeProducerReceipts')
-          assert len(expected)==len(set(expected))==103
+          expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ResearchSnapshotPublisherAndQ11HistoricalConsumer')
+          assert len(expected)==len(set(expected))==104
           s=s.replace(a,"a=check('integrated',(old|earlier)-{legacy}|{new}|set("+repr(expected)+"))")
-          s=s.replace("'additional_case_ids':1","'additional_case_ids':104,'q14_cases':38,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
+          s=s.replace("'additional_case_ids':1","'additional_case_ids':105,'q14_cases':39,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
           (Path(os.environ['RUNNER_TEMP'])/'q11_verify.py').write_text(s)
           PY
           python3 "$RUNNER_TEMP/q11_verify.py" | tee qa-results/q11/gate.json
@@ -3651,7 +3679,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q14-v035r1-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q14-v036-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/
