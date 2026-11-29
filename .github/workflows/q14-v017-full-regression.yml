@@ -1,8 +1,8 @@
-name: Q14 v031 historical research encrypted restore regression
+name: Q14 v032 preserved transfer and historical research restore regression
 on:
   push:
     branches:
-      - 'qa/v3-q14-schema15-v029'
+      - 'qa/v3-q14-schema15-v031'
     paths:
       - '.github/workflows/q14-v017-full-regression.yml'
   workflow_dispatch:
@@ -66,6 +66,8 @@ jobs:
           cp qa-transfer/q14/Q14Schema11InstrumentedTest.kt "$RUNNER_TEMP/q14-schema-test.kt"
           cp qa-transfer/q14/schema_v11.sql "$RUNNER_TEMP/q14-schema.sql"
           cp qa-transfer/q14/diagnostic-port-v012.b64 "$RUNNER_TEMP/q14-v012.b64"
+          cp qa-transfer/q14/Q14Schema15ResearchRestoreInstrumentedTest.kt "$RUNNER_TEMP/Q14Schema15ResearchRestoreInstrumentedTest.kt"
+          cp qa-transfer/q14/apply_q13_archive.py "$RUNNER_TEMP/apply_q13_archive.py"
           git checkout --detach '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test "$(git rev-parse HEAD)" = '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test -z "$(git status --porcelain)"
@@ -3414,7 +3416,7 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          source=qa-transfer/q14/Q14Schema15ResearchRestoreInstrumentedTest.kt
+          source="$RUNNER_TEMP/Q14Schema15ResearchRestoreInstrumentedTest.kt"
           echo "f305925152e2dfed681d6c4a66421617950b9caa069ed0b02236f8ead21caaf5  $source" | sha256sum -c -
           dest=q07-ci/android-app/app/src/androidTest/java/org/glukopapa/v3/m00/Q14Schema15ResearchRestoreInstrumentedTest.kt
           test ! -e "$dest"
@@ -3423,7 +3425,7 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          source=qa-transfer/q14/apply_q13_archive.py
+          source="$RUNNER_TEMP/apply_q13_archive.py"
           echo "924a7f910c3afd1076f91086760db320202b2af5ff1814de826d66d6be17e407  $source" | sha256sum -c -
           python3 "$source" q07-ci/android-app/app/src
       - name: Compile Q13 writer audit candidate
@@ -3573,7 +3575,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q14-v031-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q14-v032-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/
