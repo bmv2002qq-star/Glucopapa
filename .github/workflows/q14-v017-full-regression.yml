@@ -1,4 +1,4 @@
-name: Q14 v024 guarded link diagnostics regression
+name: Q14 v025 strict link timestamp regression
 on:
   push:
     branches:
@@ -3306,6 +3306,28 @@ jobs:
           assert s.count(a)==1
           t.write_text(s.replace(a,b))
           PYV024
+      - name: Validate native Q14 link timestamps before rendering
+        shell: bash
+        run: |
+          python3 - <<'PYV025'
+          from pathlib import Path
+          import hashlib
+          path=Path('q07-ci/android-app/app/src/main/assets/www/q14/meal-absorption.html')
+          s=path.read_text()
+          assert hashlib.sha256(path.read_bytes()).hexdigest()=='e95e16b0329d6f0cdae4cabb9c625f916f67162e3f6ce3013eb7fbe134d54395'
+          old="  const validTime=typeof result.checkedAt==='string' && result.checkedAt.trim().length>0;"
+          helper="function validLinkInstant(value, now=Date.now()){\n  if(typeof value!=='string')return false;\n  const m=/^(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2})(?:\\.(\\d{1,9}))?Z$/.exec(value);\n  if(!m)return false;\n  const utc=m[1]+'.'+(m[2]||'').padEnd(3,'0').slice(0,3)+'Z';\n  const ms=Date.parse(utc);\n  return Number.isFinite(ms)&&ms<=now&&new Date(ms).toISOString()===utc;\n}\n"
+          anchor="byId('checkLinks').addEventListener('click',()=>{"
+          assert s.count(old)==1 and s.count(anchor)==1
+          path.write_text(s.replace(old,'  const validTime=validLinkInstant(result.checkedAt);').replace(anchor,helper+anchor))
+          assert hashlib.sha256(path.read_bytes()).hexdigest()=='416882c56fe4ac77b9b6bbffb7829f3f3e8bcfc70f52451d3c037d759896af2a'
+          test=Path('q07-ci/android-app/app/src/androidTest/java/org/glukopapa/v3/m00/Q14ShellRouteInstrumentedTest.kt')
+          s=test.read_text()
+          anchor="            fun chooseLinear() {"
+          assert s.count(anchor)==1
+          line = '''            assertEquals("true", evaluate(view, "!validLinkInstant('not-a-date') && !validLinkInstant('2026-02-31T20:00:00Z') && validLinkInstant('2024-02-29T10:15:00.123456789Z')"))'''
+          test.write_text(s.replace(anchor,line+'\n'+anchor))
+          PYV025
       - name: Compile Q13 writer audit candidate
         shell: bash
         run: |
@@ -3452,7 +3474,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q14-v024-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q14-v025-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/
