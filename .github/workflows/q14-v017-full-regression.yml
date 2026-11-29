@@ -1,4 +1,4 @@
-name: Q14 v035 native input evidence and research calculation regression
+name: Q14 v035r1 native input evidence regression test-only compile repair
 on:
   push:
     branches:
@@ -3482,6 +3482,26 @@ jobs:
               assert sha(p.read_bytes())==a['afterSha256']
           print('Q14_V035_NATIVE_SOURCE_AND_RESEARCH_5_OF_5; research only, no publication')
           PYV035
+      - name: Repair exact v035 Android test nested type qualification (no main changes)
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python3 - <<'PYV035FIX'
+          from pathlib import Path
+          import hashlib
+          p=Path('q07-ci/android-app/app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          raw=p.read_bytes()
+          assert sha(raw)=='fe646260205ba4e7d17591c9ca541dc582d616a2430ddc94c0dda704b8dc00fe'
+          s=raw.decode()
+          a='val point=c.normalize(profile,c.Raw(now.minusSeconds(60).toEpochMilli(),now.toEpochMilli(),115.0,"mg/dL","Flat",false,c.Transport.CONTENT_PROVIDER),now,c.Quality.VALID)'
+          b=a.replace('c.Raw','GfV3Q09Contract.Raw').replace('c.Transport','GfV3Q09Contract.Transport').replace('c.Quality','GfV3Q09Contract.Quality')
+          assert s.count(a)==1
+          out=s.replace(a,b,1).encode()
+          assert sha(out)=='75a2e2830a02c44de52d34b0ab5e73349e252c46c697b2b52a3dd7f33775fcf1'
+          p.write_bytes(out)
+          print('V035_FIX_NESTED_TYPES_EXACT_TEST_ONLY')
+          PYV035FIX
       - name: Compile Q13 writer audit candidate
         shell: bash
         run: |
@@ -3631,7 +3651,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q14-v035-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q14-v035r1-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/
