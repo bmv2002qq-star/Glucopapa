@@ -3382,6 +3382,24 @@ jobs:
               ('for(legacyVersion in listOf(11,12))','for(legacyVersion in listOf(11,12,14))'),
               ('for(i in 1..legacyVersion)ctx.assets.open','for(i in 1..legacyVersion)if(i==13)GfV3Q14PermissionGeneration.install(ctx,old) else ctx.assets.open')
           ])
+          # This old fixture used positional values; keep its numeric-denial assertions
+          # meaningful after adding columns with defaults.
+          a='INSERT INTO v3_meal_absorption VALUES(?,?,?,?,?,?,?,?,?,?,?,?)'
+          b='INSERT INTO v3_meal_absorption(publication_id,profile_id,model_id,model_version,source_revision,computed_at_utc,input_digest,result_status,reason_code,cob_g,created_revision,source_module) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)'
+          change(tests/'Q14Schema11InstrumentedTest.kt',[(a,b)])
+          # Exercise migration of an existing diagnostic row in an authenticated v14 backup.
+          p=tests/'Q14DiagnosticPortInstrumentedTest.kt'
+          s=p.read_text()
+          start=s.index('@Test fun q14AuthenticatedLegacy11Restore()')
+          tail=s[start:]
+          a='            old.execSQL("INSERT INTO v3_write_grants VALUES(\'GFSettings\',\'settingsWriter\',\'OWNER_GRANTED_EXPERIMENTAL\',\'PREPARED_NATIVE\',\'OWNER_EXPLICIT_REQUEST_20261121\')")'
+          assert tail.count(a)==1
+          tail=tail.replace(a,a+'''
+                      if(legacyVersion==14)old.execSQL("INSERT INTO v3_meal_absorption(publication_id,profile_id,model_id,model_version,source_revision,computed_at_utc,input_digest,result_status,reason_code,cob_g,created_revision,source_module) VALUES('qa-legacy-diag','qa-q14-legacy','GFForecast','legacy-qa',6,'2026-01-01T00:00:00Z',?,'UNKNOWN','SOURCE_INCOMPLETE',NULL,8,'GFMealAbsorption')",arrayOf("a".repeat(64)))'''.replace('\n                      ','\n            '),1)
+          a='assertEquals(0L,count(h,"SELECT COUNT(*) FROM v3_meal_absorption"))'
+          assert tail.count(a)==1
+          tail=tail.replace(a,'assertEquals(if(legacyVersion==14)1L else 0L,count(h,"SELECT COUNT(*) FROM v3_meal_absorption"));if(legacyVersion==14)assertEquals(1L,count(h,"SELECT COUNT(*) FROM v3_meal_absorption WHERE publication_id=\'qa-legacy-diag\' AND result_scope=\'DIAGNOSTIC_ONLY\' AND source_revision=6 AND created_revision=8 AND cob_g IS NULL AND allow_dose=0"))',1)
+          p.write_text(s[:start]+tail)
           # Keep the 257 integrated + 8 offline test IDs. Extend existing fixture with
           # a real schema-v14 encrypted restore. Historical numeric writes are NOT enabled.
           # Reject any unseen live-schema version assertions or positional inserts that
