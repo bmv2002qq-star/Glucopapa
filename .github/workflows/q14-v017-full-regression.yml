@@ -2,7 +2,7 @@ name: Q14 v036 research publication and Q11 historical consumer regression
 on:
   push:
     branches:
-      - 'qa/v3-q14-source-evidence-v035'
+      - 'qa/v3-q14-research-publication-v036'
     paths:
       - '.github/workflows/q14-v017-full-regression.yml'
   workflow_dispatch:
