@@ -1,4 +1,4 @@
-name: Q14 v032 preserved transfer and historical research restore regression
+name: Q14 v033 transactional legacy restore fixture regression
 on:
   push:
     branches:
@@ -3382,7 +3382,7 @@ jobs:
           p=tests/'Q14DiagnosticPortInstrumentedTest.kt'
           change(p,[
               ('for(legacyVersion in listOf(11,12))','for(legacyVersion in listOf(11,12,14))'),
-              ('for(i in 1..legacyVersion)ctx.assets.open','for(i in 1..legacyVersion)if(i==13)GfV3Q14PermissionGeneration.install(ctx,old) else ctx.assets.open')
+              ('for(i in 1..legacyVersion)ctx.assets.open','for(i in 1..legacyVersion)if(i==13){old.beginTransaction();try{GfV3Q14PermissionGeneration.install(ctx,old);old.setTransactionSuccessful()}finally{old.endTransaction()}} else ctx.assets.open')
           ])
           # This old fixture used positional values; keep its numeric-denial assertions
           # meaningful after adding columns with defaults.
@@ -3575,7 +3575,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q14-v032-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q14-v033-full-regression-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/
