@@ -1,16 +1,16 @@
-name: Q14 v043 disposable schema17 and Q02 full regression
+name: Q16 v021 disposable schema18 Q02 and full regression
 on:
   push:
     branches:
-      - 'qa/v3-q14-schema17-v043'
+      - 'qa/v3-q16-schema18-v021'
     paths:
       - '.github/workflows/q14-v017-full-regression.yml'
-      - 'qa-transfer/q14/v043/**'
+      - 'qa-transfer/q16/v021/**'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  q14-schema14-qa:
+  q16-schema18-qa:
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -77,6 +77,7 @@ jobs:
           cp qa-transfer/q14/v037r3/lease-integrity.patch "$RUNNER_TEMP/q14-v037r3-lease-integrity.patch"
           cp qa-transfer/q14/v037r3/Q14LeaseClockInstrumentedTest.kt "$RUNNER_TEMP/Q14LeaseClockInstrumentedTest.kt"
           cat qa-transfer/q14/v043/part-{01,02,03,04,05,06,07,08,09,10,11}.b64 > "$RUNNER_TEMP/q14-v043.b64"
+          cat qa-transfer/q16/v021/part-{01,02,03,04,05,06,07,08,09,10,11,12,13}.b64 > "$RUNNER_TEMP/q16-v021.b64"
           git checkout --detach '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test "$(git rev-parse HEAD)" = '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test -z "$(git status --porcelain)"
@@ -3646,7 +3647,41 @@ jobs:
           mv q07-ci/android-app-v043 q07-ci/android-app
           test -f q07-ci/android-app/Q14_SCHEMA17_DISPOSABLE_QA_ONLY.txt
           grep -RnE 'user_version|sqliteUserVersion|dbVersion|[Dd]atabase.version' q07-ci/android-app/app/src/main/java q07-ci/android-app/app/src/androidTest/java > qa-results/q11/v043-schema-reference-audit.txt || test "$?" = 1
-      - name: Compile Q14 regression candidate
+      - name: Apply exact disposable Q16 schema18 overlay after Q14 v043
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p qa-results/q11
+          python3 - <<'PY'
+          import base64,hashlib,os,zipfile,io,json
+          from pathlib import Path
+          t=Path(os.environ['RUNNER_TEMP'])
+          b64=b''.join((t/'q16-v021.b64').read_bytes().split())
+          assert len(b64)==242960 and hashlib.sha256(b64).hexdigest()=='8d44565ab9e198e20c67d296b76ea1c6193857aaaf6d778443c62d98bb2b5bf3'
+          raw=base64.b64decode(b64,validate=True)
+          assert len(raw)==182220 and hashlib.sha256(raw).hexdigest()=='9881709710c4f0d10c34ace06abc673f05ac263a3f88f8293d534852fb4d6bf8'
+          d=t/'q16-v021-payload';d.mkdir()
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.testzip() is None and len(z.infolist())==24
+              m=json.loads(z.read('manifest.json'))
+              assert m['scope']=='DISPOSABLE_Q16_SCHEMA18_QA_ONLY'
+              assert len(m['changes'])==22 and len(m['requires'])==25
+              assert set(z.namelist())=={'manifest.json','apply_qa_overlay.py'}|{'overlay/'+e['path'] for e in m['changes']}
+              for x in z.infolist():
+                  p=Path(x.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and '\\' not in x.filename
+                  assert x.filename in ('manifest.json','apply_qa_overlay.py') or x.filename.startswith('overlay/app/src/')
+              z.extractall(d)
+          Path('qa-results/q11/v021-payload-sha256.txt').write_text(hashlib.sha256(raw).hexdigest()+'\n')
+          Path('qa-results/q11/v021-transfer-manifest.json').write_text(json.dumps(m,indent=2))
+          PY
+          test -f q07-ci/android-app/Q14_SCHEMA17_DISPOSABLE_QA_ONLY.txt
+          python3 "$RUNNER_TEMP/q16-v021-payload/apply_qa_overlay.py" q07-ci/android-app q07-ci/android-app-v021 --disposable-qa
+          mv q07-ci/android-app "$RUNNER_TEMP/q14-v043-tree"
+          mv q07-ci/android-app-v021 q07-ci/android-app
+          test -f q07-ci/android-app/Q16_SCHEMA18_DISPOSABLE_QA_ONLY.txt
+          grep -RnE 'user_version|sqliteUserVersion|dbVersion|[Dd]atabase.version|assertEquals\(17,' q07-ci/android-app/app/src/main/java q07-ci/android-app/app/src/androidTest/java > qa-results/q11/v021-schema-reference-audit.txt || test "$?" = 1
+      - name: Compile Q16 schema18 regression candidate
         shell: bash
         run: |
           set -euxo pipefail
@@ -3708,7 +3743,7 @@ jobs:
           exit "$rc"
           BASH
           bash -n "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Android API ${{ matrix.api }} verify 267 integrated and 8 offline
+      - name: Android API ${{ matrix.api }} verify 273 integrated and 8 offline
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -3721,7 +3756,7 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: true
           script: bash "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Verify exact 267 integrated and 8 offline native test IDs
+      - name: Verify exact 273 integrated and 8 offline native test IDs
         if: always()
         shell: bash
         run: |
@@ -3784,9 +3819,10 @@ jobs:
           expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ConfiguredProtocolFromNativeSettingsPublishesAndRejectsChangedFacts')
           expected.append('org.glukopapa.v3.m00.Q14LeaseClockInstrumentedTest#q14ObservedWallClockRollbackInvalidatesCurrentWitness')
           expected.extend(['org.glukopapa.v3.m00.Q14Schema17ArchiveInstrumentedTest#q14Schema17NativeEncryptedRoundTrip','org.glukopapa.v3.m00.Q14Schema17ArchiveInstrumentedTest#q14Schema17NativeLegacy16RestoreClearsQaHistory','org.glukopapa.v3.m00.Q14Schema17ArchiveInstrumentedTest#q14Schema17NativeCorruptArchiveAndStaleRestoreFailClosed'])
-          assert len(expected)==len(set(expected))==109
+          expected.extend(['org.glukopapa.v3.m00.Q16ReadFenceInstrumentedTest#q16NativeFenceDeniesMissingSchemaGrantAndProfile','org.glukopapa.v3.m00.Q16ReadFenceInstrumentedTest#q16NativeFenceScansMultipleChunksWithoutReturningFacts','org.glukopapa.v3.m00.Q16ReadFenceInstrumentedTest#q16NativeFenceSecondConnectionRegrantAndRollback','org.glukopapa.v3.m00.Q16Schema18BackupInstrumentedTest#q16Schema18NativeLegacy17RestoreAndOverflowRollback','org.glukopapa.v3.m00.Q16Schema18BackupInstrumentedTest#q16Schema18NativeSameRevisionRestoreKeepsLocalGeneration','org.glukopapa.v3.m00.Q16Schema18BackupInstrumentedTest#q16Schema18NativeUpgradeFrom17PreservesArchive'])
+          assert len(expected)==len(set(expected))==115
           s=s.replace(a,"a=check('integrated',(old|earlier)-{legacy}|{new}|set("+repr(expected)+"))")
-          s=s.replace("'additional_case_ids':1","'additional_case_ids':110,'q14_cases':44,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
+          s=s.replace("'additional_case_ids':1","'additional_case_ids':116,'q14_cases':44,'q16_cases':6,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
           (Path(os.environ['RUNNER_TEMP'])/'q11_verify.py').write_text(s)
           PY
           python3 "$RUNNER_TEMP/q11_verify.py" | tee qa-results/q11/gate.json
@@ -3799,7 +3835,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q14-v043-disposable-schema17-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q16-v021-disposable-schema18-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/
