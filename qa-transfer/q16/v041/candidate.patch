@@ -100,7 +100,7 @@
      }
 --- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07ResearchSettingEvidence.kt
 +++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07ResearchSettingEvidence.kt
-@@ -50,6 +50,22 @@
+@@ -50,6 +50,26 @@
  
      internal fun proveNamed(db: SQLiteDatabase, profile: String, settingId: String, inputRevision: Long, through: Instant): Proof? =
          prove(db, profile, settingId, inputRevision, through, null)
@@ -108,15 +108,19 @@
 +    /** Resolve only the explicitly saved current setting and its exact history row. */
 +    internal fun proveCurrent(db: SQLiteDatabase, profile: String, inputRevision: Long, through: Instant): Proof? {
 +        check(db.inTransaction())
-+        val id = db.rawQuery(
-+            """SELECT h.entry_id FROM v3_profile_settings p
-+                JOIN v3_setting_history h ON h.profile_id=p.profile_id AND h.setting_key=p.setting_key
-+                    AND h.created_revision=p.updated_revision AND h.new_value_json=p.value_json
-+                WHERE p.profile_id=? AND p.setting_key=? LIMIT 2""",
-+            arrayOf(profile, GfV3Q07ResearchProtocolSetting.KEY),
-+        ).use { cursor ->
-+            if (!cursor.moveToFirst()) return null
-+            cursor.getString(0).also { if (cursor.moveToNext()) return null }
++        val id = try {
++            db.rawQuery(
++                """SELECT h.entry_id FROM v3_profile_settings p
++                    JOIN v3_setting_history h ON h.profile_id=p.profile_id AND h.setting_key=p.setting_key
++                        AND h.created_revision=p.updated_revision AND h.new_value_json=p.value_json
++                    WHERE p.profile_id=? AND p.setting_key=? LIMIT 2""",
++                arrayOf(profile, GfV3Q07ResearchProtocolSetting.KEY),
++            ).use { cursor ->
++                if (!cursor.moveToFirst()) return null
++                cursor.getString(0).also { if (cursor.moveToNext()) return null }
++            }
++        } catch (_: android.database.sqlite.SQLiteException) {
++            return null
 +        }
 +        return proveNamed(db, profile, id, inputRevision, through)
 +    }

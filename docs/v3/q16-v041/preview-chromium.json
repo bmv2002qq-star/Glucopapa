@@ -1,0 +1,26 @@
+{
+  "sha256": "49268cfe12fce2199205b8a03ad85805fa77bf8417b6507378d6b02eff00e114",
+  "checks": 20,
+  "results": [
+    {
+      "width": 320,
+      "checks": 5,
+      "status": "PASS"
+    },
+    {
+      "width": 360,
+      "checks": 5,
+      "status": "PASS"
+    },
+    {
+      "width": 412,
+      "checks": 5,
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "checks": 5,
+      "status": "PASS"
+    }
+  ]
+}

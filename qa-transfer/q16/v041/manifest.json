@@ -1,6 +1,6 @@
 {
   "base": "6acd4be043f5084d96697c40f54301ab9240f8fe",
-  "patchSha256": "2311147e8b1e953d478aba2ecd3f459841f2654cdd24e20fd909b4c978611b16",
+  "patchSha256": "1f77d676b25cd70da0901e5ce05064120680381e33134ebcdb19dbef7991d96e",
   "files": [
     {
       "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt",
@@ -30,7 +30,7 @@
     {
       "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07ResearchSettingEvidence.kt",
       "beforeSha256": "9be969bb6c1d8ef008eb14419954e9905f091ac348a7f4616766dfe6544289ca",
-      "afterSha256": "f5b56318c98bc965b59d1f4763a3d30655844517146a4f06fdb226d775b8af4e"
+      "afterSha256": "873ca30b05d1e1c82f16a49b0dfe3b699dfa02d0131d2bc6e425e2fc534ae9d9"
     }
   ]
 }
