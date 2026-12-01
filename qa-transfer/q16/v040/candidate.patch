@@ -15,7 +15,7 @@
 +        val facts=GfV3Q07InjectionFacts(g.bindInstalledAdapter("GFInjectionFact"))
 +        val (epoch,rev)=GfV3RestoreFence.capture{s.revision()}
 +        val protocol=GfV3Q07ResearchProtocolSetting
-+        val config=protocol.encode(protocol.Config("qa-research-profile",300.0,75.0))
++        val config=protocol.encode(GfV3Q07ResearchProtocolSetting.Config("qa-research-profile",300.0,75.0))
 +        settings.configureQ07ResearchProtocol(profile,rev,epoch,"qa-explicit-setting-key",settingId,config,Instant.now().toString(),true)
 +        val plainAt=Instant.now().minusSeconds(10).toString()
 +        facts.confirm("qa-no-link","qa-no-link-key",1.0,"abdomen",plainAt,"",s.revision(),true)
