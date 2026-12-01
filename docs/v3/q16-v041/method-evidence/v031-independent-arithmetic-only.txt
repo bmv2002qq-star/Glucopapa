@@ -1,0 +1,95 @@
+{
+  "checks": 4512,
+  "summary": {
+    "flat": {
+      "n": 48,
+      "slope": 0,
+      "coherent": 0,
+      "MARE": 0.0,
+      "large": 0,
+      "large_unflagged": 0,
+      "MARE_unflagged": 0.0
+    },
+    "noise": {
+      "n": 48,
+      "slope": 6,
+      "coherent": 1,
+      "MARE": 4.049,
+      "large": 4,
+      "large_unflagged": 4,
+      "MARE_unflagged": 3.9685
+    },
+    "rise_stop": {
+      "n": 48,
+      "slope": 36,
+      "coherent": 36,
+      "MARE": 1.6175,
+      "large": 0,
+      "large_unflagged": 0,
+      "MARE_unflagged": 1.3542
+    },
+    "fall_stop": {
+      "n": 48,
+      "slope": 36,
+      "coherent": 36,
+      "MARE": 1.6175,
+      "large": 0,
+      "large_unflagged": 0,
+      "MARE_unflagged": 1.3542
+    },
+    "rise_continue": {
+      "n": 48,
+      "slope": 36,
+      "coherent": 36,
+      "MARE": 11.3223,
+      "large": 24,
+      "large_unflagged": 4,
+      "MARE_unflagged": 9.4792
+    },
+    "fall_continue": {
+      "n": 48,
+      "slope": 36,
+      "coherent": 36,
+      "MARE": 11.3223,
+      "large": 24,
+      "large_unflagged": 4,
+      "MARE_unflagged": 9.4792
+    },
+    "curved": {
+      "n": 48,
+      "slope": 36,
+      "coherent": 36,
+      "MARE": 2.9683,
+      "large": 0,
+      "large_unflagged": 0,
+      "MARE_unflagged": 2.4826
+    },
+    "oscillate": {
+      "n": 48,
+      "slope": 0,
+      "coherent": 0,
+      "MARE": 4.3672,
+      "large": 0,
+      "large_unflagged": 0,
+      "MARE_unflagged": 4.3672
+    },
+    "hidden_after": {
+      "n": 48,
+      "slope": 0,
+      "coherent": 0,
+      "MARE": 9.7049,
+      "large": 16,
+      "large_unflagged": 16,
+      "MARE_unflagged": 9.7049
+    },
+    "sensor_shift": {
+      "n": 48,
+      "slope": 0,
+      "coherent": 0,
+      "MARE": 9.7049,
+      "large": 16,
+      "large_unflagged": 16,
+      "MARE_unflagged": 9.7049
+    }
+  }
+}

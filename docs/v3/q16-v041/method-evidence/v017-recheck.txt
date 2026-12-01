@@ -1,0 +1,2 @@
+147/147 []
+128/128 independent synthetic fixture comparisons

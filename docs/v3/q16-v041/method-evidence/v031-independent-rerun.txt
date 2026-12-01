@@ -1,0 +1,9 @@
+{ trendChecks: 2496, ukChecks: 3408, trendCases: 480, ukCases: 816 }
+Traceback (most recent call last):
+  File "/workspace/scratch/q16-methods.nvIq04/qa_reference/Q16_v031_trend_rescue_QA/audit_v031.py", line 28, in <module>
+    with zipfile.ZipFile('../Q16_v030_numeric_accuracy_QA.zip') as z:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/zipfile/__init__.py", line 1353, in __init__
+    self.fp = io.open(file, filemode)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../Q16_v030_numeric_accuracy_QA.zip'

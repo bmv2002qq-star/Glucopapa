@@ -1,0 +1,1 @@
+48 pairs, 3312 exact point equalities; different synthetic truth, identical observations
