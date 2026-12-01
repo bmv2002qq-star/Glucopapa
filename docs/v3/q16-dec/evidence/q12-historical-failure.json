@@ -1,0 +1,14 @@
+{
+  "run": 46612791535,
+  "job": 142522024700,
+  "artifact": 15470541540,
+  "sha256": "0c1af6740d4cf1a7b368c6d30dfa9b98720ef268fc016084cbe192f8267bb3a4",
+  "case": {
+    "name": "q12ActualDiarySettingsRoutesNativeConfirmationAndReadOnlySeparation",
+    "classname": "org.glukopapa.v3.m00.Q12ShellRouteInstrumentedTest",
+    "time": "24.58"
+  },
+  "failure": "java.lang.AssertionError: Q12 UI condition !document.querySelector('#current').hidden && document.querySelector('#editor').hidden: false\nat org.junit.Assert.fail(Assert.java:89)\nat org.glukopapa.v3.m00.Q12ShellRouteInstrumentedTest.until(Q12ShellRouteInstrumentedTest.kt:26)\nat org.glukopapa.v3.m00.Q12ShellRouteInstrumentedTest.q12ActualDiarySettingsRoutesNativeConfirmationAndReadOnlySeparation(Q12ShellRouteInstrumentedTest.kt:45)",
+  "native_write_outcome": "UNKNOWN",
+  "trace_observed": "MainActivity and Q12PolicyActivity opened; both confirmation-dialog input windows closed; native confirmation decision and revision absent from trace"
+}
