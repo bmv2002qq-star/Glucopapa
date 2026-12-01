@@ -1,0 +1,76 @@
+{
+  "base": "0930a56eb0787f5aa092ca7297d5c6144b1003ec",
+  "patchSha256": "db540d0a03a21d7c03c096dd094dc1fd1b4a538b72608fd3e198906c19b9eadf",
+  "files": [
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt",
+      "beforeSha256": "c851db59cf99599750e44493bd057a6fd2a776a57397f5364a12223538d2d25f",
+      "afterSha256": "fff30a94ad81b4ddde5f9686ac7f51c8b0478406e7188ade65d22a5ad5e8fc96"
+    },
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q16ResearchLinkWriterInstrumentedTest.kt",
+      "beforeSha256": null,
+      "afterSha256": "ee451cddcf2a7c5d7b2d71104fa6d7c6112e05ca4603fd390d2bb3300d903c0d"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3NativeModuleGateway.kt",
+      "beforeSha256": "2a8667dc003b2e742ebf690bdc9d7409950fa4950682bed63e0dfc896c9aa91c",
+      "afterSha256": "ab9e1877d14c2ce25e381348d1b679cb13737fa234ff6876363977431134fd7c"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3NativeWriter.kt",
+      "beforeSha256": "4652ba5e3c39ebeded4ae2e7aecc4a270f5d2a6f1f6a6f8b4eeb8e1e0fded3b5",
+      "afterSha256": "9ca4f29e97d30a49d91701e4ec5520d9f096eeb7ee01286bf76fd12c1e08dd65"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07InjectionFacts.kt",
+      "beforeSha256": "9bc0ebf228b4d25bd3beecc2a9832c4884842f6bcb76f1e0286edd71f6bfe05c",
+      "afterSha256": "517a044bd316dcc7ff84dc64fb65a14b6e754093a84ae5a536f59827969bc608"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07OwnerQueue.kt",
+      "beforeSha256": "ddd75887cb1a1a9006a70e889e375231cc83a7c40fe6965113ff6e930b19748f",
+      "afterSha256": "9be00d3984d74ea528467dced0f0d4d748aeef50dd44cbf978a6d5075c0c0378"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07ResearchLink.kt",
+      "beforeSha256": null,
+      "afterSha256": "50c82c92b505cd36fa7413c6f695fc9a9fe6da1a424e9417f39c137a86da3146"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07ResearchSettingEvidence.kt",
+      "beforeSha256": null,
+      "afterSha256": "9be969bb6c1d8ef008eb14419954e9905f091ac348a7f4616766dfe6544289ca"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q14SourceEvidence.kt",
+      "beforeSha256": "9df49fddfe435b0e9d0dd11eb0f93bd6e6e503d2782aaa1d2c9bcd014f2bc30d",
+      "afterSha256": "03499b2e80ebb0d66700b1587bc355513d759fe9eb9cdddcaba95465fee743b2"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q16HistoricalEvidence.kt",
+      "beforeSha256": "4bc54eba6b782ce1a08c8a172f9518f3b6d4b533c536ea5bba181d3de5848751",
+      "afterSha256": "10d07a45f64ab0047fff01fe5ca384723493809ee750619ce3829a68beeb854e"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q16Q07ProtocolEvidence.kt",
+      "beforeSha256": "65f02dbd28ffbc17fad0341a6228348cc2d983607d884c1cf5c80dc3a0b99a63",
+      "afterSha256": "e1cd004638595aa963b9652bc3ee6ef70af76d19270a928d3a2bb33b63eba6e8"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q16SessionAuditJson.kt",
+      "beforeSha256": "d66acb57a3138eaec94aaf73364d33e01c2581764a346500dc775013a87054c8",
+      "afterSha256": "40b207ce25b8ff5c523e796040afde126da46aa93c2ffdc05f878bef52bd0c4a"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Storage.kt",
+      "beforeSha256": "6ca7ae11be9f34d56a911f358a1b826666075b760e442be9998a70b6ea8454a2",
+      "afterSha256": "05db9b01c2915e318f292b40caf6085b160ab4c8efa121e959c6020170c88330"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3YearHistory.kt",
+      "beforeSha256": "35cf04574c81362908346462644d129c6cf8c637ef50bba8c637a3352969fb5c",
+      "afterSha256": "e25bc8d5d134f90fc09f1bb399561ca1d65411c271be592c5936f200ae4a260c"
+    }
+  ]
+}

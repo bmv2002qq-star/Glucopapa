@@ -1,0 +1,1160 @@
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt
+@@ -1132,4 +1132,119 @@
+         val updated=db.rawQuery("SELECT payload_json FROM v3_events WHERE event_id=?",arrayOf(id)).use{check(it.moveToFirst());JSONObject(it.getString(0))}
+         assertEquals("RECONFIRMATION_REQUIRED",c.state(updated,1));assertTrue(updated.getJSONObject(c.KEY).isNull("historicalModelRef"))
+     }
++
++    @Test fun q16ExplicitLinkRequiresOwnerConfirmationAndSurvivesEncryptedRestore()=fixture{h,s,g->
++        val db=h.writableDatabase
++        val profile="qa-q14-meal-profile"
++        val settingId="qa-explicit-setting"
++        db.execSQL("UPDATE v3_module_registry SET status='OWNER_INTEGRATION_ACCEPTED',feature_enabled=1,read_roles_json='[\"q16History\"]',write_roles_json='[]' WHERE module_id='GFCoefficients'")
++        db.execSQL("UPDATE v3_module_registry SET status='OWNER_INTEGRATION_ACCEPTED',feature_enabled=1,read_roles_json='[\"journal\"]',write_roles_json='[\"actionWriter\"]' WHERE module_id='GFInjectionFact'")
++        val settings=g.bindInstalledAdapter("GFSettings")
++        val facts=GfV3Q07InjectionFacts(g.bindInstalledAdapter("GFInjectionFact"))
++        val (epoch,rev)=GfV3RestoreFence.capture{s.revision()}
++        val protocol=GfV3Q07ResearchProtocolSetting
++        val config=protocol.encode(protocol.Config("qa-research-profile",300.0,75.0))
++        settings.configureQ07ResearchProtocol(profile,rev,epoch,"qa-explicit-setting-key",settingId,config,Instant.now().toString(),true)
++        val plainAt=Instant.now().minusSeconds(10).toString()
++        facts.confirm("qa-no-link","qa-no-link-key",1.0,"abdomen",plainAt,"",s.revision(),true)
++        val baseline=s.revision()
++        var answer:((Boolean)->Unit)?=null
++        var dialog=""
++        val queue=GfV3Q07OwnerQueue(facts,s){ message,result -> dialog=message; answer=result }
++        val raw=JSONObject().put("command","confirm").put("expectedRevision",baseline)
++            .put("profileId",profile).put("units",0.5).put("site","abdomen")
++            .put("atUtc",Instant.now().toString()).toString()
++        fun terminal(ticket:String):JSONObject {
++            repeat(200){
++                val state=queue.poll(ticket)
++                if(state.getString("state") !in setOf("PENDING","APPLYING"))return state
++                Thread.sleep(50)
++            }
++            error("native Q07 owner confirmation did not finish")
++        }
++        val linkedId=try {
++            val rejected=queue.enqueueWithResearchSetting(raw,settingId).getString("ticket")
++            assertTrue(dialog.contains(settingId));assertEquals(baseline,s.revision())
++            checkNotNull(answer)(false)
++            assertEquals("CANCELLED",terminal(rejected).getString("state"))
++            assertEquals(baseline,s.revision())
++            val ticket=queue.enqueueWithResearchSetting(raw,settingId).getString("ticket")
++            assertEquals(baseline,s.revision())
++            checkNotNull(answer)(true)
++            val done=terminal(ticket)
++            assertEquals(done.toString(),"FINISHED",done.getString("state"))
++            assertEquals(baseline+1,s.revision())
++            done.getJSONObject("result").getString("recordId")
++        }finally{queue.close()}
++        fun audit(expected:String){
++            val session=s.openNativeQ16History()
++            val states=linkedMapOf<String,String>()
++            try{
++                for(domain in GfV3Q16HistoryPolicy.domains){do{
++                    val page=session.read(domain,1)
++                    val more=page.getBoolean("hasMore")
++                    if(domain=="events"){
++                        val rows=page.getJSONArray("rows")
++                        val proofs=page.getJSONObject("q16SourceEvidence").getJSONArray("rowEvidence")
++                        for(i in 0 until rows.length()){
++                            val row=rows.getJSONObject(i)
++                            val id=row.optString("event_id")
++                            if(id !in setOf(linkedId,"qa-no-link"))continue
++                            val link=proofs.getJSONObject(i).getJSONObject("researchLink")
++                            assertNull(states.put(id,link.getString("status")))
++                            assertFalse(link.getBoolean("allowDose"))
++                            assertFalse(link.getBoolean("permitsCalculation"))
++                            if(id==linkedId && expected=="EXPLICIT_RESEARCH_DECLARATION_MATCH")
++                                assertEquals(settingId,link.getString("settingId"))
++                        }
++                    }
++                }while(more)}
++                val result=session.finish()
++                val scope=result.getJSONObject("q16ScopedCoverage")
++                assertEquals("SCOPED_RECORDED_ROWS_VERIFIED",scope.getString("status"))
++                assertEquals(2,scope.getJSONObject("domains").getJSONObject("events").getInt("recorded"))
++                assertEquals(2,scope.getJSONObject("domains").getJSONObject("events").getInt("placed"))
++                assertEquals("NOT_PROVEN",result.getString("coverage"))
++                assertTrue(result.isNull("iobUnits"));assertFalse(result.getBoolean("allowDose"))
++            }finally{session.close()}
++            assertEquals(mapOf("qa-no-link" to "NO_EXPLICIT_LINK",linkedId to expected),states)
++        }
++        audit("EXPLICIT_RESEARCH_DECLARATION_MATCH")
++        assertFalse(s.readShellPort("journal").toString().contains("q07ResearchLink"))
++        assertFalse(s.readShellPage("events",0,s.revision(),20).toString().contains("q07ResearchLink"))
++        val backup=GfV3EncryptedSnapshot(ctx,h)
++        val pass="qa-binding-research-only".toCharArray()
++        val encrypted=backup.createEncrypted(pass)
++        try{
++            facts.correct(linkedId,"qa-link-correction","qa-link-correction-key",s.revision(),0,1.0,"abdomen","QA synthetic correction",true)
++            audit("RECONFIRMATION_REQUIRED")
++            assertFalse(s.readShellPage("corrections",0,s.revision(),20).toString().contains("q07ResearchLink"))
++            backup.restoreEncrypted(encrypted,pass,s.revision())
++            assertEquals(baseline+1,s.revision())
++            audit("EXPLICIT_RESEARCH_DECLARATION_MATCH")
++        }finally{encrypted.fill(0);pass.fill('\u0000')}
++    }
++
++    @Test fun q16ForgedLinkThroughGenericWriterDoesNotReplaceConfirmedFact()=fixture{h,s,g->
++        h.writableDatabase.execSQL("UPDATE v3_module_registry SET status='OWNER_INTEGRATION_ACCEPTED',feature_enabled=1,read_roles_json='[\"journal\"]',write_roles_json='[\"actionWriter\"]' WHERE module_id='GFInjectionFact'")
++        val port=g.bindInstalledAdapter("GFInjectionFact")
++        val at=Instant.now().toString()
++        val payload=JSONObject().put("eventId","qa-untrusted-link").put("eventType","insulin_injection")
++            .put("status","confirmed").put("provenance","CONFIRMED_ACTUAL").put("userConfirmed",true)
++            .put("insulinId","rinfast").put("insulinClass","rapid").put("units",0.5)
++            .put("injectionSite","abdomen").put("occurredAtUtc",at).put("note","")
++            .put("confirmationSource","ANDROID_OWNER_DIALOG")
++            .put("q07ResearchLink",JSONObject().put("settingId","qa-unverified-setting"))
++        val before=s.revision()
++        assertNotNull(runCatching{port.append("actionWriter","qa-untrusted-link-key",before,payload)}.exceptionOrNull())
++        assertEquals(before,s.revision())
++        val facts=GfV3Q07InjectionFacts(port)
++        facts.confirm("qa-actual-without-link","qa-actual-without-link-key",0.5,"abdomen",at,"",before,true)
++        assertEquals(before+1,s.revision())
++        val entries=s.readShellPort("journal").getJSONObject("data").getJSONArray("events")
++        assertEquals(1,entries.length())
++        val row=entries.getJSONObject(0)
++        assertEquals("qa-actual-without-link",row.optString("eventId"))
++        assertFalse(row.has("q07ResearchLink"))
++    }
+ }
+--- /dev/null
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q16ResearchLinkWriterInstrumentedTest.kt
+@@ -0,0 +1,108 @@
++package org.glukopapa.v3.m00
++
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import androidx.test.platform.app.InstrumentationRegistry
++import java.time.Instant
++import org.json.JSONObject
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++
++/** Receipt and fallback checks against the real SQLite writer with synthetic facts only. */
++@RunWith(AndroidJUnit4::class)
++class Q16ResearchLinkWriterInstrumentedTest {
++    @Test fun optionalResearchDeclarationCannotRetrofitAndKeepsActualFact() {
++        val context = InstrumentationRegistry.getInstrumentation().targetContext
++        context.deleteDatabase("glukopapa_v3.db")
++        val helper = GfDbHelper(context)
++        try {
++            fun asset(name: String) = context.assets.open("db/$name").bufferedReader().use { it.readText() }
++            val storage = GfV3Storage(helper, asset("module_catalog_v1.json"), asset("writer_grants_v0.12.json"))
++            val profile = "qa-q16-writer-profile"
++            storage.initializeProfile(profile, "UTC", storage.revision())
++            val gateway = GfV3NativeModuleGateway(storage, GfV3NativeWriter(helper), GfV3CorrectionWriter(helper), helper)
++            val db = helper.writableDatabase
++            fun enable(owner: String, readRoles: String, writeRoles: String) {
++                db.execSQL(
++                    "UPDATE v3_module_registry SET status='OWNER_INTEGRATION_ACCEPTED',feature_enabled=1," +
++                        "read_roles_json=?,write_roles_json=? WHERE module_id=?",
++                    arrayOf(readRoles, writeRoles, owner)
++                )
++            }
++            enable("GFSettings", "[\"settings\"]", "[\"settingsWriter\"]")
++            enable("GFInjectionFact", "[\"journal\"]", "[\"actionWriter\"]")
++            val settingId = "qa-q16-writer-setting"
++            val settingKey = "qa-q16-writer-setting-key"
++            val epoch = GfV3RestoreFence.capture { Unit }.first
++            val config = GfV3Q07ResearchProtocolSetting.encode(
++                GfV3Q07ResearchProtocolSetting.Config("qa-configuration", 360.0, 75.0)
++            )
++            val beforeSetting = Instant.now().minusSeconds(10).toString()
++            gateway.bindInstalledAdapter("GFSettings").configureQ07ResearchProtocol(
++                profile, storage.revision(), epoch, settingKey, settingId, config, Instant.now().toString(), true
++            )
++            val facts = GfV3Q07InjectionFacts(gateway.bindInstalledAdapter("GFInjectionFact"))
++            fun prepare(id: String, revision: Long, at: String) =
++                facts.prepareResearchLink(profile, revision, epoch, id, at, settingId)
++            fun confirm(id: String, revision: Long, at: String, selection: GfV3Q07ResearchLink.Prepared? = null) =
++                facts.confirm(id, "key-$id", 0.5, "abdomen", at, "", revision, true, researchLink = selection)
++            fun raw(id: String): String = db.rawQuery(
++                "SELECT payload_json FROM v3_events WHERE profile_id=? AND event_id=?", arrayOf(profile, id)
++            ).use { cursor -> assertTrue(cursor.moveToFirst()); cursor.getString(0) }
++            fun fingerprint(key: String, table: String): String = db.rawQuery(
++                "SELECT fingerprint FROM $table WHERE idempotency_key=?", arrayOf(key)
++            ).use { cursor -> assertTrue(cursor.moveToFirst()); cursor.getString(0) }
++
++            assertNull(prepare("qa-q16-before-setting", storage.revision(), beforeSetting))
++            val firstId = "qa-q16-original-plain"
++            val firstAt = Instant.now().toString()
++            val firstRev = storage.revision()
++            val proposed = checkNotNull(prepare(firstId, firstRev, firstAt))
++            assertTrue(confirm(firstId, firstRev, firstAt).getBoolean("created"))
++            val original = raw(firstId)
++            val replay = confirm(firstId, firstRev, firstAt, proposed)
++            assertFalse(replay.getBoolean("created"))
++            assertFalse(replay.getBoolean("researchLinkAttached"))
++            assertEquals(original, raw(firstId))
++            assertFalse(JSONObject(original).has(GfV3Q07ResearchLink.KEY))
++
++            val fallbackId = "qa-q16-stale-setting"
++            val fallbackRev = storage.revision()
++            val fallbackAt = Instant.now().toString()
++            val stale = checkNotNull(prepare(fallbackId, fallbackRev, fallbackAt))
++            val settingFingerprint = fingerprint(settingKey, "v3_extended_receipts")
++            db.execSQL("UPDATE v3_extended_receipts SET fingerprint=? WHERE idempotency_key=?",
++                arrayOf("a".repeat(64), settingKey))
++            val fallback = confirm(fallbackId, fallbackRev, fallbackAt, stale)
++            assertTrue(fallback.getBoolean("created"))
++            assertFalse(fallback.getBoolean("researchLinkAttached"))
++            assertEquals(fallbackRev + 1, storage.revision())
++            db.execSQL("UPDATE v3_extended_receipts SET fingerprint=? WHERE idempotency_key=?",
++                arrayOf(settingFingerprint, settingKey))
++            val retry = confirm(fallbackId, fallbackRev, fallbackAt, stale)
++            assertFalse(retry.getBoolean("created"))
++            assertFalse(retry.getBoolean("researchLinkAttached"))
++            val unchanged = JSONObject(raw(fallbackId))
++            assertEquals("confirmed", unchanged.getString("status"))
++            assertFalse(unchanged.has(GfV3Q07ResearchLink.KEY))
++
++            val boundId = "qa-q16-bound-replay"
++            val boundRev = storage.revision()
++            val boundAt = Instant.now().toString()
++            val bound = checkNotNull(prepare(boundId, boundRev, boundAt))
++            assertTrue(confirm(boundId, boundRev, boundAt, bound).getBoolean("researchLinkAttached"))
++            val bytes = raw(boundId)
++            val receipt = fingerprint("key-$boundId", "v3_write_receipts")
++            val repeated = confirm(boundId, boundRev, boundAt, bound)
++            assertFalse(repeated.getBoolean("created"))
++            assertTrue(repeated.getBoolean("researchLinkAttached"))
++            assertEquals(boundRev + 1, storage.revision())
++            assertEquals(bytes, raw(boundId))
++            assertEquals(receipt, fingerprint("key-$boundId", "v3_write_receipts"))
++            assertEquals(bound.link, GfV3Q07ResearchLink.decode(JSONObject(bytes).getJSONObject(GfV3Q07ResearchLink.KEY)))
++        } finally {
++            helper.close()
++            context.deleteDatabase("glukopapa_v3.db")
++        }
++    }
++}
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3NativeModuleGateway.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3NativeModuleGateway.kt
+@@ -31,6 +31,12 @@
+         internal fun readQ14ResearchEstimate(fromInclusive:java.time.Instant,protocol:GfV3Q14RecordedResearch.Protocol):GfV3Storage.Q14ResearchRead = storage.readNativeQ14ResearchEstimate(moduleId,fromInclusive,protocol)
+         internal fun configureQ14ResearchProtocol(profile:String,revision:Long,epoch:Long,key:String,id:String,value:JSONObject,nativeOwnerApproved:Boolean):JSONObject = nativeWriter.configureQ14ResearchProtocol(moduleId,profile,revision,epoch,key,id,value,nativeOwnerApproved)
+         internal fun configureQ07ResearchProtocol(profile:String,revision:Long,epoch:Long,key:String,id:String,value:JSONObject,effectiveUtc:String,nativeOwnerApproved:Boolean):JSONObject = nativeWriter.configureQ07ResearchProtocol(moduleId,profile,revision,epoch,key,id,value,effectiveUtc,nativeOwnerApproved)
++        internal fun prepareQ07ResearchLink(profile: String, revision: Long, epoch: Long, eventId: String,
++                                            occurredAt: java.time.Instant, settingId: String): GfV3Q07ResearchLink.Prepared? =
++            nativeWriter.prepareQ07ResearchLink(moduleId, profile, revision, epoch, eventId, occurredAt, settingId)
++        internal fun appendQ07ResearchLinkedEvent(key: String, revision: Long, payload: JSONObject,
++                                                  selection: GfV3Q07ResearchLink.Prepared): JSONObject =
++            nativeWriter.appendQ07ResearchLinkedEvent(moduleId, key, revision, payload, selection)
+         internal fun publishQ14ConfiguredResearchSnapshot(id:String,key:String):JSONObject = storage.publishNativeQ14ConfiguredResearch(moduleId,id,key)
+         internal fun publishQ14ResearchSnapshot(id:String,key:String,fromInclusive:java.time.Instant,protocol:GfV3Q14RecordedResearch.Protocol):JSONObject = storage.publishNativeQ14Research(moduleId,id,key,fromInclusive,protocol)
+         internal fun readQ14ResearchSnapshotForQ11(id:String,expectedProfile:String):JSONObject = storage.readNativeQ14ResearchForQ11(moduleId,id,expectedProfile)
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3NativeWriter.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3NativeWriter.kt
+@@ -38,6 +38,52 @@
+             val p=GfV3Q07ResearchProtocolSetting.payload(id,value,GfV3WriteContract.requireUtc(effectiveUtc))
+             extended.append(moduleId,"settingsWriter",key,revision,p,q07ProtocolProfile=profile)
+         }
++    }
++
++    internal fun prepareQ07ResearchLink(
++        moduleId: String, profile: String, revision: Long, epoch: Long,
++        eventId: String, occurredAt: Instant, settingId: String
++    ): GfV3Q07ResearchLink.Prepared? = GfV3RestoreFence.requireCurrent(epoch) {
++        require(moduleId == "GFInjectionFact") { "Q07_RESEARCH_LINK_WRONG_OWNER" }
++        require(listOf(profile, eventId, settingId).all(GfV3WriteContract::validId)) { "Q07_RESEARCH_LINK_IDENTITY" }
++        val selectedAt = Instant.now()
++        if (occurredAt > selectedAt || settingId == eventId) return@requireCurrent null
++        val db = helper.readableDatabase
++        db.beginTransactionNonExclusive()
++        try {
++            val inputRevision = db.rawQuery(
++                "SELECT input_revision FROM v3_meta WHERE id=1 AND profile_id=? AND revision=?",
++                arrayOf(profile, revision.toString())
++            ).use { c ->
++                check(c.moveToFirst()) { "V3_REVISION_CONFLICT" }
++                c.getLong(0)
++            }
++            val proof = if (moduleHasWriteRole(db, moduleId, "actionWriter"))
++                GfV3Q07ResearchSettingEvidence.proveNamed(db, profile, settingId, inputRevision, occurredAt)
++            else null
++            val selection = proof?.let {
++                GfV3Q07ResearchLink.Prepared(
++                    GfV3Q07ResearchLink.Link(profile, eventId, selectedAt, it.settingId, it.revision,
++                        it.receipt, it.fingerprint),
++                    occurredAt, revision, epoch
++                )
++            }
++            db.setTransactionSuccessful()
++            selection
++        } finally { db.endTransaction() }
++    }
++
++    internal fun appendQ07ResearchLinkedEvent(
++        moduleId: String, key: String, revision: Long, payload: JSONObject,
++        selection: GfV3Q07ResearchLink.Prepared
++    ): JSONObject = GfV3RestoreFence.requireCurrent(selection.restoreEpoch) {
++        require(moduleId == "GFInjectionFact" && revision == selection.expectedRevision &&
++            payload.opt("eventType") == "insulin_injection" && payload.opt("insulinId") == "rinfast" &&
++            payload.opt("eventId") == selection.link.eventId &&
++            GfV3WriteContract.requireUtc(payload.getString("occurredAtUtc")) == selection.eventOccurredAt) {
++            "Q07_RESEARCH_LINK_CONFIRMATION_MISMATCH"
++        }
++        appendValidated(moduleId, "actionWriter", key, revision, payload, false, selection)
+     }
+ 
+     private fun moduleHasWriteRole(db: SQLiteDatabase, moduleId: String, role: String): Boolean =
+@@ -69,10 +115,22 @@
+         expectedRevision: Long,
+         payload: JSONObject,
+         nativeTransportAuthenticated: Boolean = false
++    ): JSONObject = appendValidated(trustedNativeModule, role, idempotencyKey, expectedRevision,
++        payload, nativeTransportAuthenticated, null)
++
++    private fun appendValidated(
++        trustedNativeModule: String,
++        role: String,
++        idempotencyKey: String,
++        expectedRevision: Long,
++        requestedPayload: JSONObject,
++        nativeTransportAuthenticated: Boolean,
++        selection: GfV3Q07ResearchLink.Prepared?
+     ): JSONObject = synchronized(mutex) {
++        require(!requestedPayload.has(GfV3Q07ResearchLink.KEY)) { "Q07_RESEARCH_LINK_TRUSTED_SELECTION_REQUIRED" }
+         require(role != "mealTimingPublisher") { "TIMING_SOURCE_STAMP_REQUIRED" }
+         if(role in setOf("mealFlow","conditionWriter","settingsWriter","syncWriter"))
+-            return@synchronized extended.append(trustedNativeModule,role,idempotencyKey,expectedRevision,payload,nativeTransportAuthenticated)
++            return@synchronized extended.append(trustedNativeModule,role,idempotencyKey,expectedRevision,requestedPayload,nativeTransportAuthenticated)
+         require(GfV3WriteContract.validId(idempotencyKey)) { "IDEMPOTENCY_KEY_INVALID" }
+         val roleDomain=mapOf(
+             "actionWriter" to "events", "cgmAdapter" to "cgm",
+@@ -80,13 +138,13 @@
+         )
+         val domain=roleDomain[role] ?: throw SecurityException("WRITE_ROLE_UNSUPPORTED")
+         val recordId=when(role) {
+-            "actionWriter" -> payload.getString("eventId")
+-            "cgmAdapter" -> payload.getString("observationId")
+-            "forecastWriter" -> payload.getString("resultId")
+-            else -> payload.getString("coefficientId")
++            "actionWriter" -> requestedPayload.getString("eventId")
++            "cgmAdapter" -> requestedPayload.getString("observationId")
++            "forecastWriter" -> requestedPayload.getString("resultId")
++            else -> requestedPayload.getString("coefficientId")
+         }
+         require(GfV3WriteContract.validId(recordId)) { "RECORD_ID_INVALID" }
+-        val fingerprint=sha256(role+"|"+recordId+"|"+payload.toString())
++        fun digest(payload: JSONObject) = sha256("$role|$recordId|$payload")
+         val db=helper.writableDatabase
+         db.beginTransaction()
+         try {
+@@ -96,19 +154,37 @@
+                 Triple(c.getLong(0),if(c.isNull(1))null else c.getString(1),c.getLong(2))
+             }
+             val profileId=meta.second ?: throw IllegalStateException("PROFILE_UNCONFIGURED")
+-            if(role=="actionWriter" && (GfV3Q08Rules.isLevemir(payload.optString("insulinId")) || trustedNativeModule==GfV3Q08Rules.OWNER)) {
++            if(role=="actionWriter" && (GfV3Q08Rules.isLevemir(requestedPayload.optString("insulinId")) || trustedNativeModule==GfV3Q08Rules.OWNER)) {
+                 if(trustedNativeModule!=GfV3Q08Rules.OWNER) throw SecurityException("Q08_WRONG_NATIVE_OWNER")
+-                require(payload.optString("profileId")==profileId) { "Q08_PROFILE_CONFLICT" }
+-                GfV3Q08InjectionContract.actual(payload)
++                require(requestedPayload.optString("profileId")==profileId) { "Q08_PROFILE_CONFLICT" }
++                GfV3Q08InjectionContract.actual(requestedPayload)
+             }
+             val duplicate=db.rawQuery("SELECT profile_id,domain,record_id,fingerprint,revision FROM v3_write_receipts WHERE idempotency_key=?",arrayOf(idempotencyKey)).use { c ->
+                 if(c.moveToFirst())listOf(c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getLong(4).toString()) else null
+             }
++            val linkedWriteClock = selection?.let { Instant.now() }
++            val payload = if (selection == null) requestedPayload else {
++                val link = selection.link
++                require(link.profileId == profileId) { "Q07_RESEARCH_LINK_PROFILE_CONFLICT" }
++                val linked = JSONObject(requestedPayload.toString()).put(GfV3Q07ResearchLink.KEY, GfV3Q07ResearchLink.encode(link))
++                val eligible = if (duplicate != null) duplicate[3] == digest(linked)
++                else if (selection.eventOccurredAt > link.declaredAt || link.declaredAt > checkNotNull(linkedWriteClock) ||
++                    link.settingReceipt == idempotencyKey) false
++                else {
++                    val proof = GfV3Q07ResearchSettingEvidence.proveNamed(db, profileId, link.settingId,
++                        meta.third, selection.eventOccurredAt)
++                    proof != null && proof.revision == link.settingRevision && proof.receipt == link.settingReceipt &&
++                        proof.fingerprint == link.settingDigest
++                }
++                if (eligible) linked else requestedPayload
++            }
++            val fingerprint = digest(payload)
+             if(duplicate!=null){
+                 if(duplicate[0]!=profileId||duplicate[1]!=domain||duplicate[2]!=recordId||duplicate[3]!=fingerprint)
+                     throw IllegalStateException("IDEMPOTENCY_CONFLICT")
+                 db.setTransactionSuccessful()
+                 return@synchronized JSONObject().put("created",false).put("revision",duplicate[4].toLong()).put("recordId",recordId)
++                    .also { if (selection != null) it.put("researchLinkAttached", payload.has(GfV3Q07ResearchLink.KEY)) }
+             }
+             val otherReceipt=db.rawQuery("SELECT 1 FROM v3_extended_receipts WHERE idempotency_key=?",arrayOf(idempotencyKey)).use { it.moveToFirst() }
+             if(otherReceipt)throw IllegalStateException("IDEMPOTENCY_KEY_REUSED_ACROSS_DOMAINS")
+@@ -213,7 +289,7 @@
+                 }
+                 else -> error("UNREACHABLE_DOMAIN")
+             }
+-            val now=Instant.now().toString()
++            val now=(linkedWriteClock ?: Instant.now()).toString()
+             val newInputRevision=GfV3InputRevision.afterCommit(role!="forecastWriter",next,meta.third)
+             val changed=db.compileStatement("UPDATE v3_meta SET revision=?,input_revision=? WHERE id=1 AND revision=? AND input_revision=?")
+             val count=try { changed.bindLong(1,next);changed.bindLong(2,newInputRevision);changed.bindLong(3,meta.first);changed.bindLong(4,meta.third);changed.executeUpdateDelete() } finally {changed.close()}
+@@ -233,6 +309,7 @@
+             db.setTransactionSuccessful()
+             JSONObject().put("created",true).put("revision",next).put("recordId",recordId)
+                 .put("occurredAtUtc",occurred).put("domain",domain)
++                .also { if (selection != null) it.put("researchLinkAttached", payload.has(GfV3Q07ResearchLink.KEY)) }
+         } finally { db.endTransaction() }
+     }
+ 
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07InjectionFacts.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07InjectionFacts.kt
+@@ -5,10 +5,15 @@
+ 
+ /** Q07 native-only owner. Independent of the RinFast research engine. */
+ internal class GfV3Q07InjectionFacts(private val port: GfV3NativeModuleGateway.BoundPort) {
++    internal fun prepareResearchLink(profile: String, revision: Long, epoch: Long, eventId: String,
++                                     atUtc: String, settingId: String): GfV3Q07ResearchLink.Prepared? =
++        port.prepareQ07ResearchLink(profile, revision, epoch, eventId, GfV3WriteContract.requireUtc(atUtc), settingId)
++
+     fun confirm(eventId: String, key: String, units: Double, site: String,
+                 atUtc: String, note: String, revision: Long,
+                 ownerConfirmedByAndroid: Boolean,
+-                recordedContext: GfV3Q07RecordedContext.Declaration? = null): JSONObject {
++                recordedContext: GfV3Q07RecordedContext.Declaration? = null,
++                researchLink: GfV3Q07ResearchLink.Prepared? = null): JSONObject {
+         if (!ownerConfirmedByAndroid) throw SecurityException("Q07_ANDROID_OWNER_CONFIRMATION_REQUIRED")
+         require(GfV3WriteContract.validId(eventId) && GfV3WriteContract.validId(key)) { "Q07_ID_INVALID" }
+         val event = JSONObject().put("eventId", eventId).put("eventType", "insulin_injection")
+@@ -19,7 +24,8 @@
+         if(recordedContext!=null)event.put(GfV3Q07RecordedContext.KEY,GfV3Q07RecordedContext.encode(recordedContext,units,atUtc))
+         GfV3Q07InjectionContract.actual(event)
+         GfV3Q07RecordedContext.requireInitial(event)
+-        return port.append("actionWriter", key, revision, event)
++        return if (researchLink == null) port.append("actionWriter", key, revision, event)
++        else port.appendQ07ResearchLinkedEvent(key, revision, event, researchLink)
+     }
+ 
+     fun correct(eventId: String, correctionId: String, key: String, revision: Long,
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07OwnerQueue.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07OwnerQueue.kt
+@@ -14,6 +14,8 @@
+ ) {
+     private data class Pending(val request: JSONObject, val eventId: String,
+         val key: String, val activationOnly: Boolean = false,
++        val researchRequested: Boolean = false,
++        val researchLink: GfV3Q07ResearchLink.Prepared? = null,
+         var state: String = "PENDING", var result: JSONObject? = null)
+     private val lock=Any()
+     private val pending=linkedMapOf<String,Pending>()
+@@ -31,7 +33,10 @@
+                 // Version and source are enriched inside the SAME SQLite journal read transaction.
+                 // Do not mix a truncated corrections feed with the event snapshot.
+                 require(e.optString("sourceModule")=="GFInjectionFact") { "Q07_EVENT_OWNER_MISMATCH" }
+-                shots.put(JSONObject(e.toString()).put("recordedContextState",GfV3Q07RecordedContext.state(e,e.getInt("recordVersion"))))
++                shots.put(JSONObject(e.toString()).apply {
++                    remove(GfV3Q07ResearchLink.KEY)
++                    put("recordedContextState", GfV3Q07RecordedContext.state(e,e.getInt("recordVersion")))
++                })
+             }
+         }
+         return JSONObject().put("revision",journal.getLong("revision"))
+@@ -44,11 +49,20 @@
+             .put("numericActivityEffectEnabled",false)
+     }
+ 
+-    fun enqueue(raw: String): JSONObject {
++    fun enqueue(raw: String): JSONObject = enqueue(raw, null)
++
++    /** Only a native caller with an explicit selection may request this dialog. */
++    internal fun enqueueWithResearchSetting(raw: String, settingId: String): JSONObject = enqueue(raw, settingId)
++
++    private fun enqueue(raw: String, researchSettingId: String?): JSONObject {
+         require(raw.length in 20..2500) { "Q07_REQUEST_SIZE_INVALID" }
+         val request=JSONObject(raw)
+         val command=request.getString("command")
+         require(command in setOf("confirm","correct")) { "Q07_COMMAND_INVALID" }
++        require(!request.has(GfV3Q07ResearchLink.KEY)) { "Q07_RESEARCH_LINK_TRUSTED_SELECTION_REQUIRED" }
++        if (researchSettingId != null) require(command == "confirm" && GfV3WriteContract.validId(researchSettingId)) {
++            "Q07_RESEARCH_LINK_INITIAL_CONFIRMATION_REQUIRED"
++        }
+         val (epoch,snap)=GfV3RestoreFence.capture { snapshot() }
+         require(snap.getBoolean("profileConfigured")) { "PROFILE_UNCONFIGURED" }
+         require(request.getLong("expectedRevision")==snap.getLong("revision")) { "V3_REVISION_CONFLICT" }
+@@ -84,16 +98,22 @@
+             require(request.getInt("recordVersion")>=0) { "Q07_EDIT_VERSION_INVALID" }
+             require(request.getString("reason").trim().length in 3..500) { "Q07_EDIT_REASON_REQUIRED" }
+         }
++        val eventId=if(command=="confirm")"q07-event-${UUID.randomUUID()}" else request.getString("eventId")
++        val researchLink = if (!activationOnly && researchSettingId != null)
++            facts.prepareResearchLink(snap.getString("profileId"), snap.getLong("revision"), epoch, eventId,
++                request.getString("atUtc"), researchSettingId)
++        else null
+         val desc=if(activationOnly)
+             "Включить модуль РинФаст для записи фактических уколов?\n" +
+             "Будет включена запись через GFStorage после вашего разрешения.\n" +
+             "Этот запрос НЕ записывает укол. После активации повторите подтверждение факта."
+             else if(command=="confirm")
+-            "Подтвердите, что РинФаст фактически введён.\nДоза: $units ЕД\nМесто: $site\nВремя: ${request.getString("atUtc")}.\nНе подтверждайте запланированный укол."+(context?.let(GfV3Q07RecordedContext::describe)?:"")
++            "Подтвердите, что РинФаст фактически введён.\nДоза: $units ЕД\nМесто: $site\nВремя: ${request.getString("atUtc")}.\nНе подтверждайте запланированный укол."+
++                (context?.let(GfV3Q07RecordedContext::describe)?:"") + researchDescription(researchSettingId, researchLink)
+             else "Подтвердите исправление ранее сделанного укола ${request.getString("eventId")}.\nНовая доза: $units ЕД\nМесто: $site\nПричина: ${request.getString("reason")}."
+         val ticket=UUID.randomUUID().toString()
+-        val p=Pending(request,if(command=="confirm")"q07-event-${UUID.randomUUID()}" else request.getString("eventId"),
+-            "q07-write-${UUID.randomUUID()}",activationOnly)
++        val p=Pending(request,eventId,"q07-write-${UUID.randomUUID()}",activationOnly,
++            researchSettingId != null,researchLink)
+         GfV3RestoreFence.requireCurrent(epoch) { synchronized(lock) { require(!closed && pending.isEmpty()) { "Q07_BUSY" }; pending[ticket]=p } }
+         try {
+             onConfirm(desc) { approved ->
+@@ -110,7 +130,8 @@
+                             finish(ticket,"FINISHED",JSONObject().put("accepted",true)
+                                 .put("revision",out.getLong("revision")).put("recordId",if(p.activationOnly)"GFInjectionFact" else p.eventId)
+                                 .put("activationOnly",p.activationOnly)
+-                                .put("code",if(p.activationOnly)"Q07_ACTIVATED_RECONFIRM_SHOT" else "Q07_FACT_CONFIRMED"))
++                                .put("code",if(p.activationOnly)"Q07_ACTIVATED_RECONFIRM_SHOT" else "Q07_FACT_CONFIRMED")
++                                .also { if (p.researchRequested) it.put("researchLinkAttached", out.optBoolean("researchLinkAttached")) })
+                         } catch(e:Exception) {
+                             finish(ticket,"REJECTED",JSONObject().put("accepted",false)
+                                 .put("code",e.message?:"Q07_NATIVE_WRITE_REJECTED"))
+@@ -122,6 +143,13 @@
+         }catch(e:Exception){synchronized(lock){pending.remove(ticket)};throw e}
+         return JSONObject().put("ticket",ticket).put("state","PENDING")
+     }
++    private fun researchDescription(settingId: String?, selection: GfV3Q07ResearchLink.Prepared?): String {
++        if (settingId == null) return ""
++        if (selection == null) return "\nИсследовательская настройка недоступна. Будет сохранён только факт укола."
++        return "\nДля исследования: подтвердите явную связь с настройкой ${selection.link.settingId} " +
++            "(ревизия ${selection.link.settingRevision}). Связь не применяется к лечению."
++    }
++
+     private fun apply(p: Pending): JSONObject {
+         val req=p.request
+         return if(p.activationOnly) {
+@@ -130,7 +158,8 @@
+         } else if(req.getString("command")=="confirm") facts.confirm(p.eventId,p.key,
+             req.getDouble("units"),req.getString("site"),req.getString("atUtc"),
+             req.optString("note"),req.getLong("expectedRevision"),true,
+-            if(req.has(GfV3Q07RecordedContext.KEY))GfV3Q07RecordedContext.request(req.getJSONObject(GfV3Q07RecordedContext.KEY),req.getDouble("units"))else null)
++            if(req.has(GfV3Q07RecordedContext.KEY))GfV3Q07RecordedContext.request(req.getJSONObject(GfV3Q07RecordedContext.KEY),req.getDouble("units"))else null,
++            p.researchLink)
+         else facts.correct(p.eventId,"q07-corr-${UUID.randomUUID()}",p.key,
+             req.getLong("expectedRevision"),req.getInt("recordVersion"),
+             req.getDouble("units"),req.getString("site"),req.getString("reason"),true)
+--- /dev/null
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07ResearchLink.kt
+@@ -0,0 +1,68 @@
++package org.glukopapa.v3.m00
++
++import java.time.Instant
++import org.json.JSONObject
++
++/** Optional research declaration in the original actionWriter payload. */
++internal object GfV3Q07ResearchLink {
++    const val KEY = "q07ResearchLink"
++    private const val FORMAT = 1
++    private const val SCOPE = "RESEARCH_ONLY"
++    private const val ORIGIN = "EXPLICIT_OWNER_AT_INITIAL_CONFIRMATION"
++    private val fields = setOf("format", "scope", "origin", "profileId", "eventId", "eventVersion",
++        "declaredAtUtc", "settingId", "settingRevision", "settingReceipt", "settingDigest")
++    private val sha256 = Regex("[0-9a-f]{64}")
++
++    data class Link(
++        val profileId: String,
++        val eventId: String,
++        val declaredAt: Instant,
++        val settingId: String,
++        val settingRevision: Long,
++        val settingReceipt: String,
++        val settingDigest: String
++    )
++
++    data class Prepared internal constructor(
++        val link: Link,
++        val eventOccurredAt: Instant,
++        val expectedRevision: Long,
++        val restoreEpoch: Long
++    )
++
++    private fun validate(link: Link) {
++        require(listOf(link.profileId, link.eventId, link.settingId, link.settingReceipt).all(GfV3WriteContract::validId) &&
++            link.eventId != link.settingId && link.settingRevision > 0 && sha256.matches(link.settingDigest)) {
++            "Q07_RESEARCH_LINK_IDENTITY"
++        }
++    }
++
++    fun encode(link: Link): JSONObject {
++        validate(link)
++        return JSONObject().put("format", FORMAT).put("scope", SCOPE).put("origin", ORIGIN)
++            .put("profileId", link.profileId).put("eventId", link.eventId).put("eventVersion", 0)
++            .put("declaredAtUtc", link.declaredAt.toString()).put("settingId", link.settingId)
++            .put("settingRevision", link.settingRevision).put("settingReceipt", link.settingReceipt)
++            .put("settingDigest", link.settingDigest)
++    }
++
++    fun decode(json: JSONObject): Link {
++        require(json.keys().asSequence().toSet() == fields && json.opt("scope") == SCOPE &&
++            json.opt("origin") == ORIGIN && number(json, "format") == FORMAT.toLong() &&
++            number(json, "eventVersion") == 0L) { "Q07_RESEARCH_LINK_FIELDS" }
++        val link = Link(text(json, "profileId"), text(json, "eventId"),
++            GfV3WriteContract.requireUtc(text(json, "declaredAtUtc")), text(json, "settingId"),
++            number(json, "settingRevision"), text(json, "settingReceipt"), text(json, "settingDigest"))
++        require(encode(link).toString() == json.toString()) { "Q07_RESEARCH_LINK_ENCODING" }
++        return link
++    }
++
++    private fun number(json: JSONObject, field: String): Long = when (val value = json.opt(field)) {
++        is Int -> value.toLong()
++        is Long -> value
++        else -> error("Q07_RESEARCH_LINK_INTEGER")
++    }
++
++    private fun text(json: JSONObject, field: String): String =
++        json.opt(field) as? String ?: error("Q07_RESEARCH_LINK_TEXT")
++}
+--- /dev/null
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07ResearchSettingEvidence.kt
+@@ -0,0 +1,126 @@
++package org.glukopapa.v3.m00
++
++import android.database.sqlite.SQLiteDatabase
++import org.json.JSONArray
++import org.json.JSONObject
++import java.time.Instant
++
++/** GFStorage proof of an explicitly named Q07 research configuration. */
++internal object GfV3Q07ResearchSettingEvidence {
++    private const val OWNER = "GFSettings"
++    private const val ROLE = "settingsWriter"
++
++    data class Proof(
++        val settingId: String,
++        val revision: Long,
++        val receipt: String,
++        val fingerprint: String,
++        val changed: Instant,
++        val effective: Instant,
++    )
++
++    private data class Stored(
++        val raw: String,
++        val old: String?,
++        val changed: String,
++        val effective: String,
++        val revision: Long,
++    )
++
++    internal fun authorized(db: SQLiteDatabase): Boolean {
++        check(db.inTransaction())
++        val module = db.rawQuery(
++            "SELECT status,feature_enabled,read_roles_json,write_roles_json FROM v3_module_registry WHERE module_id=?",
++            arrayOf(OWNER),
++        ).use { cursor ->
++            if (!cursor.moveToFirst()) return@use false
++            fun roles(column: Int): Set<String> = JSONArray(cursor.getString(column)).let { values ->
++                (0 until values.length()).map(values::getString).toSet()
++            }
++            val accepted = cursor.getString(0) == "OWNER_INTEGRATION_ACCEPTED"
++            val enabled = cursor.getInt(1) == 1
++            GfV3PortContract.nativeModuleReadAllowed("settings", accepted, enabled, roles(2)) &&
++                GfV3PortContract.nativeModuleWriteAllowed(ROLE, accepted, enabled, roles(3)) && !cursor.moveToNext()
++        }
++        return module && db.rawQuery(
++            "SELECT 1 FROM v3_write_grants WHERE module_id=? AND role=? AND grant_status='OWNER_GRANTED_EXPERIMENTAL' AND implementation_status='PREPARED_NATIVE'",
++            arrayOf(OWNER, ROLE),
++        ).use { it.moveToFirst() && !it.moveToNext() }
++    }
++
++    internal fun proveNamed(db: SQLiteDatabase, profile: String, settingId: String, inputRevision: Long, through: Instant): Proof? =
++        prove(db, profile, settingId, inputRevision, through, null)
++
++    internal fun proveStaged(
++        db: SQLiteDatabase, profile: String, settingId: String, inputRevision: Long, through: Instant, expected: JSONObject,
++    ): Proof? = prove(db, profile, settingId, inputRevision, through, expected)
++
++    private fun prove(
++        db: SQLiteDatabase, profile: String, settingId: String, inputRevision: Long, through: Instant, expected: JSONObject?,
++    ): Proof? {
++        check(db.inTransaction())
++        return try {
++            if (!authorized(db)) return null
++            check(GfV3WriteContract.validId(profile) && GfV3WriteContract.validId(settingId))
++            val record = db.rawQuery(
++                """SELECT old_value_json,new_value_json,changed_at_utc,effective_at_utc,created_revision
++                    FROM v3_setting_history WHERE profile_id=? AND entry_id=? AND setting_key=? AND source_module=? LIMIT 2""",
++                arrayOf(profile, settingId, GfV3Q07ResearchProtocolSetting.KEY, OWNER),
++            ).use { cursor ->
++                check(cursor.moveToFirst())
++                val row = Stored(cursor.getString(1), if (cursor.isNull(0)) null else cursor.getString(0),
++                    cursor.getString(2), cursor.getString(3), cursor.getLong(4))
++                check(!cursor.moveToNext())
++                row
++            }
++            check(record.revision in 1..inputRevision && record.raw.length in 2..16384 &&
++                (record.old == null || record.old.length <= 16384))
++            expected?.let { check(stagedMatches(it, settingId, record)) }
++            val changed = GfV3WriteContract.requireUtc(record.changed)
++            val effective = GfV3WriteContract.requireUtc(record.effective)
++            check(GfV3Q07ResearchProtocolSetting.availableAt(changed, effective, through))
++            val payload = GfV3Q07ResearchProtocolSetting.payload(settingId, JSONObject(record.raw), effective)
++            check(payload.getJSONObject("value").toString() == record.raw)
++            val fingerprint = GfV3Q14ScenarioArchive.hash("$ROLE|$settingId|$payload".toByteArray(Charsets.UTF_8))
++            val receipt = db.rawQuery(
++                """SELECT idempotency_key,source_module,fingerprint,revision FROM v3_extended_receipts
++                    WHERE profile_id=? AND domain='settings' AND record_id=? LIMIT 2""",
++                arrayOf(profile, settingId),
++            ).use { cursor ->
++                check(cursor.moveToFirst())
++                val key = cursor.getString(0)
++                check(GfV3WriteContract.validId(key) && cursor.getString(1) == OWNER &&
++                    cursor.getString(2) == fingerprint && cursor.getLong(3) == record.revision && !cursor.moveToNext())
++                key
++            }
++            check(!db.rawQuery(
++                "SELECT 1 FROM v3_write_receipts WHERE idempotency_key=? UNION ALL SELECT 1 FROM v3_record_corrections WHERE idempotency_key=?",
++                arrayOf(receipt, receipt),
++            ).use { it.moveToFirst() })
++            val trail = arrayOf(record.revision.toString(), settingId)
++            check(db.rawQuery(
++                "SELECT at_utc FROM v3_audit WHERE revision=? AND domain='settings' AND record_id=? AND source_module='GFSettings' AND action='settingsWriter'",
++                trail,
++            ).use { it.moveToFirst() && GfV3WriteContract.requireUtc(it.getString(0)) == changed && !it.moveToNext() })
++            check(db.rawQuery(
++                "SELECT created_at_utc FROM v3_extended_change_feed WHERE revision=? AND domain='settings' AND record_id=? AND source_module='GFSettings'",
++                trail,
++            ).use { it.moveToFirst() && GfV3WriteContract.requireUtc(it.getString(0)) == changed && !it.moveToNext() })
++            Proof(settingId, record.revision, receipt, fingerprint, changed, effective)
++        } catch (_: Exception) {
++            null
++        }
++    }
++
++    private fun stagedMatches(row: JSONObject, id: String, record: Stored): Boolean {
++        val revision = when (val value = row.opt("created_revision")) {
++            is Int -> value.toLong()
++            is Long -> value
++            else -> return false
++        }
++        return row.opt("entry_id") == id && row.opt("historyRecordId") == id &&
++            row.opt("setting_key") == GfV3Q07ResearchProtocolSetting.KEY && row.opt("source_module") == OWNER &&
++            row.opt("new_value_json") == record.raw && row.opt("old_value_json") == (record.old ?: JSONObject.NULL) &&
++            row.opt("changed_at_utc") == record.changed && row.opt("effective_at_utc") == record.effective && revision == record.revision
++    }
++}
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Q14SourceEvidence.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q14SourceEvidence.kt
+@@ -22,10 +22,12 @@
+         c.moveToFirst()&&GfV3PortContract.nativeModuleWriteAllowed(role,c.getString(0)=="OWNER_INTEGRATION_ACCEPTED",c.getInt(1)==1,roles(c.getString(2)))
+     }&&db.rawQuery("SELECT 1 FROM v3_write_grants WHERE module_id=? AND role=? AND grant_status='OWNER_GRANTED_EXPERIMENTAL' AND implementation_status='PREPARED_NATIVE'",arrayOf(owner,role)).use{it.moveToFirst()}
+     private fun sha(s:String)=GfV3Q14ScenarioArchive.hash(s.toByteArray(Charsets.UTF_8))
+-    private fun trail(db:SQLiteDatabase,domain:String,id:String,revision:Long,owner:String,action:String,asOf:Instant,expectedAt:Instant?=null):Boolean {
+-        val at=db.rawQuery("SELECT at_utc FROM v3_audit WHERE revision=? AND domain=? AND record_id=? AND source_module=? AND action=?",arrayOf(revision.toString(),domain,id,owner,action)).use{c->if(c.moveToFirst())c.getString(0) else null}?:return false
++    private fun trail(db:SQLiteDatabase,domain:String,id:String,revision:Long,owner:String,action:String,asOf:Instant,expectedAt:Instant?=null):Instant? {
++        val at=db.rawQuery("SELECT at_utc FROM v3_audit WHERE revision=? AND domain=? AND record_id=? AND source_module=? AND action=?",arrayOf(revision.toString(),domain,id,owner,action)).use{c->if(c.moveToFirst())c.getString(0) else null}?:return null
+         val time=GfV3WriteContract.requireUtc(at)
+-        return time<=asOf&&(expectedAt==null||time==expectedAt)&&db.rawQuery("SELECT 1 FROM v3_change_feed WHERE revision=? AND domain=? AND record_id=? AND source_module=? AND created_at_utc=?",arrayOf(revision.toString(),domain,id,owner,at)).use{it.moveToFirst()}
++        return time.takeIf {
++            time<=asOf&&(expectedAt==null||time==expectedAt)&&db.rawQuery("SELECT 1 FROM v3_change_feed WHERE revision=? AND domain=? AND record_id=? AND source_module=? AND created_at_utc=?",arrayOf(revision.toString(),domain,id,owner,at)).use{c->c.moveToFirst()}
++        }
+     }
+     private fun canonicalRapid(raw:String,id:String,profile:String,asOf:Instant):JSONObject {
+         check(raw.length in 2..65536)
+@@ -34,9 +36,11 @@
+             p.opt("confirmationSource")=="ANDROID_OWNER_DIALOG"&&(!p.has("profileId")||p.opt("profileId")==profile)&&p.opt("units") is Number&&GfV3WriteContract.requireUtc(p.getString("occurredAtUtc"))<=asOf)
+         return p
+     }
++    private data class RapidLineage(val original:JSONObject,val originalRaw:String,val confirmedAt:Instant,val corrections:Int)
++
+     // Q07's native correction API writes the two explicit editable fields. Verify the
+     // complete chain and the ORIGINAL receipt; event.created_revision is not rewritten.
+-    private fun rapidLineage(db:SQLiteDatabase,profile:String,id:String,raw:String,key:String,revision:Long,inputRevision:Long,asOf:Instant) {
++    private fun rapidLineage(db:SQLiteDatabase,profile:String,id:String,raw:String,key:String,revision:Long,inputRevision:Long,asOf:Instant):RapidLineage {
+         val owner="GFInjectionFact"
+         val changes=ArrayList<List<String>>()
+         db.rawQuery("SELECT correction_version,previous_payload_json,corrected_payload_json,source_module,actor,changed_at_utc,created_revision,idempotency_key,request_fingerprint,reason FROM v3_record_corrections WHERE profile_id=? AND domain='events' AND record_id=? ORDER BY correction_version LIMIT 1001",arrayOf(profile,id)).use{c->while(c.moveToNext()){
+@@ -46,10 +50,11 @@
+         val original=changes.firstOrNull()?.get(1)?:raw
+         check(db.rawQuery("SELECT 1 FROM v3_write_receipts WHERE idempotency_key=? AND profile_id=? AND domain='events' AND record_id=? AND fingerprint=? AND revision=? AND source_module=?",arrayOf(key,profile,id,sha("actionWriter|$id|$original"),revision.toString(),owner)).use{it.moveToFirst()})
+         check(!db.rawQuery("SELECT 1 FROM v3_extended_receipts WHERE idempotency_key=? UNION ALL SELECT 1 FROM v3_record_corrections WHERE idempotency_key=?",arrayOf(key,key)).use{it.moveToFirst()})
+-        check(trail(db,"events",id,revision,owner,"actionWriter",asOf))
++        val confirmedAt=checkNotNull(trail(db,"events",id,revision,owner,"actionWriter",asOf))
+         var previous=original;var lastRevision=revision
+         // Validate the declaration against the ORIGINAL event, not a later owner correction.
+-        GfV3Q07RecordedContext.requireInitial(canonicalRapid(previous,id,profile,asOf))
++        val initial=canonicalRapid(previous,id,profile,asOf)
++        GfV3Q07RecordedContext.requireInitial(initial)
+         for((i,c) in changes.withIndex()){
+             val nextRevision=c[6].toLong();val at=GfV3WriteContract.requireUtc(c[5]);val correctionKey=c[7];val reason=c[9]
+             check(c[0].toInt()==i+1&&c[1]==previous&&c[2]!=previous&&c[3]==owner&&c[4]=="OWNER_MANUAL"&&nextRevision>lastRevision&&nextRevision<=inputRevision&&at<=asOf&&GfV3WriteContract.validId(correctionKey)&&reason==reason.trim()&&reason.length in 3..500)
+@@ -58,14 +63,58 @@
+             before.put("units",request.getDouble("units")).put("injectionSite",request.getString("injectionSite"))
+             check(before.toString()==after.toString()&&c[8]==sha("events|$id|$request|$reason|OWNER_MANUAL"))
+             check(!db.rawQuery("SELECT 1 FROM v3_write_receipts WHERE idempotency_key=? UNION ALL SELECT 1 FROM v3_extended_receipts WHERE idempotency_key=?",arrayOf(correctionKey,correctionKey)).use{it.moveToFirst()})
+-            check(trail(db,"events",id,nextRevision,owner,"OWNER_CORRECTION",asOf,at))
++            check(trail(db,"events",id,nextRevision,owner,"OWNER_CORRECTION",asOf,at)!=null)
+             previous=c[2];lastRevision=nextRevision
+         }
+         check(previous==raw){"CURRENT_CORRECTION_CHAIN_MISMATCH"}
++        return RapidLineage(initial, original, confirmedAt, changes.size)
++    }
++
++    internal data class ResearchLinkProof(val status: String, val link: GfV3Q07ResearchLink.Link? = null) {
++        fun toJson(): JSONObject = JSONObject()
++            .put("status", status)
++            .put("scope", "RESEARCH_ONLY")
++            .put("settingId", link?.settingId ?: JSONObject.NULL)
++            .put("settingRevision", link?.settingRevision ?: JSONObject.NULL)
++            .put("declaredAtUtc", link?.declaredAt?.toString() ?: JSONObject.NULL)
++            .put("allowDose", false).put("allowWrite", false).put("permitsCalculation", false)
++    }
++
++    internal data class HistoricalRapid(val status: String, val researchLink: ResearchLinkProof)
++
++    private fun researchLink(
++        db: SQLiteDatabase, profile: String, event: String, revision: Long, inputRevision: Long, eventReceipt: String, lineage: RapidLineage,
++    ): ResearchLinkProof {
++        val original = lineage.original
++        if (!original.has(GfV3Q07ResearchLink.KEY)) return ResearchLinkProof("NO_EXPLICIT_LINK")
++        val owner = "GFInjectionFact"
++        return try {
++            if (!readAllowed(db, owner, "journal") || !writerAllowed(db, owner, "actionWriter") ||
++                !GfV3Q07ResearchSettingEvidence.authorized(db)) return ResearchLinkProof("SOURCE_DENIED")
++            check(original.toString() == lineage.originalRaw)
++            val link = GfV3Q07ResearchLink.decode(original.getJSONObject(GfV3Q07ResearchLink.KEY))
++            val occurred = GfV3WriteContract.requireUtc(original.getString("occurredAtUtc"))
++            check(link.profileId == profile && link.eventId == event && link.settingId != event &&
++                link.settingReceipt != eventReceipt && link.settingRevision in 1 until revision &&
++                occurred <= link.declaredAt && link.declaredAt <= lineage.confirmedAt)
++            check(db.rawQuery(
++                "SELECT idempotency_key FROM v3_write_receipts WHERE profile_id=? AND domain='events' AND record_id=? LIMIT 2",
++                arrayOf(profile, event),
++            ).use { it.moveToFirst() && it.getString(0) == eventReceipt && !it.moveToNext() })
++            if (lineage.corrections != 0) return ResearchLinkProof("RECONFIRMATION_REQUIRED")
++            val setting = checkNotNull(GfV3Q07ResearchSettingEvidence.proveNamed(
++                db, profile, link.settingId, inputRevision, minOf(occurred, link.declaredAt),
++            ))
++            check(setting.revision == link.settingRevision && setting.receipt == link.settingReceipt &&
++                setting.fingerprint == link.settingDigest)
++            ResearchLinkProof("EXPLICIT_RESEARCH_DECLARATION_MATCH", link)
++        } catch (_: Exception) {
++            ResearchLinkProof("UNVERIFIED")
++        }
+     }
+     /** Storage-internal proof for the already scoped historical event. No dose,
+      * no claim of diary coverage, no additional public read permission. */
+-    internal fun inspectHistoricalRapid(db:SQLiteDatabase,profile:String,inputRevision:Long,asOf:Instant,row:JSONObject):String {
++    internal fun inspectHistoricalRapid(db:SQLiteDatabase,profile:String,inputRevision:Long,asOf:Instant,row:JSONObject):HistoricalRapid {
+         check(db.inTransaction()){ "Q16_SOURCE_TRANSACTION_REQUIRED" }
+         val owner="GFInjectionFact"
+         return try {
+@@ -77,9 +126,9 @@
+             check(GfV3WriteContract.validId(key))
+             val p=canonicalRapid(raw,id,profile,asOf)
+             check(p.opt("occurredAtUtc")==row.opt("occurred_at_utc"))
+-            rapidLineage(db,profile,id,raw,key,revision,inputRevision,asOf)
+-            "RECEIPT_BOUND"
+-        }catch(_:Exception){"UNVERIFIED"}
++            val lineage=rapidLineage(db,profile,id,raw,key,revision,inputRevision,asOf)
++            HistoricalRapid("RECEIPT_BOUND", researchLink(db, profile, id, revision, inputRevision, key, lineage))
++        }catch(_:Exception){HistoricalRapid("UNVERIFIED", ResearchLinkProof("UNVERIFIED"))}
+     }
+     private fun rapid(db:SQLiteDatabase,w:GfV3Q14DiagnosticPort.RecordedWindow):Pair<String,Int?> {
+         val owner="GFInjectionFact";val profile=w.stamp.profileId
+@@ -109,7 +158,7 @@
+             }
+             val proof=GfV3Q13CgmEvidence.inspect(row,profile,w.stamp.inputRevision,w.asOf)
+             val v=checkNotNull(proof.point);check(v.observationId==p.id&&v.measured==p.measured&&v.received==p.received&&v.mmol==p.mmol)
+-            check(trail(db,"cgm",p.id,v.createdRevision,owner,"cgmAdapter",w.asOf))
++            check(trail(db,"cgm",p.id,v.createdRevision,owner,"cgmAdapter",w.asOf)!=null)
+             if(r.freshness=="FRESH")"RECEIPT_BOUND" to p.id else "STALE" to null
+         }catch(_:Exception){"RECEIPT_OR_POINT_INVALID" to null}
+     }
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Q16HistoricalEvidence.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q16HistoricalEvidence.kt
+@@ -19,6 +19,7 @@
+         val bindings=ArrayList<GfV3Q16EvidenceBinding.Bound>()
+         val canonicalMeals=mutableMapOf<Int,GfV3Q16CanonicalMealBinding.Bound>()
+         val q07Lineage=mutableMapOf<Int,String>()
++        val researchLinks=mutableMapOf<Int,GfV3Q14SourceEvidence.ResearchLinkProof>()
+         var remainingHeavy=MAX_HEAVY_PROOFS_PER_PAGE
+         for(i in 0 until rows.length()) {
+             val row=rows.getJSONObject(i)
+@@ -34,8 +35,12 @@
+                 }
+                 "events"->if(row.opt("event_type")=="insulin_injection"){
+                     if(row.opt("source_module")=="GFInjectionFact") {
+-                        if(remainingHeavy>0){remainingHeavy--;"RAPID_"+GfV3Q14SourceEvidence.inspectHistoricalRapid(db,stamp.profile,stamp.inputRevision,stamp.end,row)}
+-                        else "RAPID_NOT_INSPECTED_BUDGET"
++                        if(remainingHeavy>0){
++                            remainingHeavy--
++                            val proof=GfV3Q14SourceEvidence.inspectHistoricalRapid(db,stamp.profile,stamp.inputRevision,stamp.end,row)
++                            researchLinks[i]=proof.researchLink
++                            "RAPID_"+proof.status
++                        }else "RAPID_NOT_INSPECTED_BUDGET"
+                     }
+                     else "OTHER_INSULIN_NOT_Q07_VERIFIED"
+                 }else "OTHER_EVENT"
+@@ -78,6 +83,7 @@
+         check(counts.values.sum()==rows.length())
+         val rowEvidence=JSONArray().apply{for(b in bindings){
+             val proof=JSONObject().put("rowIndex",b.rowIndex).put("recordId",b.recordId?:JSONObject.NULL).put("rowSha256",b.rowSha256).put("status",b.status)
++            researchLinks[b.rowIndex]?.let{proof.put("researchLink",it.toJson())}
+             q07Lineage[b.rowIndex]?.let{status->proof.put("q07VisibleLineage",JSONObject().put("scope","VISIBLE_PREDECESSOR_ONLY").put("status",status).put("coverage","NOT_PROVEN").put("injectionAssociation","UNKNOWN"))}
+             canonicalMeals[b.rowIndex]?.let{m->proof.put("canonicalMeal",JSONObject().put("scope","Q14_PRODUCER_PAYLOAD_ONLY").put("sessionId",m.sessionId).put("eventId",m.eventId).put("originalRevision",m.originalRevision).put("revision",m.revision).put("recordVersion",m.recordVersion).put("occurredAtUtc",m.occurred.toString()).put("availableAtUtc",m.available.toString()).put("factDigest",m.factDigest))}
+             put(proof)
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Q16Q07ProtocolEvidence.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q16Q07ProtocolEvidence.kt
+@@ -1,56 +1,26 @@
+ package org.glukopapa.v3.m00
+ 
+ import android.database.sqlite.SQLiteDatabase
+-import org.json.JSONArray
+ import org.json.JSONObject
+ 
+-/** Receipt provenance for a scoped, staged historical Q07 configuration only.
+- * Only the new settings payload is receipt-bound; old_value_json is checked for row
+- * identity but its lineage is not proven here. Not a link to an injection, not a selected
+- * protocol, not coverage or treatment authorization.
+- * Called within NativeYearSession.checked; no new grants, writes or JS routes. */
++/** Q16 adapter for the shared GFStorage proof of an exact staged setting. */
+ internal object GfV3Q16Q07ProtocolEvidence {
+     const val BOUND = "Q07_PROTOCOL_RECEIPT_BOUND"
+     const val UNKNOWN = "Q07_PROTOCOL_UNVERIFIED"
+     const val DENIED = "Q07_PROTOCOL_SOURCE_DENIED"
+-    private const val OWNER = "GFSettings"
+-    private const val ROLE = "settingsWriter"
+-    internal fun inspect(db:SQLiteDatabase,stamp:GfV3YearHistory.Stamp,row:JSONObject):String {
+-        check(db.inTransaction() && stamp.moduleId==GfV3Q16HistoryPolicy.OWNER && stamp.role=="research" && stamp.domain=="settingHistory")
+-        GfV3Q16HistoryPolicy.requireScope(stamp.moduleId,setOf(stamp.domain))
++
++    internal fun inspect(db: SQLiteDatabase, stamp: GfV3YearHistory.Stamp, row: JSONObject): String {
++        check(db.inTransaction() && stamp.moduleId == GfV3Q16HistoryPolicy.OWNER &&
++            stamp.role == "research" && stamp.domain == "settingHistory")
++        GfV3Q16HistoryPolicy.requireScope(stamp.moduleId, setOf(stamp.domain))
+         return try {
+-            if(!GfV3Q14SourceEvidence.readAllowed(db,OWNER,"settings")) return DENIED
+-            val writeAllowed=db.rawQuery("SELECT status,feature_enabled,write_roles_json FROM v3_module_registry WHERE module_id=?",arrayOf(OWNER)).use{c->
+-                if(!c.moveToFirst()) false else {
+-                    val roles=JSONArray(c.getString(2));val ok=GfV3PortContract.nativeModuleWriteAllowed(ROLE,c.getString(0)=="OWNER_INTEGRATION_ACCEPTED",c.getInt(1)==1,(0 until roles.length()).map(roles::getString).toSet());ok&&!c.moveToNext()
+-                }
+-            }
+-            if(!writeAllowed||!db.rawQuery("SELECT 1 FROM v3_write_grants WHERE module_id=? AND role=? AND grant_status='OWNER_GRANTED_EXPERIMENTAL' AND implementation_status='PREPARED_NATIVE'",arrayOf(OWNER,ROLE)).use{it.moveToFirst()&&!it.moveToNext()})return DENIED
+-            fun text(k:String):String=row.opt(k) as? String ?: error("Q07_PROTOCOL_ROW_TEXT")
+-            val id=text("entry_id");val raw=text("new_value_json")
+-            val change=text("changed_at_utc");val effective=text("effective_at_utc")
+-            val changed=GfV3WriteContract.requireUtc(change);val eff=GfV3WriteContract.requireUtc(effective)
+-            val rev=when(val v=row.opt("created_revision")){is Int->v.toLong();is Long->v;else->error("Q07_PROTOCOL_ROW_REVISION")}
+-            val old=if(row.has("old_value_json")&&row.isNull("old_value_json"))null else text("old_value_json")
+-            check(GfV3WriteContract.validId(id)&&row.opt("historyRecordId")==id&&text("setting_key")==GfV3Q07ResearchProtocolSetting.KEY&&text("source_module")==OWNER)
+-            check(rev in 1..stamp.inputRevision&&stamp.inputRevision<=stamp.revision&&changed>=stamp.start&&GfV3Q07ResearchProtocolSetting.availableAt(changed,eff,stamp.end))
+-            check(raw.length in 2..16384&&(old==null||old.length<=16384))
+-            // Rebind the staged row to the actual native profile and exact stored bytes.
+-            check(db.rawQuery("SELECT setting_key,old_value_json,new_value_json,source_module,changed_at_utc,effective_at_utc,created_revision FROM v3_setting_history WHERE profile_id=? AND entry_id=?",arrayOf(stamp.profile,id)).use{c->
+-                c.moveToFirst()&&c.getString(0)==GfV3Q07ResearchProtocolSetting.KEY&&(if(c.isNull(1))null else c.getString(1))==old&&c.getString(2)==raw&&c.getString(3)==OWNER&&c.getString(4)==change&&c.getString(5)==effective&&c.getLong(6)==rev&&!c.moveToNext()
+-            })
+-            val p=GfV3Q07ResearchProtocolSetting.payload(id,JSONObject(raw),eff)
+-            check(p.getJSONObject("value").toString()==raw)
+-            val fingerprint=GfV3Q16EvidenceBinding.digest("$ROLE|$id|$p")
+-            // Reject ambiguity even if just one receipt happens to have the expected fingerprint.
+-            val receipt=db.rawQuery("SELECT idempotency_key,source_module,fingerprint,revision FROM v3_extended_receipts WHERE profile_id=? AND domain='settings' AND record_id=? LIMIT 2",arrayOf(stamp.profile,id)).use{c->
+-                check(c.moveToFirst());val key=c.getString(0);check(c.getString(1)==OWNER&&c.getString(2)==fingerprint&&c.getLong(3)==rev&&!c.moveToNext());key
+-            }
+-            check(GfV3WriteContract.validId(receipt))
+-            check(!db.rawQuery("SELECT 1 FROM v3_write_receipts WHERE idempotency_key=? UNION ALL SELECT 1 FROM v3_record_corrections WHERE idempotency_key=?",arrayOf(receipt,receipt)).use{it.moveToFirst()})
+-            check(db.rawQuery("SELECT at_utc FROM v3_audit WHERE revision=? AND domain='settings' AND record_id=? AND source_module='GFSettings' AND action='settingsWriter'",arrayOf(rev.toString(),id)).use{c->c.moveToFirst()&&GfV3WriteContract.requireUtc(c.getString(0))==changed&&!c.moveToNext()})
+-            check(db.rawQuery("SELECT created_at_utc FROM v3_extended_change_feed WHERE revision=? AND domain='settings' AND record_id=? AND source_module='GFSettings'",arrayOf(rev.toString(),id)).use{c->c.moveToFirst()&&GfV3WriteContract.requireUtc(c.getString(0))==changed&&!c.moveToNext()})
+-            BOUND
+-        }catch(_:Exception){UNKNOWN}
++            if (!GfV3Q07ResearchSettingEvidence.authorized(db)) return DENIED
++            val id = row.opt("entry_id") as? String ?: return UNKNOWN
++            check(stamp.inputRevision <= stamp.revision)
++            val proof = GfV3Q07ResearchSettingEvidence.proveStaged(db, stamp.profile, id, stamp.inputRevision, stamp.end, row)
++            if (proof != null && proof.changed >= stamp.start) BOUND else UNKNOWN
++        } catch (_: Exception) {
++            UNKNOWN
++        }
+     }
+ }
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Q16SessionAuditJson.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q16SessionAuditJson.kt
+@@ -30,4 +30,29 @@
+         val totals=counts.keys().asSequence().associateWith{d->val c=counts.getJSONObject(d);GfV3Q16SessionAudit.Totals(c.getLong("pages"),c.getLong("scanned"),c.getLong("rows"),c.getLong("unplaced"),c.getLong("sourceScanned"))}
+         return GfV3Q16SessionAudit.Finish(stamp(p),totals,p.getBoolean("scanComplete"),p.getString("coverage"))
+     }
++
++    /** Only called after Q16SessionAudit.finish has verified all terminal pages. */
++    fun scopedCoverage(finished: GfV3Q16SessionAudit.Finish, population: Map<String, Long>): JSONObject {
++        check(finished.scanComplete && finished.coverage == "NOT_PROVEN" && population.keys == finished.totals.keys)
++        val domains = JSONObject()
++        for ((domain, totals) in finished.totals) {
++            val recorded = population.getValue(domain)
++            check(recorded == totals.sourceScanned && totals.scanned in 0..recorded &&
++                Math.addExact(totals.rows, totals.unplaced) == totals.scanned) { "Q16_RECORDED_SCOPE_COUNT_MISMATCH" }
++            domains.put(domain, JSONObject()
++                .put("recorded", recorded)
++                .put("eligible", totals.scanned)
++                .put("placed", totals.rows)
++                .put("unplaced", totals.unplaced)
++                .put("excludedByWindow", recorded - totals.scanned))
++        }
++        return JSONObject()
++            .put("status", "SCOPED_RECORDED_ROWS_VERIFIED")
++            .put("scope", "RECORDED_SQLITE_SNAPSHOT_ONLY")
++            .put("domains", domains)
++            .put("coverage", "NOT_PROVEN")
++            .put("allowDose", false)
++            .put("allowWrite", false)
++            .put("permitsCalculation", false)
++    }
+ }
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Storage.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Storage.kt
+@@ -138,6 +138,10 @@
+         return result
+     }
+     private fun jsonAt(c:Cursor,col:Int): JSONObject = JSONObject(c.getString(col))
++    // General readers get the fact. BIND evidence is released by the scoped Q16 reader.
++    private fun factProjection(raw: String): JSONObject =
++        JSONObject(raw).apply { remove(GfV3Q07ResearchLink.KEY) }
++
+     private fun profile(db:SQLiteDatabase,id:String?,zone:String?): Any {
+         return if(id==null||zone==null) JSONObject.NULL
+         else JSONObject().put("profileId",id).put("timeZone",zone).also { p ->
+@@ -205,7 +209,7 @@
+                 "journal" -> {
+                     data.put("profile",profile(db,id,m.timezone))
+                     data.put("events",rows(db,"SELECT e.payload_json,e.source_module,COALESCE((SELECT MAX(h.correction_version) FROM v3_record_corrections h WHERE h.profile_id=e.profile_id AND h.domain='events' AND h.record_id=e.event_id),0) FROM v3_events e WHERE e.profile_id=? ORDER BY e.occurred_at_utc DESC LIMIT 2000",id){ c ->
+-                        JSONObject(c.getString(0)).apply { put("sourceModule",c.getString(1));put("recordVersion",c.getInt(2)) }
++                        factProjection(c.getString(0)).apply { put("sourceModule",c.getString(1));put("recordVersion",c.getInt(2)) }
+                     })
+                     data.put("mealSessions",rows(db,"SELECT payload_json FROM v3_meal_sessions WHERE profile_id=? ORDER BY created_revision DESC LIMIT 2000",id){jsonAt(it,0)})
+                     data.put("mealHistory",rows(db,"SELECT payload_json FROM v3_meal_history WHERE profile_id=? ORDER BY created_revision DESC LIMIT 2000",id){jsonAt(it,0)})
+@@ -259,7 +263,7 @@
+                     data.put("settingHistory",rows(db,"SELECT setting_key,old_value_json,new_value_json,effective_at_utc,changed_at_utc,created_revision FROM v3_setting_history WHERE profile_id=? ORDER BY created_revision DESC LIMIT 2000",id){c->settingHistoryJson(c)})
+                     data.put("coefficients",rows(db,"SELECT coefficient_id,kind,slot_id,value,mode,source,effective_from_utc,created_revision FROM v3_coefficients WHERE profile_id=? ORDER BY created_revision DESC LIMIT 400",id){ c -> JSONObject().put("id",c.getString(0)).put("kind",c.getString(1)).put("slotId",c.optStringAt(2)).put("value",c.getDouble(3)).put("mode",c.getString(4)).put("source",c.getString(5)).put("effectiveFromUtc",c.getString(6)).put("createdRevision",c.getLong(7)) })
+                     data.put("measurements",rows(db,"SELECT measurement_id,measured_at_utc,weight_kg,height_cm,created_revision FROM v3_measurements WHERE profile_id=? ORDER BY measured_at_utc DESC LIMIT 2000",id){ c -> JSONObject().put("measurementId",c.getString(0)).put("measuredAtUtc",c.getString(1)).put("weightKg",c.getDouble(2)).put("heightCm",c.getDouble(3)).put("createdRevision",c.getLong(4)) })
+-                    data.put("events",rows(db,"SELECT payload_json FROM v3_events WHERE profile_id=? ORDER BY created_revision DESC LIMIT 2000",id){jsonAt(it,0)})
++                    data.put("events",rows(db,"SELECT payload_json FROM v3_events WHERE profile_id=? ORDER BY created_revision DESC LIMIT 2000",id){factProjection(it.getString(0))})
+                     data.put("cgm",rows(db,"SELECT payload_json FROM v3_cgm WHERE profile_id=? ORDER BY created_revision DESC LIMIT 2000",id){jsonAt(it,0)})
+                     data.put("mealSessions",rows(db,"SELECT payload_json FROM v3_meal_sessions WHERE profile_id=? ORDER BY created_revision DESC LIMIT 1000",id){jsonAt(it,0)})
+                     data.put("mealHistory",rows(db,"SELECT payload_json FROM v3_meal_history WHERE profile_id=? ORDER BY created_revision DESC LIMIT 2000",id){jsonAt(it,0)})
+@@ -322,7 +326,7 @@
+     private fun correctionJson(c:Cursor, offset:Int=0):JSONObject=JSONObject()
+         .put("correctionId",c.getString(0+offset)).put("domain",c.getString(1+offset)).put("recordId",c.getString(2+offset))
+         .put("sourceModule",c.getString(3+offset)).put("version",c.getInt(4+offset))
+-        .put("previous",JSONObject(c.getString(5+offset))).put("corrected",JSONObject(c.getString(6+offset)))
++        .put("previous",factProjection(c.getString(5+offset))).put("corrected",factProjection(c.getString(6+offset)))
+         .put("reason",c.getString(7+offset)).put("actor",c.getString(8+offset))
+         .put("changedAtUtc",c.getString(9+offset)).put("createdRevision",c.getLong(10+offset))
+ 
+@@ -416,6 +420,7 @@
+     internal inner class NativeYearSession internal constructor(private val stamp:GfV3YearHistory.Stamp,private val scope:Map<String,String>,private val chronological:Boolean,private val q16PermissionGeneration:Long?=null) {
+         private val progress=GfV3HistoryProgress(scope.keys)
+         private val sessionId=java.util.UUID.randomUUID().toString()
++        private val q16ScopedPopulation=mutableMapOf<String,Long>()
+         private val q16Cob=q16PermissionGeneration?.let{GfV3Q16RecordedCob.Collector()}
+         private val q16Audit=q16PermissionGeneration?.let{generation->GfV3Q16SessionAudit(
+             GfV3Q16SessionAudit.Stamp(sessionId,stamp.profile,stamp.revision,stamp.inputRevision,stamp.epoch,stamp.zone,generation,stamp.start.toString(),stamp.end.toString()),scope.keys)}
+@@ -474,7 +479,11 @@
+                     val order=orderIndexes.getValue(domain)
+                     val page=GfV3YearHistory.readOrdered(db,order,cursor?:0L,pageSize)
+                     data=page.data;next=page.nextOffset;sourceCounts[domain]=order.scanned
+-                    if(q16Audit!=null) data.put("q16EligibleCount",order.keys.size.toLong())
++                    if(q16Audit!=null) {
++                        val population=q16ScopedPopulation.getOrPut(domain){GfV3YearHistory.q16ScopedPopulation(db,scopedStamp)}
++                        check(population==order.scanned){"Q16_RECORDED_SCOPE_COUNT_MISMATCH"}
++                        data.put("q16EligibleCount",order.keys.size.toLong())
++                    }
+                     if(next==null){orderIndexes.remove(domain);budget.release(lease,order.keys.size)}
+                 }else{
+                     val page=GfV3YearHistory.read(db,GfV3YearHistory.Token(scopedStamp,cursor),pageSize)
+@@ -510,14 +519,16 @@
+                     .put("domains",JSONArray(scope.keys.toList())).put("scanComplete",true).put("coverage","NOT_PROVEN").also{
+                         if(q16PermissionGeneration!=null){
+                             it.put("q16PermissionGeneration",q16PermissionGeneration).put("timeZone",stamp.zone).put("iobStatus","UNKNOWN").put("cobStatus","UNKNOWN").put("iobUnits",JSONObject.NULL).put("cobG",JSONObject.NULL).put("allowDose",false).put("allowWrite",false).put("autoApply",false)
+-                            val audit=checkNotNull(q16Audit).finish(GfV3Q16SessionAuditJson.finish(it))
++                            val traversed=GfV3Q16SessionAuditJson.finish(it)
++                            val audit=checkNotNull(q16Audit).finish(traversed)
+                             it.put("q16TraversalStatus",audit.status)
++                            it.put("q16ScopedCoverage",GfV3Q16SessionAuditJson.scopedCoverage(traversed,q16ScopedPopulation))
+                             if(includeRecordedCobResearch)it.put("q16RecordedCobResearch",GfV3Q16RecordedCob.toJson(checkNotNull(q16Cob).result(db,stamp)))
+                         }
+                     }
+             }.also{close()}
+         }catch(e:Throwable){close();throw e}
+-        @Synchronized fun close(){q16Audit?.close();q16Cob?.close();progress.close();orderIndexes.clear();budget.close(lease)}
++        @Synchronized fun close(){q16Audit?.close();q16Cob?.close();progress.close();orderIndexes.clear();q16ScopedPopulation.clear();budget.close(lease)}
+     }
+ 
+     /** Epoch-bound shell reads. Retain the legacy ABI for existing native callers,
+@@ -592,6 +603,7 @@
+                             "corrections" -> correctionJson(c,1)
+                             "settingHistory" -> settingHistoryJson(c,1)
+                             "events","mealSessions","conditionPeriods" -> JSONObject(c.getString(1)).apply {
++                                if (domain == "events") remove(GfV3Q07ResearchLink.KEY)
+                                 // Supplement owner provenance from native SQLite, not a mutable payload field.
+                                 put("sourceModule",if(c.isNull(2))JSONObject.NULL else c.getString(2))
+                                 put("recordVersion",c.getInt(3))
+@@ -635,7 +647,7 @@
+             val cgm=rows(db,"SELECT payload_json FROM v3_cgm WHERE profile_id=? AND provenance='observed' ORDER BY measured_at_utc DESC, observation_id DESC LIMIT 2000",id){jsonAt(it,0)}
+             val archivePresent=id!=null&&db.rawQuery("SELECT 1 FROM v3_cgm WHERE profile_id=? AND provenance='archived' LIMIT 1",arrayOf(id)).use{it.moveToFirst()}
+             data.put("cgm",cgm).put("cgmArchivePresent",archivePresent)
+-            data.put("events",rows(db,"SELECT payload_json FROM v3_events WHERE profile_id=? ORDER BY created_revision DESC,event_id DESC LIMIT 2000",id){jsonAt(it,0)})
++            data.put("events",rows(db,"SELECT payload_json FROM v3_events WHERE profile_id=? ORDER BY created_revision DESC,event_id DESC LIMIT 2000",id){factProjection(it.getString(0))})
+             data.put("mealSessions",rows(db,"SELECT payload_json FROM v3_meal_sessions WHERE profile_id=? ORDER BY created_revision DESC,session_id DESC LIMIT 1000",id){jsonAt(it,0)})
+             data.put("conditionPeriods",rows(db,"SELECT payload_json FROM v3_condition_periods WHERE profile_id=? ORDER BY created_revision DESC,period_id DESC LIMIT 1000",id){jsonAt(it,0)})
+             return JSONObject().put("schemaVersion",3).put("revision",m.revision).put("inputRevision",m.inputRevision)
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3YearHistory.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3YearHistory.kt
+@@ -86,6 +86,40 @@
+     data class OrderIndex(val stamp:Stamp,val keys:List<OrderKey>,val scanned:Long)
+     data class OrderedPage(val data:JSONObject,val nextOffset:Long?)
+     const val MAX_ORDER_KEYS=1_000_000
++    private fun redactResearchLink(row: JSONObject, stamp: Stamp) {
++        if (stamp.moduleId == GfV3Q16HistoryPolicy.OWNER && stamp.role == "research") return
++        val fields = when (stamp.domain) {
++            "events" -> listOf("payload_json")
++            "corrections" -> listOf("previous_payload_json", "corrected_payload_json")
++            else -> return
++        }
++        for (field in fields) {
++            val raw = row.opt(field) as? String ?: continue
++            if (!raw.contains(GfV3Q07ResearchLink.KEY) && !raw.contains('\\')) continue
++            val payload = runCatching { JSONObject(raw) }.getOrNull()
++            if (payload == null) {
++                row.put(field, JSONObject.NULL)
++            } else if (payload.has(GfV3Q07ResearchLink.KEY)) {
++                payload.remove(GfV3Q07ResearchLink.KEY)
++                row.put(field, payload.toString())
++            }
++        }
++    }
++
++    /** Independent indexed population check for one Q16 domain in the stamped transaction. */
++    internal fun q16ScopedPopulation(db: SQLiteDatabase, stamp: Stamp): Long {
++        check(db.inTransaction() && stamp.moduleId == GfV3Q16HistoryPolicy.OWNER && stamp.role == "research")
++        GfV3Q16HistoryPolicy.requireScope(stamp.moduleId, setOf(stamp.domain))
++        val source = domain(stamp.domain, stamp.role)
++        return db.rawQuery(
++            "SELECT COUNT(*) FROM ${source.table} WHERE profile_id=?" + q16Filter(stamp),
++            arrayOf(stamp.profile),
++        ).use { cursor ->
++            check(cursor.moveToFirst())
++            cursor.getLong(0).also { check(it >= 0 && !cursor.moveToNext()) }
++        }
++    }
++
+     internal fun sortKeys(keys:List<OrderKey>):List<OrderKey> = keys.sortedWith(
+         compareBy<OrderKey>{it.unplaced}.thenBy{it.time}.thenBy{it.id}.thenBy{it.revision}.thenBy{it.rowId})
+     fun buildOrder(db:SQLiteDatabase,s:Stamp,maxKeys:Int,reserveKey:()->Unit):OrderIndex {
+@@ -177,6 +211,7 @@
+             check(rowTime(row,d)==key.time && str(row,d.columns.substringBefore(','))==key.id &&
+                 (row.opt("created_revision") as? Number)?.toLong()==key.revision && position(row,d,s)==(if(key.unplaced)"UNPLACED_TIME" else "IN_WINDOW")){"YEAR_HISTORY_INDEX_CHANGED"}
+             addChronology(row,d)
++            redactResearchLink(row,s)
+             if(key.unplaced)unplaced.put(row) else rows.put(row)
+         }
+         val next=offset+selected.size;val more=next<index.keys.size
+@@ -255,6 +290,7 @@
+                 last=c.getLong(0);scanned++
+                 val row=readRow(c)
+                 addChronology(row,d)
++                redactResearchLink(row,s)
+                 when(position(row,d,s)){
+                     "IN_WINDOW"->rows.put(row)
+                     "UNPLACED_TIME"->unplaced.put(row)
