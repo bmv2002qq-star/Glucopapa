@@ -1,0 +1,25 @@
+{
+  "scope": "SQLITE_MIRROR_SCOPED_POPULATION_COUNT",
+  "schemas": 18,
+  "cases_passed": 60,
+  "index_plans": {
+    "cgm": [
+      "SEARCH v3_cgm USING COVERING INDEX idx_v3_cgm_profile_time (profile_id=?)"
+    ],
+    "events": [
+      "SEARCH v3_events USING COVERING INDEX idx_v3_event_profile_time (profile_id=?)"
+    ],
+    "mealSessions": [
+      "SEARCH v3_meal_sessions USING COVERING INDEX idx_year_profile_meal_sessions (profile_id=?)"
+    ],
+    "mealHistory": [
+      "SEARCH v3_meal_history USING COVERING INDEX idx_v3_meal_history_profile (profile_id=?)"
+    ],
+    "conditionPeriods": [
+      "SEARCH v3_condition_periods USING COVERING INDEX idx_year_profile_condition_periods (profile_id=?)"
+    ],
+    "settingHistory": [
+      "SEARCH v3_setting_history USING INDEX idx_v3_settings_history_profile (profile_id=?)"
+    ]
+  }
+}
