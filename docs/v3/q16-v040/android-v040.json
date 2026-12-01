@@ -1,0 +1,129 @@
+{
+  "run": 46761100598,
+  "sha": "6acd4be043f5084d96697c40f54301ab9240f8fe",
+  "results": {
+    "31": {
+      "artifact": 15548219485,
+      "sha256": "6382f07349221f469ca6c8137b1e575a13167aaaf036293fa41c23bc6dd6d494",
+      "integrated": 291,
+      "offline": 8,
+      "failures_errors_skips": 0,
+      "crc": "PASS",
+      "dex_assets_parity": 62,
+      "assets": 59,
+      "crash_buffer_empty": true,
+      "runner_exit": {
+        "integrated_exit": 0,
+        "offline_exit": 0
+      },
+      "output_sha256": {
+        "integrated": {
+          "app": "ca5cdf00b635cf819389d6ebcee641321c4d3296d70aba52c611e5dd9a50c79a",
+          "instrumentation": "1ecff760c9bfade142632b4b9f9ecaed81ba8fca8d7e6ae8325cef18e94f34d2",
+          "xml": "6d4b295b830264a4635ea526b96190a553bfd3acb2f35bbabc45e1c2a0e06775"
+        },
+        "offline": {
+          "app": "c87622d9709e74e6224c09314526993738bb308daaba79112b6c058b52ba1bd1",
+          "instrumentation": "36eff563d4e9417953392271caa4e96600771b5845e112b7f41cce4551a8f5fd",
+          "xml": "38f4e8aaae0aab7aab9c986289c7b41d5a3b390bd67a32237ce77dab23244c07"
+        }
+      }
+    },
+    "34": {
+      "artifact": 15550550603,
+      "sha256": "aeaef60a0bb4dccd3c75d794e6161e01eeffffda1e6ad95a26fed88cb3786ff6",
+      "integrated": 291,
+      "offline": 8,
+      "failures_errors_skips": 0,
+      "crc": "PASS",
+      "dex_assets_parity": 62,
+      "assets": 59,
+      "crash_buffer_empty": false,
+      "runner_exit": {
+        "integrated_exit": 0,
+        "offline_exit": 0
+      },
+      "output_sha256": {
+        "integrated": {
+          "app": "e3d27ce6a53bdafad8e75739e1f6f5a6cba5783b30133fae28ad5774536eca92",
+          "instrumentation": "2a051c0194338de35357103a042b16d3dfb8419acb571bf0f9d56442eecfe928",
+          "xml": "01d72e45decc477df834d1874bba505477929b7b1b1aee83f01b3eb60e375f0c"
+        },
+        "offline": {
+          "app": "a28400c76d5ca12d42a297c5c438b41de8cdea7a4a2f23aff6f5024971d78d91",
+          "instrumentation": "ff0760b1ab7e2fe437ae6990b6d1453958bdc47593dd5eaf0cd0ee67d4efb141",
+          "xml": "f93f61cc5be4295a2beef966c46eaeea22649a763fede050db34e5a646cc163f"
+        }
+      }
+    },
+    "35": {
+      "artifact": 15548328860,
+      "sha256": "e8fcfd37ee54d44c29d5e3f97d07c645ac6ba7924674d6898d18dbcdf3bd6a28",
+      "integrated": 291,
+      "offline": 8,
+      "failures_errors_skips": 0,
+      "crc": "PASS",
+      "dex_assets_parity": 62,
+      "assets": 59,
+      "crash_buffer_empty": true,
+      "runner_exit": {
+        "integrated_exit": 0,
+        "offline_exit": 0
+      },
+      "output_sha256": {
+        "integrated": {
+          "app": "c05f046ce292a3117a3e176775f09ad2e0d9835fff885979a384e4110140f93e",
+          "instrumentation": "6fee16e5bc46a3ad360057b3cc045f696ac8252b0cd1d84474efc58eb11cc366",
+          "xml": "08069291ad46e691b38a7f2473a31dc4ca55def3a52b3d9fcc9f53307c113427"
+        },
+        "offline": {
+          "app": "8f2ea7858f9b4b4f06bed29c1ffe869559a15cc3dd4e1898815858927e072024",
+          "instrumentation": "fa095723ee1af2473c9d01459159e999aa0abf4bd7b1d1326ed91beb718aa688",
+          "xml": "038b534fd26924e5aafebe7d4524b38e1d6a1c659e11c347fbf3d7f934028276"
+        }
+      }
+    },
+    "36": {
+      "artifact": 15551495563,
+      "sha256": "bfd173f834ade9dc294548e92367b6c5b07947a8a3e86439ff044df127b87887",
+      "integrated": 291,
+      "offline": 8,
+      "failures_errors_skips": 0,
+      "crc": "PASS",
+      "dex_assets_parity": 62,
+      "assets": 59,
+      "crash_buffer_empty": true,
+      "runner_exit": {
+        "integrated_exit": 0,
+        "offline_exit": 0
+      },
+      "output_sha256": {
+        "integrated": {
+          "app": "191bb8850be06bcaf6ef3350221482691e96a088ba036688dd40272354d0c867",
+          "instrumentation": "e552091815952867a687bad19210abcbdcfa1e7184e815fbd31efd01d8bc6bb4",
+          "xml": "a012e512937cd1a5a4703ad848dc891b29233527b0d5b71cd3e6730bba88e8cc"
+        },
+        "offline": {
+          "app": "155a7d5149a26deb41d4e6c11650858826b81af159b3ae7a21813434a845b102",
+          "instrumentation": "f49b21c33636434362d04511c6e643f56e9217274d269f0d2c594ae8b892b952",
+          "xml": "c95f38dc2e4c1abdc634a040170bf2591a75365b32d7a70ced4bb35fb4346dcb"
+        }
+      }
+    }
+  },
+  "android_emulator_passed": 1196,
+  "new_ids": [
+    [
+      "org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest",
+      "q16ExplicitLinkRequiresOwnerConfirmationAndSurvivesEncryptedRestore"
+    ],
+    [
+      "org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest",
+      "q16ForgedLinkThroughGenericWriterDoesNotReplaceConfirmedFact"
+    ],
+    [
+      "org.glukopapa.v3.m00.Q16ResearchLinkWriterInstrumentedTest",
+      "optionalResearchDeclarationCannotRetrofitAndKeepsActualFact"
+    ]
+  ]
+}
