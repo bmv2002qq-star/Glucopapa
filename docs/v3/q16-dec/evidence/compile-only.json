@@ -1,0 +1,39 @@
+{
+  "kind": "compile_only",
+  "run": 46741597607,
+  "sha": "b0625735f9eecf61033323623513e4b8a2362024",
+  "artifact": 15537942033,
+  "archive_sha256": "11fb2c0ecb0f6facdce37c68e7289126525658fa9cf0f0fa4445b4e047f3dedd",
+  "artifact_crc_entries": 75,
+  "verified_source_hashes": [
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt",
+      "beforeSha256": "ed1189ac28e9a1458734cc9b76e76b4b314c8ce729aa50547500d5b291b7f08a",
+      "afterSha256": "c851db59cf99599750e44493bd057a6fd2a776a57397f5364a12223538d2d25f"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q14SourceEvidence.kt",
+      "beforeSha256": "6ebe30dc7b9e78c70a753e53124e66bf2906cf15dd62085f965c2b3d74e2db4a",
+      "afterSha256": "9df49fddfe435b0e9d0dd11eb0f93bd6e6e503d2782aaa1d2c9bcd014f2bc30d"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q16RecordedCob.kt",
+      "beforeSha256": "1e4dbd8f96cd35de2719e97d3bbbc32472c425f5569c224deafaf584c4823fff",
+      "afterSha256": "2d65a1ac8445460bcf29735ee638e0fc8ad9f8beec2edb0aa29046e25372041c"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q16SessionAudit.kt",
+      "beforeSha256": "971dabce091b197c0dedb0caeb6133a49789e9c9ef617d776d38b7c2024a7f02",
+      "afterSha256": "0d87eba2cb2a777b780c8c2feaab96bef55b7badd33be16d378a897dd36fd0c0"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q16SessionAuditJson.kt",
+      "beforeSha256": "02f356c62efa28161cd3ba989e59e2b23a1cdfeb02c91096e97bf56b4c9dafb6",
+      "afterSha256": "d66acb57a3138eaec94aaf73364d33e01c2581764a346500dc775013a87054c8"
+    }
+  ],
+  "apk_sha256": {
+    "q07-ci/android-app/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "5282908ac025d0e76ea233cbd73a3276945680f551806474690687414467d773",
+    "q07-ci/android-app/app/build/outputs/apk/debug/app-debug.apk": "80dcbba69465f27e2ed105b739fc9b6e5593d3ee4990238828b710eee54ab65b"
+  }
+}

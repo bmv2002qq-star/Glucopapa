@@ -1,0 +1,117 @@
+{
+  "baseline": {
+    "run": 46715677309,
+    "sha": "666c059a63293b94394a3387def8712d6c9525c1",
+    "api_results": {
+      "31": {
+        "artifact": 15527125214,
+        "sha256": "9c2412ca0393feafa8633e7d782bfc50564d06167b90920420350036940a78b4",
+        "integrated": 284,
+        "offline": 8,
+        "failures_errors_skips": 0,
+        "crc": "PASS",
+        "dex_assets_parity": 62,
+        "assets": 59,
+        "crash_buffer_empty": true,
+        "runner_exit": {
+          "integrated_exit": 0,
+          "offline_exit": 0
+        },
+        "output_sha256": {
+          "integrated": {
+            "app": "31f0cfecfa66cb269b15d2ffdac314b238fd43a23752f4311219d50e82606052",
+            "instrumentation": "39c61db9c04fb2fb6574c1b7a9e8996a87723ec7ba25f3be2cea1315851630c8",
+            "xml": "19e8d19cb2a32c7c6443e4f7364ce0282b68279ae14af091edaf6fe0f7b89649"
+          },
+          "offline": {
+            "app": "b7d12a6ca1001e10ddfd50b7df6c968400529514f1460e08e005270bf62b5878",
+            "instrumentation": "699cd713964570cab78d36a631f689dde600e8a15216efc3fc39df83f3a6cb6a",
+            "xml": "518cca63b28486b8a1f3df6ad8657bb0849111c85cb1e27252a58abbd74c1ba1"
+          }
+        }
+      },
+      "34": {
+        "artifact": 15529402498,
+        "sha256": "6b452d3ce35f6a1d587b7e86eb4a9e8b7f9eca5796142ed828dc62b09f79f877",
+        "integrated": 284,
+        "offline": 8,
+        "failures_errors_skips": 0,
+        "crc": "PASS",
+        "dex_assets_parity": 62,
+        "assets": 59,
+        "crash_buffer_empty": true,
+        "runner_exit": {
+          "integrated_exit": 0,
+          "offline_exit": 0
+        },
+        "output_sha256": {
+          "integrated": {
+            "app": "240f93825386a6a9bbd253554a5be3bcee14b2fac5d5d91d980aec8f04746080",
+            "instrumentation": "a11c59ec9f72f908fa503caa67a00d2e7741809bfaec1159e22c33fea35bcbdc",
+            "xml": "7799fb59a5ba8218f5416f2a8ce1407ccc175b0957b400e9d510850c70763a6e"
+          },
+          "offline": {
+            "app": "95a2c0d9fa4b19898f5943ab3023e23b30881268117fab58c5b41b7b4b55ed5e",
+            "instrumentation": "0c04614625901850aa56122654da105d602c27b357eeaae7f76788a188f4aec5",
+            "xml": "26b91a2016f8ff4363f62eb575e1cd8af487b821a93ac34d7bb048ecdbbe6e8c"
+          }
+        }
+      },
+      "35": {
+        "artifact": 15527072649,
+        "sha256": "d3043f2ff2d4bbdd7024d7df27d9add803b023d5bce925a5d6067b0e5c526dea",
+        "integrated": 284,
+        "offline": 8,
+        "failures_errors_skips": 0,
+        "crc": "PASS",
+        "dex_assets_parity": 62,
+        "assets": 59,
+        "crash_buffer_empty": true,
+        "runner_exit": {
+          "integrated_exit": 0,
+          "offline_exit": 0
+        },
+        "output_sha256": {
+          "integrated": {
+            "app": "014dfa9f97166be66b5d30388ebc838707c127f130605ad516955cba52032733",
+            "instrumentation": "e91286b6c8df1596cbdcec32c7388785e774a5cf7b67eaff1593a4114de1aecd",
+            "xml": "d1cc9f8b6de4ea16654d1ea91202cb1e84fdefc75e5b9c5df5200e04b979864f"
+          },
+          "offline": {
+            "app": "2d845adc195892a0684215a4ae7d11b65aeabd6f4abc8f9a60dec13a49164b56",
+            "instrumentation": "d42f13563061c239e0e6d5dec707a6283f729e89e6536b24dbfa067ff75e8f8a",
+            "xml": "7f7b1ffb4196db55e684338b69926a566079ac03b13d38c2144b4ae6b4095328"
+          }
+        }
+      },
+      "36": {
+        "artifact": 15526928768,
+        "sha256": "e96f4eba1ce420da8e72c591d727be4b20f660abf935a7a8257d5746cf0dc41c",
+        "integrated": 284,
+        "offline": 8,
+        "failures_errors_skips": 0,
+        "crc": "PASS",
+        "dex_assets_parity": 62,
+        "assets": 59,
+        "crash_buffer_empty": true,
+        "runner_exit": {
+          "integrated_exit": 0,
+          "offline_exit": 0
+        },
+        "output_sha256": {
+          "integrated": {
+            "app": "61fd0638a7d15cf0fbc31567baa676e046eb842dbc8d2c39746eb86d34c7ecea",
+            "instrumentation": "50f0d5bb5300f33889c4da7a7765b8b33368dca6c15bad7031f27a7383896f61",
+            "xml": "5eee9c4e68a2ac431fcf2edde6bc5108d8879e6264ade6b687d52d78c92b7d29"
+          },
+          "offline": {
+            "app": "32af147ab456213d192c562035e64d44d9e71314d9db94602f4ccb8c51f03d1d",
+            "instrumentation": "91a754b561a614a090056653feab9d964a60c80f937d9e65ce8416cee5e842ca",
+            "xml": "7de23f9bf81efd4b32a4a017eeed6cc6882db55105bc57b5509f45380bffd060"
+          }
+        }
+      }
+    },
+    "total": 1168
+  }
+}

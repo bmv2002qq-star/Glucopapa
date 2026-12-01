@@ -1,0 +1,852 @@
+{
+  "scope": "SQLITE_MIRROR_PHYSICAL_CHUNK_SCOPE_AND_PAGES",
+  "schemas": 18,
+  "cases_passed": 60,
+  "page_size_checks": 240,
+  "fixture_rows_total": 39966,
+  "scoped_rows_total": 16500,
+  "eligible_rows_total": 12248,
+  "cases": [
+    {
+      "domain": "cgm",
+      "mode": "all",
+      "rows": 0,
+      "scoped": 0,
+      "eligible": 0,
+      "physical_batches": 0,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "cgm",
+      "mode": "all",
+      "rows": 1,
+      "scoped": 1,
+      "eligible": 0,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "cgm",
+      "mode": "mixed",
+      "rows": 511,
+      "scoped": 204,
+      "eligible": 148,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "cgm",
+      "mode": "mixed",
+      "rows": 512,
+      "scoped": 205,
+      "eligible": 148,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "cgm",
+      "mode": "mixed",
+      "rows": 513,
+      "scoped": 205,
+      "eligible": 148,
+      "physical_batches": 2,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "cgm",
+      "mode": "mixed",
+      "rows": 1024,
+      "scoped": 410,
+      "eligible": 294,
+      "physical_batches": 2,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "cgm",
+      "mode": "mixed",
+      "rows": 1025,
+      "scoped": 410,
+      "eligible": 294,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "cgm",
+      "mode": "foreign",
+      "rows": 1025,
+      "scoped": 0,
+      "eligible": 0,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "cgm",
+      "mode": "all",
+      "rows": 1025,
+      "scoped": 1025,
+      "eligible": 732,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "cgm",
+      "mode": "extreme",
+      "rows": 1025,
+      "scoped": 410,
+      "eligible": 294,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "events",
+      "mode": "all",
+      "rows": 0,
+      "scoped": 0,
+      "eligible": 0,
+      "physical_batches": 0,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "events",
+      "mode": "all",
+      "rows": 1,
+      "scoped": 1,
+      "eligible": 0,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "events",
+      "mode": "mixed",
+      "rows": 511,
+      "scoped": 204,
+      "eligible": 148,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "events",
+      "mode": "mixed",
+      "rows": 512,
+      "scoped": 205,
+      "eligible": 148,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "events",
+      "mode": "mixed",
+      "rows": 513,
+      "scoped": 205,
+      "eligible": 148,
+      "physical_batches": 2,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "events",
+      "mode": "mixed",
+      "rows": 1024,
+      "scoped": 410,
+      "eligible": 294,
+      "physical_batches": 2,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "events",
+      "mode": "mixed",
+      "rows": 1025,
+      "scoped": 410,
+      "eligible": 294,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "events",
+      "mode": "foreign",
+      "rows": 1025,
+      "scoped": 0,
+      "eligible": 0,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "events",
+      "mode": "all",
+      "rows": 1025,
+      "scoped": 1025,
+      "eligible": 732,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "events",
+      "mode": "extreme",
+      "rows": 1025,
+      "scoped": 410,
+      "eligible": 294,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealSessions",
+      "mode": "all",
+      "rows": 0,
+      "scoped": 0,
+      "eligible": 0,
+      "physical_batches": 0,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealSessions",
+      "mode": "all",
+      "rows": 1,
+      "scoped": 1,
+      "eligible": 0,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealSessions",
+      "mode": "mixed",
+      "rows": 511,
+      "scoped": 204,
+      "eligible": 148,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealSessions",
+      "mode": "mixed",
+      "rows": 512,
+      "scoped": 205,
+      "eligible": 148,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealSessions",
+      "mode": "mixed",
+      "rows": 513,
+      "scoped": 205,
+      "eligible": 148,
+      "physical_batches": 2,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealSessions",
+      "mode": "mixed",
+      "rows": 1024,
+      "scoped": 410,
+      "eligible": 294,
+      "physical_batches": 2,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealSessions",
+      "mode": "mixed",
+      "rows": 1025,
+      "scoped": 410,
+      "eligible": 294,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealSessions",
+      "mode": "foreign",
+      "rows": 1025,
+      "scoped": 0,
+      "eligible": 0,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealSessions",
+      "mode": "all",
+      "rows": 1025,
+      "scoped": 1025,
+      "eligible": 732,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealSessions",
+      "mode": "extreme",
+      "rows": 1025,
+      "scoped": 410,
+      "eligible": 294,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealHistory",
+      "mode": "all",
+      "rows": 0,
+      "scoped": 0,
+      "eligible": 0,
+      "physical_batches": 0,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealHistory",
+      "mode": "all",
+      "rows": 1,
+      "scoped": 1,
+      "eligible": 1,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealHistory",
+      "mode": "mixed",
+      "rows": 511,
+      "scoped": 204,
+      "eligible": 153,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealHistory",
+      "mode": "mixed",
+      "rows": 512,
+      "scoped": 205,
+      "eligible": 153,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealHistory",
+      "mode": "mixed",
+      "rows": 513,
+      "scoped": 205,
+      "eligible": 153,
+      "physical_batches": 2,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealHistory",
+      "mode": "mixed",
+      "rows": 1024,
+      "scoped": 410,
+      "eligible": 304,
+      "physical_batches": 2,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealHistory",
+      "mode": "mixed",
+      "rows": 1025,
+      "scoped": 410,
+      "eligible": 304,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealHistory",
+      "mode": "foreign",
+      "rows": 1025,
+      "scoped": 0,
+      "eligible": 0,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealHistory",
+      "mode": "all",
+      "rows": 1025,
+      "scoped": 1025,
+      "eligible": 759,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "mealHistory",
+      "mode": "extreme",
+      "rows": 1025,
+      "scoped": 410,
+      "eligible": 304,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "conditionPeriods",
+      "mode": "all",
+      "rows": 0,
+      "scoped": 0,
+      "eligible": 0,
+      "physical_batches": 0,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "conditionPeriods",
+      "mode": "all",
+      "rows": 1,
+      "scoped": 1,
+      "eligible": 1,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "conditionPeriods",
+      "mode": "mixed",
+      "rows": 511,
+      "scoped": 204,
+      "eligible": 176,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "conditionPeriods",
+      "mode": "mixed",
+      "rows": 512,
+      "scoped": 205,
+      "eligible": 177,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "conditionPeriods",
+      "mode": "mixed",
+      "rows": 513,
+      "scoped": 205,
+      "eligible": 177,
+      "physical_batches": 2,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "conditionPeriods",
+      "mode": "mixed",
+      "rows": 1024,
+      "scoped": 410,
+      "eligible": 352,
+      "physical_batches": 2,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "conditionPeriods",
+      "mode": "mixed",
+      "rows": 1025,
+      "scoped": 410,
+      "eligible": 352,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "conditionPeriods",
+      "mode": "foreign",
+      "rows": 1025,
+      "scoped": 0,
+      "eligible": 0,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "conditionPeriods",
+      "mode": "all",
+      "rows": 1025,
+      "scoped": 1025,
+      "eligible": 820,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "conditionPeriods",
+      "mode": "extreme",
+      "rows": 1025,
+      "scoped": 410,
+      "eligible": 352,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "settingHistory",
+      "mode": "all",
+      "rows": 0,
+      "scoped": 0,
+      "eligible": 0,
+      "physical_batches": 0,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "settingHistory",
+      "mode": "all",
+      "rows": 1,
+      "scoped": 1,
+      "eligible": 0,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "settingHistory",
+      "mode": "mixed",
+      "rows": 511,
+      "scoped": 153,
+      "eligible": 110,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "settingHistory",
+      "mode": "mixed",
+      "rows": 512,
+      "scoped": 153,
+      "eligible": 110,
+      "physical_batches": 1,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "settingHistory",
+      "mode": "mixed",
+      "rows": 513,
+      "scoped": 153,
+      "eligible": 110,
+      "physical_batches": 2,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "settingHistory",
+      "mode": "mixed",
+      "rows": 1024,
+      "scoped": 307,
+      "eligible": 219,
+      "physical_batches": 2,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "settingHistory",
+      "mode": "mixed",
+      "rows": 1025,
+      "scoped": 307,
+      "eligible": 219,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "settingHistory",
+      "mode": "foreign",
+      "rows": 1025,
+      "scoped": 0,
+      "eligible": 0,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "settingHistory",
+      "mode": "all",
+      "rows": 1025,
+      "scoped": 769,
+      "eligible": 549,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    },
+    {
+      "domain": "settingHistory",
+      "mode": "extreme",
+      "rows": 1025,
+      "scoped": 307,
+      "eligible": 219,
+      "physical_batches": 3,
+      "page_sizes": [
+        1,
+        17,
+        499,
+        500
+      ]
+    }
+  ],
+  "limitations": "Position reference shares fixture time classifier; not Kotlin date-parser verification; no Android runtime, writer receipts, real medical journal completeness or restore proof."
+}
