@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Настройки · Параметры модели РинФаста</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#15282e;background:#edf2f1}
+*{box-sizing:border-box}body{margin:0;padding:16px}
+main{max-width:500px;margin:auto}h1{font-size:1.6rem}p{line-height:1.5}
+section{background:#fff;border:1px solid #bdceca;border-radius:14px;padding:16px}
+label{display:grid;gap:6px;margin-block:14px}
+input,button{font:inherit;padding:10px;min-height:44px;border-radius:8px}
+input{width:100%;border:1px solid #5e7473}
+button{background:#13675e;color:white;border:0}
+:focus-visible{outline:3px solid #122d43;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<p>Настройки · Макет для согласования</p>
+<h1>Параметры модели РинФаста</h1>
+<section>
+<p>Сохранённая версия может быть указана при подтверждении нового укола. Для прошлых записей ничего назначать не нужно.</p>
+<form id="protocol">
+<label>Название версии <input name="version" required autocomplete="off"></label>
+<label>Длительность действия модели, мин <input name="duration" type="number" step="any" required></label>
+<label>Время пика модели, мин <input name="peak" type="number" step="any" required></label>
+<button>Подтвердить параметры</button>
+<p id="status" role="status">Макет. Запись в GFStorage отключена.</p>
+</form>
+</section>
+</main>
+<script>
+document.querySelector('#protocol').addEventListener('submit', (event) => {
+  event.preventDefault()
+  document.querySelector('#status').textContent = 'В приложении здесь откроется нативное подтверждение новой версии. Макет ничего не сохраняет.'
+})
+</script>
+</body>
+</html>
