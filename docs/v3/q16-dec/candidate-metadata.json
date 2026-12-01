@@ -1,0 +1,32 @@
+{
+  "conclusion": "success",
+  "run": 46749677358,
+  "run_attempt": 1,
+  "sha": "0930a56eb0787f5aa092ca7297d5c6144b1003ec",
+  "artifacts": {
+    "31": {
+      "digest": "sha256:300cae9a8f7b154b31b11c88c6d03a64ed0688e884e781d71e6ba078c38e32bc",
+      "expired": false,
+      "id": 15542848229,
+      "name": "q16-v039-disposable-schema18-api-31-attempt-1"
+    },
+    "34": {
+      "digest": "sha256:5ee6fdc41e25b7189c316340ae89728f8b10048e283f76eb090710c30f42f46c",
+      "expired": false,
+      "id": 15544870124,
+      "name": "q16-v039-disposable-schema18-api-34-attempt-1"
+    },
+    "35": {
+      "digest": "sha256:0713bbe724af683d5d20e7840a6b8dc10b17cbc610269f047b34f9ac2def3c9d",
+      "expired": false,
+      "id": 15545510216,
+      "name": "q16-v039-disposable-schema18-api-35-attempt-1"
+    },
+    "36": {
+      "digest": "sha256:4f20c62cbb2bf7205fbd62c3f88f43ef48d4fc0112b541b534867525c5e047d7",
+      "expired": false,
+      "id": 15544597866,
+      "name": "q16-v039-disposable-schema18-api-36-attempt-1"
+    }
+  }
+}

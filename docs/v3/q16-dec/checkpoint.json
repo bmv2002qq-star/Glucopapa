@@ -1,0 +1,34 @@
+{
+  "date_minsk": "2026-12-02",
+  "module": "Q16",
+  "status": "OPEN",
+  "strict_canonical_progress": {
+    "completed": 8,
+    "total": 14
+  },
+  "qa_branch": "qa/v3-q16-v039-android-20261202",
+  "verified_candidate_sha": "0930a56eb0787f5aa092ca7297d5c6144b1003ec",
+  "android": {
+    "environment": "EMULATOR",
+    "status": "PASS",
+    "run": 46749677358,
+    "apis": [
+      31,
+      34,
+      35,
+      36
+    ],
+    "passed": 1184,
+    "failed": 0,
+    "skipped": 0
+  },
+  "open": {
+    "BIND-02": "OWNER_DECISION_NEEDED",
+    "COVERAGE": "POSITIVE_NATIVE_EVIDENCE_REQUIRED",
+    "LIBRARY-CAS-01": "OPEN",
+    "Q29": "DEVICE_PENDING"
+  },
+  "followup": "Approve explicit versioned BIND declaration format, then complete scoped GFStorage writer, decoder, coverage, restore and final runtime verification.",
+  "q17": "NOT_STARTED",
+  "clinical": "CLINICAL_NOT_VALIDATED"
+}
