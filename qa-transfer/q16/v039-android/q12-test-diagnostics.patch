@@ -1,0 +1,20 @@
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/Q12ShellRouteInstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q12ShellRouteInstrumentedTest.kt
+@@ -42,7 +42,16 @@
+             try{val w=web(policy);until(w,"document.querySelector('#state').textContent.includes('Не настроено')");assertFalse(ctx.packageManager.getActivityInfo(ComponentName(ctx,GfV3Q12PolicyActivity::class.java),0).exported)
+                 assertEquals("true",js(w,"typeof GPV3V3Bridge==='undefined' && typeof Q12NativeRead==='undefined' && typeof Q12NativePolicy.enqueue==='function' && typeof Q12NativePolicy.approve==='undefined'"))
+                 configure(w);dialog("Отмена","button2");until(w,"document.querySelector('#message').textContent.includes('отменено')");assertEquals(before,s.revision())
+-                configure(w);dialog("Подтвердить","button1");until(w,"!document.querySelector('#current').hidden && document.querySelector('#editor').hidden");assertEquals(before+1,s.revision());assertNotNull(s.q12PolicyState().second?.stored?.draft)
++                configure(w);dialog("Подтвердить","button1")
++                try {
++                    until(w,"!document.querySelector('#current').hidden && document.querySelector('#editor').hidden")
++                } catch (failure: AssertionError) {
++                    // Synthetic fixture only: report state, not policy values or user records.
++                    val nativeState=runCatching { "revisionDelta=${s.revision()-before}; policyPresent=${s.q12PolicyState().second?.stored?.draft!=null}" }.getOrElse { "nativeReadFailed=${it.javaClass.simpleName}" }
++                    val uiState=runCatching { js(w,"JSON.stringify({visibility:document.visibilityState,currentHidden:document.querySelector('#current')?.hidden,editorHidden:document.querySelector('#editor')?.hidden,message:document.querySelector('#message')?.textContent})") }.getOrElse { "uiReadFailed=${it.javaClass.simpleName}" }
++                    throw AssertionError("${failure.message}; synthetic QA native: $nativeState; UI: $uiState", failure)
++                }
++                assertEquals(before+1,s.revision());assertNotNull(s.q12PolicyState().second?.stored?.draft)
+             }finally{GfV3QaActivityLifecycle.finishAndAwait(instr,policy)}
+             // Verify actual owner settings after a real encrypted backup/restore, not just a helper reopen.
+             val saved=s.q12PolicyState();val pass="qa-q12-route-backup-passphrase".toCharArray();val codec=GfV3EncryptedSnapshot(ctx,h);val backup=codec.createEncrypted(pass)

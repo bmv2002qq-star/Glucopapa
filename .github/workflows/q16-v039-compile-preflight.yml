@@ -1,10 +1,11 @@
-name: Q16 v039 consolidated compile preflight
+name: Q16 v039 consolidated Android regression
 on:
   push:
     branches:
-      - 'qa/v3-q16-v039-compile-preflight'
+      - 'qa/v3-q16-v039-android-20261202'
     paths:
       - '.github/workflows/q16-v039-compile-preflight.yml'
+      - 'qa-transfer/q16/v039-android/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        api: [34]
+        api: [31, 34, 35, 36]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
@@ -84,6 +85,7 @@ jobs:
           cp qa-transfer/q16/v035/q07_context_payload.b64 "$RUNNER_TEMP/q16-v035-context.b64"
           cp qa-transfer/q16/v036/protocol_evidence.b64 "$RUNNER_TEMP/q16-v036-protocol-evidence.b64"
           cp qa-transfer/q16/v037r1/visible_lineage_payload.b64 "$RUNNER_TEMP/q16-v037r1-lineage.b64"
+          cp qa-transfer/q16/v039-android/q12-test-diagnostics.patch "$RUNNER_TEMP/q12-test-diagnostics.patch"
           git checkout --detach '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test "$(git rev-parse HEAD)" = '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test -z "$(git status --porcelain)"
@@ -4122,19 +4124,187 @@ jobs:
           out.mkdir(parents=True,exist_ok=True)
           (out/'q16-v039-compile-manifest.json').write_text(json.dumps(m,indent=2))
           PYV039
-      - name: Compile consolidated Q16 app and instrumentation APK
+      - name: Install hash-verified Q12 test failure diagnostics
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=q07-ci/android-app
+          source="$root/app/src/androidTest/java/org/glukopapa/v3/m00/Q12ShellRouteInstrumentedTest.kt"
+          patchfile="$RUNNER_TEMP/q12-test-diagnostics.patch"
+          sha256sum -c - <<CHECK
+          9b36c48617244c76d723f83bb098417e1b06b891975634d89f59e129b5573cc0  $source
+          abf27e8226c83274f5f5f8c95f97d23a7330d385224ff485db1b4cfd2ce8a18c  $patchfile
+          CHECK
+          patch --directory="$root" --batch -p1 --fuzz=0 < "$patchfile"
+          sha256sum -c - <<CHECK
+          983fc4395480ff7efd74fb6cce72cfe0b2fc441a44259b955210cb7c70fa3f7b  $source
+          CHECK
+      - name: Compile Q16 regression candidate
         shell: bash
         run: |
           set -euxo pipefail
           cd q07-ci/android-app
           gradle :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace --no-daemon 2>&1 | tee ../../q07-ci-logs/build.log
-      - name: Upload compile-only evidence (no emulator test claims)
+      - name: Enable runner KVM acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Prepare Bash runner and focus diagnostics
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/gfstorage-focus-runner.sh" <<'BASH'
+          set -euo pipefail
+          mkdir -p qa-results/q11
+          log=qa-results/q11/window-focus.log
+          adb shell settings put system screen_off_timeout 2147483647
+          adb shell svc power stayon true
+          adb shell locksettings set-disabled true
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          {
+            adb shell getprop ro.build.fingerprint
+            adb shell dumpsys webviewupdate
+            adb shell locksettings get-disabled
+          } > "$log" 2>&1
+          # Recover the test launcher from its boot-time ANR modal.
+          adb shell am force-stop com.google.android.apps.nexuslauncher >> "$log" 2>&1
+          adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME >> "$log" 2>&1
+          launcher_ready=false
+          for attempt in $(seq 1 20); do
+            focus=$(adb shell dumpsys window | awk '/mCurrentFocus/{print}')
+            printf '%s\n' "$focus" >> "$log"
+            if [[ "$focus" == *NexusLauncherActivity* && "$focus" != *"Application Not Responding"* ]]; then
+              launcher_ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [[ "$launcher_ready" != true ]]; then
+            echo "Android emulator launcher did not acquire focus after restart" >&2
+            exit 91
+          fi
+          echo "Launcher preflight passed" >> "$log"
+          (
+            while true; do
+              date -u
+              timeout 4 adb shell dumpsys window | awk '/mCurrentFocus|mFocusedApp|mTopFocusedDisplayId|mShowingLockscreen|mKeyguardShowing/'
+              sleep 3
+            done
+          ) >> "$log" 2>&1 &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
+          rc=0
+          bash qa-transfer/q10/v042/run.sh || rc=$?
+          adb logcat -b crash -d > qa-results/q11/crash-buffer.log
+          printf '%s\n' "$rc" > qa-results/q11/runner-exit.txt
+          exit "$rc"
+          BASH
+          bash -n "$RUNNER_TEMP/gfstorage-focus-runner.sh"
+      - name: Android API ${{ matrix.api }} verify 288 integrated and 8 offline
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          ram-size: 2048M
+          heap-size: 512M
+          disk-size: 4096M
+          emulator-boot-timeout: 900
+          disable-animations: true
+          script: bash "$RUNNER_TEMP/gfstorage-focus-runner.sh"
+      - name: Verify exact 288 integrated and 8 offline native test IDs
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results/q11
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,os
+          p=Path('qa-transfer/q10/v042/verify.py')
+          b=p.read_bytes()
+          assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()=='f3b37540bad9fec4bcfd32aaf859db483b1a36f7'
+          s=b.decode()
+          a="a=check('integrated',(old|earlier)-{legacy}|{new})"
+          assert s.count(a)==1
+          expected=["org.glukopapa.v3.m00.Q11ReadOnlyInstrumentedTest#q11InactiveMissingRolesAndWrongNativeOwnerDenied","org.glukopapa.v3.m00.Q11ReadOnlyInstrumentedTest#q11ReadsActualProducersWithNoWriteAndUnknownCalculatedLayers","org.glukopapa.v3.m00.Q11ReadOnlyInstrumentedTest#q11StampAndWindowRejectStaleOrForeignContext","org.glukopapa.v3.m00.Q11ReadOnlyInstrumentedTest#q11ArchiveAndSyntheticAndForeignProfileNeverCurrent","org.glukopapa.v3.m00.Q11ReadOnlyInstrumentedTest#q11StoredPayloadMismatchAndFutureObservationFailClosed","org.glukopapa.v3.m00.Q11ReadOnlyInstrumentedTest#q11CorrectionReturnsOneCurrentFactVersion"]
+          expected.extend(['org.glukopapa.v3.m00.Q09ControllerInstrumentedTest#q09BackgroundRejectsSameRevisionRestoreDuringFetch','org.glukopapa.v3.m00.Q09ControllerInstrumentedTest#q09ForegroundRejectsSameRevisionRestoreDuringFetch'])
+          expected.extend(['org.glukopapa.v3.m00.Q10EvidenceNativeInstrumentedTest#q10SameRevisionRestoreInvalidatesCachedEvidence','org.glukopapa.v3.m00.Q11ReadOnlyInstrumentedTest#q11SameRevisionRestoreInvalidatesSnapshotAndReadSession'])
+          expected.extend(['org.glukopapa.v3.m00.Q11WebViewReadOnlyInstrumentedTest#q11ActualWebViewNativeReadsNoFixtureOrWriter','org.glukopapa.v3.m00.Q11WebViewReadOnlyInstrumentedTest#q11ActualWebViewInvalidateRestoreAndPermissionLoss'])
+          expected.extend(['org.glukopapa.v3.m00.Q11ShellRouteInstrumentedTest#q11ActualShellRouteRequiresBothOwnersAndExposesNoWriter','org.glukopapa.v3.m00.Q11ShellRouteInstrumentedTest#q11ActualShellRouteRefreshesEpochAndReopensCleanly'])
+          expected.append('org.glukopapa.v3.m00.Q11ShellRouteInstrumentedTest#q11CompactActualHomeRequiresBothOwnersAndClearsOnNavigation')
+          expected.append('org.glukopapa.v3.m00.Q11ShellRouteInstrumentedTest#q11GraphPreferencesReadFromQ01AndLegacyMergePreservesOtherLines')
+          expected.append('org.glukopapa.v3.m00.Q11ShellRouteInstrumentedTest#q11Q07HistoricalProjectionOwnerCorrectionAndGrantLoss')
+          expected.append('org.glukopapa.v3.m00.Q11ShellRouteInstrumentedTest#q11Q07FutureDisplayOnlyFromConfirmedPastAndHideOnHistory')
+          expected.append('org.glukopapa.v3.m00.Q11ShellRouteInstrumentedTest#q11OwnerDisplayBoundsRoundTripLegacyRestoreAndDenial')
+          expected.extend(['org.glukopapa.v3.m00.Q12ObservationNativeInstrumentedTest#q12DedicatedOwnerAndDependenciesDenyUntilAllAccepted','org.glukopapa.v3.m00.Q12ObservationNativeInstrumentedTest#q12ActualQ09RowsWindowAndMismatchRemainReadOnly','org.glukopapa.v3.m00.Q12ObservationNativeInstrumentedTest#q12SevenDayProjectionRetainsSyntheticBarriersAndIsolatesProfiles','org.glukopapa.v3.m00.Q12ObservationNativeInstrumentedTest#q12SameRevisionRestoreAndClosedSessionInvalidate'])
+          expected.extend(['org.glukopapa.v3.m00.Q12ArchitectureNativeInstrumentedTest#q12HistoricalPolicyMissingOffAndOptionalJournalDenied','org.glukopapa.v3.m00.Q12ArchitectureNativeInstrumentedTest#q12ActualProducerContextRetainsInsulinAndConditionIdentity','org.glukopapa.v3.m00.Q12ArchitectureNativeInstrumentedTest#q12HistoricalReadRestoreAndPermissionFence'])
+          expected.extend(['org.glukopapa.v3.m00.Q12PolicyNativeInstrumentedTest#q12PolicyOwnerSaveReadEditDeleteAndHistory','org.glukopapa.v3.m00.Q12PolicyNativeInstrumentedTest#q12PolicyCancelStaleRestoreGrantLossAndClosedQueue','org.glukopapa.v3.m00.Q12PolicyNativeInstrumentedTest#q12PolicyPersistsAcrossHelperReopenAndCorruptionFailsClosed','org.glukopapa.v3.m00.Q12ShellRouteInstrumentedTest#q12ActualDiarySettingsRoutesNativeConfirmationAndReadOnlySeparation'])
+          expected.append('org.glukopapa.v3.m00.Q12PolicyNativeInstrumentedTest#q12PolicyEncryptedBackupRestoreRetainsExactOwnerRecord')
+          expected.extend(['org.glukopapa.v3.m00.GfV3YearHistoryInstrumentedTest#yearCgmFullTraversalAndBoundaries','org.glukopapa.v3.m00.GfV3YearHistoryInstrumentedTest#yearPortGrantsRevisionAndRestoreEpochFence'])
+          expected.append('org.glukopapa.v3.m00.GfV3YearHistoryInstrumentedTest#yearMultiDomainSessionAndFeedBoundary')
+          expected.append('org.glukopapa.v3.m00.GfV3YearHistoryInstrumentedTest#yearChronologicalSessionExactUtcAndLeastScope')
+          expected.append('org.glukopapa.v3.m00.GfV3YearHistoryInstrumentedTest#yearLegacyShellCheckedPagesAndFeedRejectSameRevisionRestore')
+          expected.extend(['org.glukopapa.v3.m00.GfV3YearHistoryInstrumentedTest#yearAllDomainsEncryptedRestoreAndExactRows','org.glukopapa.v3.m00.GfV3YearHistoryInstrumentedTest#yearScopeMatrixAndLegacyResearchBypassDenied'])
+          expected.append('org.glukopapa.v3.m00.GfV3YearHistoryInstrumentedTest#yearProposalAndSyncHistoryPreserveUnknownTimeAndOwnerScope')
+          expected.append('org.glukopapa.v3.m00.GfV3YearHistoryInstrumentedTest#yearNewDomainsEncryptedRestoreExactRowsAndScopes')
+          expected.extend(['org.glukopapa.v3.m00.GfV3YearBudgetInstrumentedTest#sharedYearBudgetSessionCapAndRelease','org.glukopapa.v3.m00.GfV3Schema10InstrumentedTest#schema10RestoresAuthenticatedV9AndV10'])
+          expected.extend(['org.glukopapa.v3.m00.GfV3Schema10UpgradeInstrumentedTest#schema10UpgradesExistingV9FileWithoutChangingRows','org.glukopapa.v3.m00.GfV3Schema10UpgradeInstrumentedTest#schema10UpgradeCollisionRollsBackAndCanRetry'])
+          expected.append('org.glukopapa.v3.m00.Q08LevemirNativeInstrumentedTest#sameRevisionRestoreInvalidatesQ08HistoryAndPendingNativeConfirmation')
+          expected.extend(['org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#settingsPendingOwnerConsentCannotCrossRestore','org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#activityPendingOwnerConsentCannotCrossRestore','org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#rapidPendingOwnerConsentCannotCrossRestore','org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#journalPendingOwnerConsentCannotCrossRestore'])
+          expected.extend(["org.glukopapa.v3.m00.Q04WebViewSmokeInstrumentedTest#openPlateIsReadOnlyAndRejectsSaveAfterSameRevisionEncryptedRestore","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#sameRevisionRestoreAndProfileSwitchRejectOldDraftCommands","org.glukopapa.v3.m00.GfV3Q10ProvenanceRestoreInstrumentedTest#q10ObservedRowsSurviveSyntheticFloodAndEncryptedRestore","org.glukopapa.v3.m00.GfV3OwnerCallbackInstrumentedTest#settingsDuplicateCallbacksDoNotCancelCommittedWrite","org.glukopapa.v3.m00.GfV3OwnerCallbackInstrumentedTest#activityDuplicateCallbacksDoNotCancelCommittedWrite","org.glukopapa.v3.m00.GfV3OwnerCallbackInstrumentedTest#journalDuplicateCallbacksDoNotCancelCommittedWrite"])
+          expected.extend(["org.glukopapa.v3.m00.GfV3StorageLifecycleInstrumentedTest#q08UiDrainDoesNotWaitAndKeepsAcceptedWriteUntilHelperClose","org.glukopapa.v3.m00.GfV3StorageLifecycleInstrumentedTest#yearChunkedOrderPreservesNativeRowsAndRejectsRestoreBetweenChunks"])
+          expected.extend(["org.glukopapa.v3.m00.Q13HistoryPreflightInstrumentedTest#q13NativePreflightKeepsSixMonthBoundaryAcrossPagesAndExcludesForeignProfile","org.glukopapa.v3.m00.Q13HistoryPreflightInstrumentedTest#q13NativePreflightRejectsMissingGrantAndSameRevisionRestoreBetweenDomains"])
+          expected.extend(["org.glukopapa.v3.m00.Q13CgmEvidenceInstrumentedTest#q13NativeReceiptProofPreservesActualQ09IdentityAndIsScoped","org.glukopapa.v3.m00.Q13CgmEvidenceInstrumentedTest#q13NativeMissingTamperedAndForeignReceiptsNeverVerify"])
+          expected.append('org.glukopapa.v3.m00.Q13FactEvidenceInstrumentedTest#q13ActualQ04Q07FactsStayIndependentAndRejectAmbiguousRows')
+          expected.append('org.glukopapa.v3.m00.Q13ContextEvidenceInstrumentedTest#q13HistoricalContextUsesActualSettingsAndPeriodsWithoutInferringPhysiology')
+          expected.extend(['org.glukopapa.v3.m00.Q13WriterAuditInstrumentedTest#q13WriterNativeAuthorizationAndAtomicRevisionContract','org.glukopapa.v3.m00.Q13WriterAuditInstrumentedTest#q13WriterLegacyMissingContextAndStaleReplayReproduced'])
+          expected.extend(['org.glukopapa.v3.m00.Q14NativeDiagnosticInstrumentedTest#q14DiagnosticAtomicReplayAndNoMedicalWrite', 'org.glukopapa.v3.m00.Q14NativeDiagnosticInstrumentedTest#q14RealSettingsChangeInvalidatesDiagnostic', 'org.glukopapa.v3.m00.Q14NativeDiagnosticInstrumentedTest#q14EncryptedRoundtripInvalidatesEvenAtSameRevision', 'org.glukopapa.v3.m00.Q14NativeDiagnosticInstrumentedTest#q14NoProductionRoleOrClinicalWrite', 'org.glukopapa.v3.m00.Q14Schema11InstrumentedTest#q14Schema11RealFileUpgradeAndReopen', 'org.glukopapa.v3.m00.Q14Schema11InstrumentedTest#q14Schema11CollisionRollback', 'org.glukopapa.v3.m00.Q14Schema11InstrumentedTest#q14Schema11AuthenticatedV10AndV11Roundtrip', 'org.glukopapa.v3.m00.Q14Schema11InstrumentedTest#q14Schema11NoNumericAndSharedReceiptNamespace'])
+          expected.extend(["org.glukopapa.v3.m00.Q14DiagnosticPortInstrumentedTest#q14NoAutomaticGrantOrGenericRoute","org.glukopapa.v3.m00.Q14DiagnosticPortInstrumentedTest#q14AtomicWriteReplayAndSupersession","org.glukopapa.v3.m00.Q14DiagnosticPortInstrumentedTest#q14RevisionGrantAndTamperInvalidate","org.glukopapa.v3.m00.Q14DiagnosticPortInstrumentedTest#q14RejectNumericAndRollbackOnConflict","org.glukopapa.v3.m00.Q14DiagnosticPortInstrumentedTest#q14EncryptedRestorePreservesRowsButRevokesProof","org.glukopapa.v3.m00.Q14DiagnosticPortInstrumentedTest#q14AuthenticatedLegacy11Restore"])
+          expected.extend(["org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ReadsConfirmedActualOnce","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ReadsLatestCorrectionWithOriginalReceipt","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14DeniesWrongOwnerAndRevokedPermission","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14RejectsTamperedReceiptAndHistory","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14RejectsWrongProfileAndFutureAsOf"])
+          expected.extend(["org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ScenarioReadsActualAndDoesNotPublish","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ScenarioCorrectionAndMissingDuration","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ScenarioPermissionAndWrongMeal","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14AggregateOverlappingMealsAndCorrection","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14AggregateMissingInputsAndDuplicateSelection","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14AggregateUnconfirmedAndPermission","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14AggregateRetainsInputProvenance","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14AggregatePagesLongLedgerWithoutSilentTruncation"])
+          expected.extend(['org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ArchiveAtomicReplayAndHistory', 'org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ArchiveRejectsTamperConflictAndDeniedWriter', 'org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ArchiveEncryptedRestoreHistoricalOnly'])
+          expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14LinearReadsConfirmedFactsWithoutPublishing')
+          expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ApprovedUiReadOnlyChecksActualLinks')
+          expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ModelBridgePersistsOnlyAfterOwnerConfirmation')
+          expected.append('org.glukopapa.v3.m00.Q14ShellRouteInstrumentedTest#q14ShellRouteLoadsOwnAssetAndConfirmsThroughAndroid')
+          expected.append('org.glukopapa.v3.m00.Q14Schema15ResearchRestoreInstrumentedTest#q14HistoricalNumericRowsSurviveEncryptedRestoreWithoutBecomingCurrent')
+          expected.extend(['org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14RecordedWindowUsesAllNativeFactsAndExactBoundary','org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14RecordedWindowRejectsUnfinishedOrDamagedLedgerAndRevokedSource'])
+          expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14InputContextBindsActualNativeProducerReceipts')
+          expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ResearchSnapshotPublisherAndQ11HistoricalConsumer')
+          expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ConfiguredProtocolFromNativeSettingsPublishesAndRejectsChangedFacts')
+          expected.append('org.glukopapa.v3.m00.Q14LeaseClockInstrumentedTest#q14ObservedWallClockRollbackInvalidatesCurrentWitness')
+          expected.extend(['org.glukopapa.v3.m00.Q14Schema17ArchiveInstrumentedTest#q14Schema17NativeEncryptedRoundTrip','org.glukopapa.v3.m00.Q14Schema17ArchiveInstrumentedTest#q14Schema17NativeLegacy16RestoreClearsQaHistory','org.glukopapa.v3.m00.Q14Schema17ArchiveInstrumentedTest#q14Schema17NativeCorruptArchiveAndStaleRestoreFailClosed'])
+          expected.extend(["org.glukopapa.v3.m00.Q16HistoryReadInstrumentedTest#q16ExplicitGrantAndNoGenericRoute","org.glukopapa.v3.m00.Q16HistoryReadInstrumentedTest#q16ScopedReadAndCompletion","org.glukopapa.v3.m00.Q16HistoryReadInstrumentedTest#q16RevocationRegrantAndRestoreFence","org.glukopapa.v3.m00.Q16HistoryReadInstrumentedTest#q16IncompleteAndChangedRevisionDenied"])
+          expected.append('org.glukopapa.v3.m00.Q14Schema17ArchiveInstrumentedTest#q16Legacy17EncryptedRestorePreservesArchiveAndInvalidatesRead')
+          expected.append('org.glukopapa.v3.m00.Q14Schema17ArchiveInstrumentedTest#q02ScratchCleanupRemovesOnlyOwnedSqliteFamily')
+          expected.extend(['org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16HistoricalEvidenceReceiptsAndUnknownResiduals','org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16HistoricalEvidenceCgmReceiptsAndRevocation'])
+          expected.extend(['org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16HistoricalEvidenceBindsExactStagedRows','org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16HistoricalTraversalMatchesNativeIndex'])
+          expected.extend(['org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16CanonicalMealProofMatchesProducerPayloadAndSyntheticKernel','org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16RecordedCobUsesHistoricalOwnerProtocolWithoutClinicalOutput','org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16SyntheticNativeRapidFactsReachImmutableDonor'])
+          expected.extend(['org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q07DeclaredContextIsAuditedAndNotReconfirmedByCorrection','org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q07ResearchProtocolIsNativeVersionedAndReadScoped'])
+          expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16Q07HistoricalProtocolReceiptIsVerifiedButNotAssigned')
+          expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16Q07VisiblePredecessorReceiptDoesNotProveCoverage')
+          expected.extend(['org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16TraversalAuditRejectsReplayedPlacedPage', 'org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16Q07ValidSettingAndInjectionDoNotImplyAssociation', 'org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16Q07RestoredHistoryRechecksReceiptsWithoutAssignment', 'org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16OriginalDeclarationBoundBeforeCorrections'])
+          assert len(expected)==len(set(expected))==130
+          s=s.replace(a,"a=check('integrated',(old|earlier)-{legacy}|{new}|set("+repr(expected)+"))")
+          s=s.replace("'additional_case_ids':1","'additional_case_ids':131,'q16_cases':20,'q02_scratch_cases':1,'q14_cases':44,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
+          (Path(os.environ['RUNNER_TEMP'])/'q11_verify.py').write_text(s)
+          PY
+          python3 "$RUNNER_TEMP/q11_verify.py" | tee qa-results/q11/gate.json
+          test -f qa-results/q11/crash-buffer.log
+          test "$(cat qa-results/q11/runner-exit.txt)" = 0
+          if grep -E 'Cmdline: org\.glukopapa\.v3\.m00|Process: org\.glukopapa\.v3\.m00' qa-results/q11/crash-buffer.log; then
+            echo 'App process crash in emulator crash buffer'; exit 1
+          fi
+      - name: Upload isolated native QA evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q16-v039-compile-only-attempt-${{ github.run_attempt }}
+          name: q16-v039-disposable-schema18-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
+            qa-results/v042/
             qa-results/q11/
             q07-ci-logs/
-            q07-ci/android-app/app/build/outputs/apk/
           if-no-files-found: warn
