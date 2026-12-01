@@ -1,0 +1,36 @@
+{
+  "base": "6acd4be043f5084d96697c40f54301ab9240f8fe",
+  "patchSha256": "2311147e8b1e953d478aba2ecd3f459841f2654cdd24e20fd909b4c978611b16",
+  "files": [
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt",
+      "beforeSha256": "79f1c89e337f89b2279ae4ef17d14028434b3c63535a909c99967f4774362dbd",
+      "afterSha256": "40b5f51b4f6bd4e5bb35bc4d40f8d086d3e46660b5f2d4a4a048163681e1f6c0"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3NativeModuleGateway.kt",
+      "beforeSha256": "ab9e1877d14c2ce25e381348d1b679cb13737fa234ff6876363977431134fd7c",
+      "afterSha256": "12f51fba3fb6dd32dfcb34148928e41f5a692e31ee2c5f5ce2b62dfca6aa9aaf"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3NativeWriter.kt",
+      "beforeSha256": "9ca4f29e97d30a49d91701e4ec5520d9f096eeb7ee01286bf76fd12c1e08dd65",
+      "afterSha256": "5b3684cf8cf32b15640ceb10b05b042d26aa05fdb3e0d64d21e1e3d5fb69a97e"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07InjectionFacts.kt",
+      "beforeSha256": "517a044bd316dcc7ff84dc64fb65a14b6e754093a84ae5a536f59827969bc608",
+      "afterSha256": "74ec8c9e1e32ebb2f64aad2feb7f7415949ef3bfd94328acc31783908a457f1b"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07OwnerQueue.kt",
+      "beforeSha256": "9be00d3984d74ea528467dced0f0d4d748aeef50dd44cbf978a6d5075c0c0378",
+      "afterSha256": "6ae5c461f24235df59c92be55698b084f3ce99b3abcdf1e32593e615e524589e"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07ResearchSettingEvidence.kt",
+      "beforeSha256": "9be969bb6c1d8ef008eb14419954e9905f091ac348a7f4616766dfe6544289ca",
+      "afterSha256": "f5b56318c98bc965b59d1f4763a3d30655844517146a4f06fdb226d775b8af4e"
+    }
+  ]
+}

@@ -1,11 +1,11 @@
-name: Q16 v040 BIND and scoped coverage Android regression
+name: Q16 v041 verified current setting Android regression
 on:
   push:
     branches:
-      - 'qa/v3-q16-bind-coverage-v040'
+      - 'qa/v3-q16-current-setting-v041'
     paths:
-      - '.github/workflows/q16-v040-bind-coverage-regression.yml'
-      - 'qa-transfer/q16/v040/**'
+      - '.github/workflows/q16-v041-current-setting-regression.yml'
+      - 'qa-transfer/q16/v041/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -87,6 +87,7 @@ jobs:
           cp qa-transfer/q16/v037r1/visible_lineage_payload.b64 "$RUNNER_TEMP/q16-v037r1-lineage.b64"
           cp qa-transfer/q16/v039-android/q12-test-diagnostics.patch "$RUNNER_TEMP/q12-test-diagnostics.patch"
           cp -a qa-transfer/q16/v040 "$RUNNER_TEMP/q16-v040"
+          cp -a qa-transfer/q16/v041 "$RUNNER_TEMP/q16-v041"
           git checkout --detach '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test "$(git rev-parse HEAD)" = '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test -z "$(git status --porcelain)"
@@ -4147,6 +4148,12 @@ jobs:
           transfer="$RUNNER_TEMP/q16-v040"
           python3 "$transfer/apply_overlay.py" q07-ci/android-app "$transfer/candidate.patch" \
             "$transfer/manifest.json" qa-results/q11/q16-v040-manifest.json
+      - name: Apply hash-verified Q16 v041 current setting integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          transfer="$RUNNER_TEMP/q16-v041"
+          python3 "$transfer/apply_overlay.py" q07-ci/android-app "$transfer/candidate.patch" "$transfer/manifest.json" qa-results/q11/q16-v041-manifest.json
       - name: Compile Q16 regression candidate
         shell: bash
         run: |
@@ -4311,7 +4318,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q16-v040-disposable-schema18-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q16-v041-disposable-schema18-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/

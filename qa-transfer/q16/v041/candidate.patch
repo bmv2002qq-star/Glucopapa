@@ -1,0 +1,125 @@
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt
+@@ -1163,12 +1163,12 @@
+             error("native Q07 owner confirmation did not finish")
+         }
+         val linkedId=try {
+-            val rejected=queue.enqueueWithResearchSetting(raw,settingId).getString("ticket")
++            val rejected=queue.enqueue(raw).getString("ticket")
+             assertTrue(dialog.contains(settingId));assertEquals(baseline,s.revision())
+             checkNotNull(answer)(false)
+             assertEquals("CANCELLED",terminal(rejected).getString("state"))
+             assertEquals(baseline,s.revision())
+-            val ticket=queue.enqueueWithResearchSetting(raw,settingId).getString("ticket")
++            val ticket=queue.enqueue(raw).getString("ticket")
+             assertEquals(baseline,s.revision())
+             checkNotNull(answer)(true)
+             val done=terminal(ticket)
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3NativeModuleGateway.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3NativeModuleGateway.kt
+@@ -32,7 +32,7 @@
+         internal fun configureQ14ResearchProtocol(profile:String,revision:Long,epoch:Long,key:String,id:String,value:JSONObject,nativeOwnerApproved:Boolean):JSONObject = nativeWriter.configureQ14ResearchProtocol(moduleId,profile,revision,epoch,key,id,value,nativeOwnerApproved)
+         internal fun configureQ07ResearchProtocol(profile:String,revision:Long,epoch:Long,key:String,id:String,value:JSONObject,effectiveUtc:String,nativeOwnerApproved:Boolean):JSONObject = nativeWriter.configureQ07ResearchProtocol(moduleId,profile,revision,epoch,key,id,value,effectiveUtc,nativeOwnerApproved)
+         internal fun prepareQ07ResearchLink(profile: String, revision: Long, epoch: Long, eventId: String,
+-                                            occurredAt: java.time.Instant, settingId: String): GfV3Q07ResearchLink.Prepared? =
++                                            occurredAt: java.time.Instant, settingId: String?): GfV3Q07ResearchLink.Prepared? =
+             nativeWriter.prepareQ07ResearchLink(moduleId, profile, revision, epoch, eventId, occurredAt, settingId)
+         internal fun appendQ07ResearchLinkedEvent(key: String, revision: Long, payload: JSONObject,
+                                                   selection: GfV3Q07ResearchLink.Prepared): JSONObject =
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3NativeWriter.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3NativeWriter.kt
+@@ -42,10 +42,10 @@
+ 
+     internal fun prepareQ07ResearchLink(
+         moduleId: String, profile: String, revision: Long, epoch: Long,
+-        eventId: String, occurredAt: Instant, settingId: String
++        eventId: String, occurredAt: Instant, settingId: String?
+     ): GfV3Q07ResearchLink.Prepared? = GfV3RestoreFence.requireCurrent(epoch) {
+         require(moduleId == "GFInjectionFact") { "Q07_RESEARCH_LINK_WRONG_OWNER" }
+-        require(listOf(profile, eventId, settingId).all(GfV3WriteContract::validId)) { "Q07_RESEARCH_LINK_IDENTITY" }
++        require(listOfNotNull(profile, eventId, settingId).all(GfV3WriteContract::validId)) { "Q07_RESEARCH_LINK_IDENTITY" }
+         val selectedAt = Instant.now()
+         if (occurredAt > selectedAt || settingId == eventId) return@requireCurrent null
+         val db = helper.readableDatabase
+@@ -58,9 +58,11 @@
+                 check(c.moveToFirst()) { "V3_REVISION_CONFLICT" }
+                 c.getLong(0)
+             }
+-            val proof = if (moduleHasWriteRole(db, moduleId, "actionWriter"))
+-                GfV3Q07ResearchSettingEvidence.proveNamed(db, profile, settingId, inputRevision, occurredAt)
+-            else null
++            val proof = if (moduleHasWriteRole(db, moduleId, "actionWriter")) {
++                if (settingId != null)
++                    GfV3Q07ResearchSettingEvidence.proveNamed(db, profile, settingId, inputRevision, occurredAt)
++                else GfV3Q07ResearchSettingEvidence.proveCurrent(db, profile, inputRevision, occurredAt)
++            } else null
+             val selection = proof?.let {
+                 GfV3Q07ResearchLink.Prepared(
+                     GfV3Q07ResearchLink.Link(profile, eventId, selectedAt, it.settingId, it.revision,
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07InjectionFacts.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07InjectionFacts.kt
+@@ -6,7 +6,7 @@
+ /** Q07 native-only owner. Independent of the RinFast research engine. */
+ internal class GfV3Q07InjectionFacts(private val port: GfV3NativeModuleGateway.BoundPort) {
+     internal fun prepareResearchLink(profile: String, revision: Long, epoch: Long, eventId: String,
+-                                     atUtc: String, settingId: String): GfV3Q07ResearchLink.Prepared? =
++                                     atUtc: String, settingId: String?): GfV3Q07ResearchLink.Prepared? =
+         port.prepareQ07ResearchLink(profile, revision, epoch, eventId, GfV3WriteContract.requireUtc(atUtc), settingId)
+ 
+     fun confirm(eventId: String, key: String, units: Double, site: String,
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07OwnerQueue.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07OwnerQueue.kt
+@@ -99,7 +99,7 @@
+             require(request.getString("reason").trim().length in 3..500) { "Q07_EDIT_REASON_REQUIRED" }
+         }
+         val eventId=if(command=="confirm")"q07-event-${UUID.randomUUID()}" else request.getString("eventId")
+-        val researchLink = if (!activationOnly && researchSettingId != null)
++        val researchLink = if (!activationOnly && command == "confirm")
+             facts.prepareResearchLink(snap.getString("profileId"), snap.getLong("revision"), epoch, eventId,
+                 request.getString("atUtc"), researchSettingId)
+         else null
+@@ -113,7 +113,7 @@
+             else "Подтвердите исправление ранее сделанного укола ${request.getString("eventId")}.\nНовая доза: $units ЕД\nМесто: $site\nПричина: ${request.getString("reason")}."
+         val ticket=UUID.randomUUID().toString()
+         val p=Pending(request,eventId,"q07-write-${UUID.randomUUID()}",activationOnly,
+-            researchSettingId != null,researchLink)
++            researchSettingId != null || researchLink != null,researchLink)
+         GfV3RestoreFence.requireCurrent(epoch) { synchronized(lock) { require(!closed && pending.isEmpty()) { "Q07_BUSY" }; pending[ticket]=p } }
+         try {
+             onConfirm(desc) { approved ->
+@@ -144,8 +144,8 @@
+         return JSONObject().put("ticket",ticket).put("state","PENDING")
+     }
+     private fun researchDescription(settingId: String?, selection: GfV3Q07ResearchLink.Prepared?): String {
+-        if (settingId == null) return ""
+-        if (selection == null) return "\nИсследовательская настройка недоступна. Будет сохранён только факт укола."
++        if (selection == null) return if (settingId == null) ""
++            else "\nИсследовательская настройка недоступна. Будет сохранён только факт укола."
+         return "\nДля исследования: подтвердите явную связь с настройкой ${selection.link.settingId} " +
+             "(ревизия ${selection.link.settingRevision}). Связь не применяется к лечению."
+     }
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07ResearchSettingEvidence.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07ResearchSettingEvidence.kt
+@@ -50,6 +50,22 @@
+ 
+     internal fun proveNamed(db: SQLiteDatabase, profile: String, settingId: String, inputRevision: Long, through: Instant): Proof? =
+         prove(db, profile, settingId, inputRevision, through, null)
++
++    /** Resolve only the explicitly saved current setting and its exact history row. */
++    internal fun proveCurrent(db: SQLiteDatabase, profile: String, inputRevision: Long, through: Instant): Proof? {
++        check(db.inTransaction())
++        val id = db.rawQuery(
++            """SELECT h.entry_id FROM v3_profile_settings p
++                JOIN v3_setting_history h ON h.profile_id=p.profile_id AND h.setting_key=p.setting_key
++                    AND h.created_revision=p.updated_revision AND h.new_value_json=p.value_json
++                WHERE p.profile_id=? AND p.setting_key=? LIMIT 2""",
++            arrayOf(profile, GfV3Q07ResearchProtocolSetting.KEY),
++        ).use { cursor ->
++            if (!cursor.moveToFirst()) return null
++            cursor.getString(0).also { if (cursor.moveToNext()) return null }
++        }
++        return proveNamed(db, profile, id, inputRevision, through)
++    }
+ 
+     internal fun proveStaged(
+         db: SQLiteDatabase, profile: String, settingId: String, inputRevision: Long, through: Instant, expected: JSONObject,
