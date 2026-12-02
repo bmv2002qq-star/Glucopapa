@@ -1,0 +1,118 @@
+{
+  "run": 46838179532,
+  "sha": "86c4777a1d478faee4ab365fcda9315d636edebb",
+  "passed": 1200,
+  "added_id": "org.glukopapa.v3.m00.Q16CalculatedPublicationInstrumentedTest#q16CalculatedPublicationRoundTripsWithoutApplyingOrRecordingFacts",
+  "previous_ids_retained": true,
+  "same_app_dex_assets": true,
+  "results": {
+    "31": {
+      "artifact": 15584537484,
+      "sha256": "ea3364832a6cec2f3e5188a40cdc67545b3ae1c09534675ebd9934709d30a90c",
+      "integrated": 292,
+      "offline": 8,
+      "failures_errors_skips": 0,
+      "crc": "PASS",
+      "dex_assets_parity": 62,
+      "assets": 59,
+      "crash_buffer_empty": true,
+      "runner_exit": {
+        "integrated_exit": 0,
+        "offline_exit": 0
+      },
+      "output_sha256": {
+        "integrated": {
+          "app": "6ffc6eb8ccad3614dbb8e8f14d09c7b281ae1fbae95181255d70d572dff1023c",
+          "instrumentation": "3cc3eff26a2fd4ad3959ee921a51b9847e44ff232e6d6fdf1d3553d5170ea20f",
+          "xml": "c32d88c136a5672182dfb2d15d9a3b7f9a3c178c2b399909b163b34e8e2d59a7"
+        },
+        "offline": {
+          "app": "5a7f9bff5bfcc2c5aa094c2c6ba378a5f27dc53c3bb0d9a21940e6f7a5c1a811",
+          "instrumentation": "951a09efa0208b859be46271c69ff06f4346e78270de9ee40753e7cbc3bf5279",
+          "xml": "aee920c5e70e36e2acb4f83b37356ccd1af2fea2422287f3ef783fc72d992ab7"
+        }
+      }
+    },
+    "34": {
+      "artifact": 15584317865,
+      "sha256": "9c98c13971a9413357b89b92dab59bf5b5463bd730569aa6ed91c75737a52c4d",
+      "integrated": 292,
+      "offline": 8,
+      "failures_errors_skips": 0,
+      "crc": "PASS",
+      "dex_assets_parity": 62,
+      "assets": 59,
+      "crash_buffer_empty": true,
+      "runner_exit": {
+        "integrated_exit": 0,
+        "offline_exit": 0
+      },
+      "output_sha256": {
+        "integrated": {
+          "app": "26aa76884c3c0205692c49a2a6e6095832b151af4d40e7570ffae19e9af25a65",
+          "instrumentation": "d444f786e30847f996412a59068d96d482cb40a65f4e069b35950c3c0d7b36b4",
+          "xml": "fe37e1bd3ead55570aa1744ddf94899c983fa6f08847f71f7c66ca879622bc98"
+        },
+        "offline": {
+          "app": "5d578f989fdd0700c36ccbe7c5926d1f223327664a41b90afdeb5b2415dfaad4",
+          "instrumentation": "a6a57f7552b350a7c3abdf5311ca22f4b878bc616a559856769a4220e411b108",
+          "xml": "62679e2fb57d6e00260d05080cea3b995d49777c9a7463413bb601190d4c1e56"
+        }
+      }
+    },
+    "35": {
+      "artifact": 15584978168,
+      "sha256": "4be358c64bdfbdf9b5d567e127eebb409a87c98ec53fb8a12f4d5d7f40322ac8",
+      "integrated": 292,
+      "offline": 8,
+      "failures_errors_skips": 0,
+      "crc": "PASS",
+      "dex_assets_parity": 62,
+      "assets": 59,
+      "crash_buffer_empty": true,
+      "runner_exit": {
+        "integrated_exit": 0,
+        "offline_exit": 0
+      },
+      "output_sha256": {
+        "integrated": {
+          "app": "bffeff70a12acb6c34e016fea705eaea34ff15c25006a9eb1917a99c1db57d7b",
+          "instrumentation": "de4e507cc6f55545153864517a57735181717b9240581a449456d68a87b9582c",
+          "xml": "8dcffb527452a8a11f03aa19308e9eeb6422c1aa66329881c620aefb90f80cdc"
+        },
+        "offline": {
+          "app": "8a0f5430c0df0ae2cfd411ce91139f901c817cfe7c07b1458d3d48b5112587cb",
+          "instrumentation": "c8f835a9320d1eb906370b081123b6d2748c6b12be36c3e7d29d6818247b7c45",
+          "xml": "49a7ac434c7504fa4e45c4ed9d1e46d8cac69b872f885e65e7ef4e77cd64dec3"
+        }
+      }
+    },
+    "36": {
+      "artifact": 15585467856,
+      "sha256": "4fabf40d51f8fa51dc01a87e5db153b6e4d7c7077cbd7b6588952cbbbaff92d1",
+      "integrated": 292,
+      "offline": 8,
+      "failures_errors_skips": 0,
+      "crc": "PASS",
+      "dex_assets_parity": 62,
+      "assets": 59,
+      "crash_buffer_empty": true,
+      "runner_exit": {
+        "integrated_exit": 0,
+        "offline_exit": 0
+      },
+      "output_sha256": {
+        "integrated": {
+          "app": "715beaa4a2d7421ad9f984254b01391006a6fd905c0960b63be9bbb2484064e5",
+          "instrumentation": "7661712b8e36ebf0f30993f24ba790852a18e1cff8147c4a6b8e441190549271",
+          "xml": "1881ee65af00b0907ce90d840d9a46cb43bcefb45f9d39d25a6b51ab9d0a600f"
+        },
+        "offline": {
+          "app": "ddaed350326035dad4bc80b8e071394a98ec15aa1073db722e3af6e2248fedb8",
+          "instrumentation": "27eb92ac03494e2d959f9f684993d1ae78cb88d87bb2c206769c2586bdc1e368",
+          "xml": "3be1dc3a83bb15f99268f80a92ce58110369993dc97e15fe21e5da31e9a5f75e"
+        }
+      }
+    }
+  }
+}
