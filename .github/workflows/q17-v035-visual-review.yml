@@ -1,0 +1,65 @@
+name: Q17 v035 visual review
+on:
+  push:
+    branches: ['qa/v3-q16-calculated-v042']
+    paths: ['.github/workflows/q17-v035-visual-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Inspect exact Q17 layout
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess,json
+          from playwright.sync_api import sync_playwright
+          source=Path('docs/v3/q17/Q17-GFMealCalc-preview-v0.3.5.html')
+          assert subprocess.check_output(['git','hash-object',str(source)],text=True).strip()=='f25e9337958d1502b2d3d2bdfaffa7f1ccc5a221'
+          out=Path('q17-visual-evidence')
+          out.mkdir()
+          report=[]
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              for width in (320,360,390,768,1280):
+                  page=browser.new_page(viewport={'width':width,'height':900},device_scale_factor=1)
+                  errors=[]
+                  page.on('pageerror',lambda e:errors.append(str(e)))
+                  page.goto(source.resolve().as_uri())
+                  page.locator('details > summary').click()
+                  data=page.evaluate("""() => ({
+                      width:innerWidth, docWidth:document.documentElement.scrollWidth,
+                      cards:[...document.querySelectorAll('section.card')].map(e=>e.id),
+                      controls:[...document.querySelectorAll('button,input,select')].every(e=>e.disabled),
+                      windows:[...document.querySelectorAll('.pills span')].map(e=>e.textContent),
+                      overflow:[...document.querySelectorAll('.card,.kv,.metric,.twocol')].filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>({id:e.id,cls:e.className,text:e.innerText.slice(0,120),scroll:e.scrollWidth,client:e.clientWidth})),
+                      scripts:document.scripts.length
+                  })""")
+                  data['errors']=errors
+                  page.screenshot(path=str(out/f'q17-{width}.png'),full_page=True)
+                  report.append(data)
+                  page.close()
+              browser.close()
+          (out/'layout.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False))
+          assert all(x['cards']==['plateCard','calcCard','timerCard','mealCard','endCard'] and x['controls'] and len(x['windows'])==4 and x['scripts']==0 and not x['errors'] and x['docWidth']<=x['width'] and not x['overflow'] for x in report),'Layout overflow or structural error'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: q17-v035-visual-review
+          path: q17-visual-evidence/
+          if-no-files-found: warn
