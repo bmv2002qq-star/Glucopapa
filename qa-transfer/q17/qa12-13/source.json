@@ -74,7 +74,7 @@
   "app/src/androidTest/java/org/glukopapa/v3/m00/Q17Qa10Q07ReceiptInstrumentedTest.kt": "21f21083f58a067dc152e08e8c1f1f97243ec3d66af2f3c07a4164540d1ae91d",
   "app/src/androidTest/java/org/glukopapa/v3/m00/Q17Qa11NativeReview.kt": "318a87ec737dec4e27fc8f2973ee26cef3292768b2e0d928b374dfefda2bf7a7",
   "app/src/androidTest/java/org/glukopapa/v3/m00/Q17Qa11NativeReviewInstrumentedTest.kt": "da00dca244da846cd01ce94aef6a124bd08345ec7da863f895270b63fc636baa",
-  "app/src/androidTest/java/org/glukopapa/v3/m00/Q17Qa12OfflineReadbackWeb.kt": "784c736ea4180f923ac34beb5dfe15a2446f83b3c385258ced142e7e78eace02",
+  "app/src/androidTest/java/org/glukopapa/v3/m00/Q17Qa12OfflineReadbackWeb.kt": "addf1ace4bc5d4e18e9d92a305debf06cfb84377ea362ae94c50537578caaf94",
   "app/src/androidTest/java/org/glukopapa/v3/m00/Q17ReceiptReadbackInstrumentedTest.kt": "f9fbae4e3daa6c7f1968658438e0336cf0dbcc4aba5efeb998aebcf3bcddfc4f",
   "app/src/main/AndroidManifest.xml": "cae7e28b969a5d3156be20cfbea24573d4db7822c830fce3af271a0666ac4b25",
   "app/src/main/assets/db/module_catalog_v1.json": "cc311e08ed2d11399bdb2f754f51b4524e1722ed5d64948bbe7974ecbc1b1ff0",

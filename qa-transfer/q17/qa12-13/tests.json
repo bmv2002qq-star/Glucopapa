@@ -11,9 +11,6 @@
     "org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest": [
       "qa12WebAssociationRequiresExplicitVerifiedNativeLink",
       "qa12WebAssociationRevocationAndAuditInvalidationRemoveStatus"
-    ],
-    "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest": [
-      "rapidPendingOwnerConsentCannotCrossRestore"
     ]
   },
   "matrix": {
