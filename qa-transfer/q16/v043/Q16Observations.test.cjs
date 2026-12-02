@@ -1,0 +1,31 @@
+'use strict';
+const assert=require('node:assert/strict');
+const q=require('./Q16Observations.cjs');
+let checks=0;
+const eq=(a,b)=>{assert.equal(a,b);checks++};
+const ctx={profileId:'qa-a',revision:5,inputRevision:4,epoch:2};
+const snapshot={...ctx,timeZone:'Europe/Minsk',fromIso:'2026-11-29T00:00:00Z',asOfIso:'2026-12-02T00:00:00Z',meals:[],corrections:[]};
+const meal={...ctx,mealId:'m1',injectionId:'i1',mealIso:'2026-12-01T04:01:00Z',injectionIso:'2026-12-01T04:00:00Z',carbs:40,mealInsulin:4,confirmed:true,linkProven:true,mealPurposeProven:true,rescue:false};
+const corr={...ctx,injectionId:'i2',beforeId:'g1',afterId:'g2',injectionIso:'2026-12-01T10:00:00Z',beforeIso:'2026-12-01T09:59:00Z',afterIso:'2026-12-01T13:00:00Z',before:12,after:8,correctionInsulin:2,confirmed:true,correctionPurposeProven:true,endpointsProven:true};
+const run=(m=[],c=[],extra={})=>q.analyze({...snapshot,meals:m,corrections:c,...extra});
+let r=run([meal],[corr]);eq(r.observations.length,2);eq(r.observations[0].value,10);eq(r.observations[0].window,'06-12');eq(r.observations[1].value,2);eq(r.observations[1].window,'12-18');eq(r.estimate,null);
+for(const [h,slot] of [[0,'00-06'],[6,'06-12'],[12,'12-18'],[18,'18-00']]){
+ const t='2026-12-01T'+String(h).padStart(2,'0')+':00:00Z';
+ eq(run([{...meal,injectionIso:t,mealIso:t}],[],{timeZone:'UTC'}).observations[0].window,slot);
+}
+for(const [k,v] of [['profileId','other'],['revision',4],['inputRevision',3],['epoch',1]])eq(run([{...meal,[k]:v}]).excluded[0].reason,'CONTEXT_MISMATCH');
+eq(run([meal,meal]).excluded.length,2);eq(run([meal],[{...corr,injectionId:'i1'}]).observations.length,0);
+eq(run([meal,{...meal,injectionId:'i3'}]).observations.length,0);
+eq(run([{...meal,mealIso:'2026-12-01T02:59:00Z'}]).excluded[0].reason,'CROSS_WINDOW_POLICY_PENDING');
+eq(run([{...meal,injectionIso:'2026-12-02T00:00:01Z'}]).excluded[0].reason,'INJECTION_OUTSIDE_SCOPE');
+eq(run([{...meal,mealIso:'2026-11-31T04:00:00Z'}]).excluded[0].reason,'MEAL_OUTSIDE_SCOPE');
+eq(run([], [{...corr,afterIso:'2026-12-02T00:00:01Z'}]).excluded[0].reason,'CORRECTION_ENDPOINTS_OUTSIDE_SCOPE');
+eq(run([], [{...corr,afterIso:corr.injectionIso}]).excluded[0].reason,'CORRECTION_ENDPOINTS_OUTSIDE_SCOPE');
+eq(run([{...meal,linkProven:false}]).excluded[0].reason,'MEAL_PAIR_UNPROVEN');
+eq(run([], [{...corr,correctionInsulin:0}]).excluded[0].reason,'INVALID_CORRECTION_INPUT');
+eq(run([],[],{timeZone:'not-a-zone'}).reason,'INVALID_TIME_ZONE');
+eq(run([],[],{asOfIso:'2026-11-29T00:00:00Z'}).reason,'INVALID_TIME_SCOPE');
+eq(run([],[],{meals:null}).reason,'MISSING_OBSERVATION_INPUT');
+eq(run().estimate,null);eq(run().observations.length,0);
+const before=JSON.stringify([meal,corr]);run([meal],[corr]);eq(JSON.stringify([meal,corr]),before);
+console.log(JSON.stringify({checks,scope:'autonomous observation layer, not historical estimator'}));
