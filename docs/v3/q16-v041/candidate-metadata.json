@@ -1,0 +1,31 @@
+{
+  "conclusion": "success",
+  "run": 46770507871,
+  "sha": "aa641eae46d074adab006e916f2ddd78ff89ffba",
+  "artifacts": {
+    "31": {
+      "digest": "sha256:00fa40b1c7b379be687b66c5a34e40d73f0afc32db866bf5f2936125577816be",
+      "expired": false,
+      "id": 15553490744,
+      "name": "q16-v041-disposable-schema18-api-31-attempt-1"
+    },
+    "34": {
+      "digest": "sha256:b3083379d908e0b3f6a97bff8e433c05e02718b5f5a74706a37784bdfe528c3b",
+      "expired": false,
+      "id": 15552812208,
+      "name": "q16-v041-disposable-schema18-api-34-attempt-1"
+    },
+    "35": {
+      "digest": "sha256:2a22d740c7d02f1b987602ae4cfdbfee7ed2bb1ae4e39ea438f4e5368277d048",
+      "expired": false,
+      "id": 15552988397,
+      "name": "q16-v041-disposable-schema18-api-35-attempt-1"
+    },
+    "36": {
+      "digest": "sha256:45ef2d12a8faad7eb3d93ff8c461925f201ca99bc441b67966476c945ff66132",
+      "expired": false,
+      "id": 15555265827,
+      "name": "q16-v041-disposable-schema18-api-36-attempt-1"
+    }
+  }
+}

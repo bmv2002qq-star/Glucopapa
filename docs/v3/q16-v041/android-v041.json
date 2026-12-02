@@ -1,0 +1,117 @@
+{
+  "run": 46770507871,
+  "sha": "aa641eae46d074adab006e916f2ddd78ff89ffba",
+  "results": {
+    "31": {
+      "artifact": 15553490744,
+      "sha256": "00fa40b1c7b379be687b66c5a34e40d73f0afc32db866bf5f2936125577816be",
+      "integrated": 291,
+      "offline": 8,
+      "failures_errors_skips": 0,
+      "crc": "PASS",
+      "dex_assets_parity": 62,
+      "assets": 59,
+      "crash_buffer_empty": true,
+      "runner_exit": {
+        "integrated_exit": 0,
+        "offline_exit": 0
+      },
+      "output_sha256": {
+        "integrated": {
+          "app": "d5805c577f558c2e805a67a5fc0fb0496293912b044341a1523a203e27ca0251",
+          "instrumentation": "5d5da040f8f88b28474f138241e24fc6a7de908837c3536407b0444e036c3231",
+          "xml": "2fe798215b72b67a3cb769aab7b56243b4be81a29fe13a18d55caa29bd36bb96"
+        },
+        "offline": {
+          "app": "f3e0282233c33631ebafb189ecb3b569d4cc243586565a4e0d95cf812902e169",
+          "instrumentation": "21580661678788fffa99a10ee60e2289f3ab8edffbcf5cf8efccc2a76ecc0d6c",
+          "xml": "d811f9f4757387520e72eaf339f9c53cb145a9187bf9dbd215c6469e7fb3ebed"
+        }
+      }
+    },
+    "34": {
+      "artifact": 15552812208,
+      "sha256": "b3083379d908e0b3f6a97bff8e433c05e02718b5f5a74706a37784bdfe528c3b",
+      "integrated": 291,
+      "offline": 8,
+      "failures_errors_skips": 0,
+      "crc": "PASS",
+      "dex_assets_parity": 62,
+      "assets": 59,
+      "crash_buffer_empty": true,
+      "runner_exit": {
+        "integrated_exit": 0,
+        "offline_exit": 0
+      },
+      "output_sha256": {
+        "integrated": {
+          "app": "e97bb1d0f6afbe0463dc5df5958a42844a2488f442815f56b84febee462e0dc3",
+          "instrumentation": "a43a6ec6142970d2b78b9963f4b2a3e17bbb2193ce9ca16466acf73d4e38c39d",
+          "xml": "dff6f41687d3d431e02b0d8c9c2ba950b5e89c16eb4f1ab3b23750fb7206203f"
+        },
+        "offline": {
+          "app": "05833358ee30a0cf91fa630630f71d3c72de0e0a8cd10b31a88a796ef88426ba",
+          "instrumentation": "da4e57a92d9ca92b2f92b1699ca09cb36e0ca315389603df3618eef34253cc61",
+          "xml": "2e0782e4855df4730d6281592f955ff3577439f8d24813f9c3c8f6befa749def"
+        }
+      }
+    },
+    "35": {
+      "artifact": 15552988397,
+      "sha256": "2a22d740c7d02f1b987602ae4cfdbfee7ed2bb1ae4e39ea438f4e5368277d048",
+      "integrated": 291,
+      "offline": 8,
+      "failures_errors_skips": 0,
+      "crc": "PASS",
+      "dex_assets_parity": 62,
+      "assets": 59,
+      "crash_buffer_empty": true,
+      "runner_exit": {
+        "integrated_exit": 0,
+        "offline_exit": 0
+      },
+      "output_sha256": {
+        "integrated": {
+          "app": "a7b123ff7e32a619bb3eaf6207d68fb6ce9a0aa6f2c1b338676006951c6fd0fd",
+          "instrumentation": "73d5a65b668d190ea3cea0ef9b9082b03f643994ba956d19654c9fa956fdc418",
+          "xml": "c4a2f3a76492c5cdb28035ee67551acb168bf085dbacb39e1b4942f24fd4725a"
+        },
+        "offline": {
+          "app": "10e25c50156aebbc7e0be16e48d9b6ebac66a910e1744a7ccea88d78cdc19241",
+          "instrumentation": "6f4e722d7101f8bdb902bba09d2fd329c4a0379d4a15ecfb48680f185e15a2b7",
+          "xml": "0ab155d2261acf6ce22865c1eefd49d2af7089fd9a59edf95b59164cd5c588da"
+        }
+      }
+    },
+    "36": {
+      "artifact": 15555265827,
+      "sha256": "45ef2d12a8faad7eb3d93ff8c461925f201ca99bc441b67966476c945ff66132",
+      "integrated": 291,
+      "offline": 8,
+      "failures_errors_skips": 0,
+      "crc": "PASS",
+      "dex_assets_parity": 62,
+      "assets": 59,
+      "crash_buffer_empty": true,
+      "runner_exit": {
+        "integrated_exit": 0,
+        "offline_exit": 0
+      },
+      "output_sha256": {
+        "integrated": {
+          "app": "53735f0b6b2fe29d452ba098bcdcd431ed93439128d1e5ac48764c6d93ff7050",
+          "instrumentation": "7c79b5ea50b647d502a2a587be53047be830042557cbe438a6aa0336569ccd3b",
+          "xml": "a7d8396636099b03152460a8fd60bd05e7d64013f93a9c80b70512e717f451ca"
+        },
+        "offline": {
+          "app": "254c357afa625452069245075f32a0a7c1b95d9e276fe549798e7d2567f99059",
+          "instrumentation": "bfac4f05fe097f6995a46dcb7842c51187962ced7423f03a8845fd85fdd0ffe2",
+          "xml": "26fead6c36a3703d6297f90aaf87973030eaf2f0118b041d182cf03b1e1c44a7"
+        }
+      }
+    }
+  },
+  "passed": 1196,
+  "same_ids": true,
+  "same_assets": true
+}
