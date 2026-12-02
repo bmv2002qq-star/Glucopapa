@@ -4161,7 +4161,7 @@ jobs:
           set -euo pipefail
           transfer="$RUNNER_TEMP/q16-v042"
           python3 "$transfer/apply_overlay.py" q07-ci/android-app "$transfer/candidate.patch" "$transfer/manifest.json" qa-results/q11/q16-v042-manifest.json
-      - name: Apply only Q16 read adapter and targeted instrumentation
+      - name: Apply only Q16 reader, normalizer and targeted instrumentation
         shell: bash
         run: |
           set -euxo pipefail
@@ -4169,9 +4169,12 @@ jobs:
           src="$RUNNER_TEMP/q16-v043-native"
           test ! -e "$root/main/java/org/glukopapa/v3/m00/GfV3Q16ReadAdapter.kt"
           test ! -e "$root/androidTest/java/org/glukopapa/v3/m00/Q16ReadAdapterInstrumentedTest.kt"
+          test ! -e "$root/main/java/org/glukopapa/v3/m00/GfV3Q16EvidenceInput.kt"
           cp "$src/GfV3Q16ReadAdapter.kt" "$root/main/java/org/glukopapa/v3/m00/"
+          cp "$src/GfV3Q16EvidenceInput.kt" "$root/main/java/org/glukopapa/v3/m00/"
           cp "$src/Q16ReadAdapterInstrumentedTest.kt" "$root/androidTest/java/org/glukopapa/v3/m00/"
           cmp "$src/GfV3Q16ReadAdapter.kt" "$root/main/java/org/glukopapa/v3/m00/GfV3Q16ReadAdapter.kt"
+          cmp "$src/GfV3Q16EvidenceInput.kt" "$root/main/java/org/glukopapa/v3/m00/GfV3Q16EvidenceInput.kt"
           cmp "$src/Q16ReadAdapterInstrumentedTest.kt" "$root/androidTest/java/org/glukopapa/v3/m00/Q16ReadAdapterInstrumentedTest.kt"
       - name: Compile focused native candidate
         shell: bash
