@@ -1,0 +1,38 @@
+
+    private fun qa12WebAssociation(): JSONObject {
+        val s=session()
+        try { return Q17Qa12OfflineReadbackWeb.association(Q17Qa11AssociationProjection.read(s,"qa17-shot-1")) }
+        finally { s.close() }
+    }
+
+    @Test fun qa12WebAssociationRequiresExplicitVerifiedNativeLink() {
+        recordFacts()
+        Q17Qa12OfflineReadbackWeb(::qa12WebAssociation).use { w->
+            assertEquals("UNLINKED",w.refresh().getString("state"))
+            val saved=confirm()
+            val rev=storage.revision()
+            val state=w.refresh()
+            assertEquals("LINK_CONFIRMED",state.getString("state"))
+            assertEquals(saved.revision,state.getLong("revision"))
+            assertEquals(saved.facts.injectionVersion,state.getInt("injectionVersion"))
+            assertEquals(saved.facts.mealSessionVersion,state.getInt("mealSessionVersion"))
+            assertEquals(saved.facts.mealEventVersion,state.getInt("mealEventVersion"))
+            assertEquals(setOf("state","revision","injectionVersion","mealSessionVersion","mealEventVersion"),state.keys().asSequence().toSet())
+            assertEquals(rev,storage.revision());assertEquals(2,count("v3_events"))
+        }
+    }
+
+    @Test fun qa12WebAssociationRevocationAndAuditInvalidationRemoveStatus() {
+        recordFacts();val saved=confirm();val rev=storage.revision()
+        Q17Qa12OfflineReadbackWeb(::qa12WebAssociation).use { w->
+            assertEquals("LINK_CONFIRMED",w.refresh().getString("state"))
+            helper.writableDatabase.execSQL("UPDATE v3_module_registry SET feature_enabled=0 WHERE module_id='GFMealTimingService'")
+            assertEquals("UNAVAILABLE",w.refresh().getString("state"))
+            assertEquals(setOf("state"),w.displayed().keys().asSequence().toSet())
+            helper.writableDatabase.execSQL("UPDATE v3_module_registry SET feature_enabled=1 WHERE module_id='GFMealTimingService'")
+            helper.writableDatabase.execSQL("DELETE FROM v3_audit WHERE revision=?",arrayOf(saved.revision))
+            assertEquals("UNLINKED",w.refresh().getString("state"))
+            assertEquals(setOf("state"),w.displayed().keys().asSequence().toSet())
+        }
+        assertEquals(rev,storage.revision());assertEquals(2,count("v3_events"))
+    }

@@ -1,0 +1,94 @@
+
+    @Test fun qa12WebReopenShowsUnknownWithoutWriting() {
+        val id=newId();review().reserve(id)
+        val revision=storage.revision()
+        repeat(2) {
+            Q17Qa12OfflineReadbackWeb{Q17Qa12OfflineReadbackWeb.receipt(review().inspect())}.use { w->
+                val state=w.refresh()
+                assertEquals("UNKNOWN",state.getString("state"))
+                assertEquals(setOf("state"),state.keys().asSequence().toSet())
+                assertEquals(state.toString(),w.displayed().toString())
+            }
+        }
+        assertEquals(0,count());assertEquals(revision,storage.revision())
+        assertEquals(id,review().inspect().operation)
+    }
+
+    @Test fun qa12WebConfirmedProofUsesMinimalProjection() {
+        val id=newId();review().reserve(id);fixture(id)
+        val revision=storage.revision()
+        Q17Qa12OfflineReadbackWeb{Q17Qa12OfflineReadbackWeb.receipt(review().inspect())}.use { w->
+            repeat(3) {
+                val state=w.refresh()
+                assertEquals("CONFIRMED",state.getString("state"))
+                assertEquals(revision,state.getLong("revision"));assertEquals(0,state.getInt("recordVersion"))
+                assertEquals(setOf("state","revision","recordVersion"),state.keys().asSequence().toSet())
+                assertFalse(w.displayed().toString().contains(id))
+                assertFalse(w.displayed().toString().contains(profile))
+                assertEquals("true",w.eval("typeof Q17Readback.readState==='function' && typeof Q17Readback.acknowledge==='undefined' && typeof Q17Readback.reserve==='undefined' && typeof GPV3Q07Native==='undefined' && typeof GPV3V3Bridge==='undefined'"))
+            }
+        }
+        assertEquals(1,count());assertEquals(revision,storage.revision())
+        assertEquals("CONFIRMED",review().inspect().state)
+    }
+
+    @Test fun qa12WebRevocationAndProfileSwitchHidePriorProof() {
+        val id=newId();review().reserve(id);fixture(id)
+        val revision=storage.revision()
+        Q17Qa12OfflineReadbackWeb{Q17Qa12OfflineReadbackWeb.receipt(review().inspect())}.use { w->
+            assertEquals("CONFIRMED",w.refresh().getString("state"))
+            helper.writableDatabase.execSQL("UPDATE v3_module_registry SET feature_enabled=0 WHERE module_id='GFInjectionFact'")
+            assertEquals("UNAVAILABLE",w.refresh().getString("state"))
+            assertEquals(setOf("state"),w.displayed().keys().asSequence().toSet())
+            helper.writableDatabase.execSQL("UPDATE v3_module_registry SET feature_enabled=1 WHERE module_id='GFInjectionFact'")
+            helper.writableDatabase.execSQL("UPDATE v3_meta SET profile_id='qa12-other' WHERE id=1")
+            assertEquals("SCOPE_MISMATCH",w.refresh().getString("state"))
+            assertEquals(setOf("state"),w.displayed().keys().asSequence().toSet())
+            helper.writableDatabase.execSQL("UPDATE v3_meta SET profile_id=? WHERE id=1",arrayOf(profile))
+            assertEquals("CONFIRMED",w.refresh().getString("state"))
+        }
+        assertEquals(1,count());assertEquals(revision,storage.revision())
+    }
+
+    @Test fun qa12WebRestoreBeforeProofRemovesDisplayedConfirmation() {
+        val backup=GfV3EncryptedSnapshot(ctx,helper);val pass="qa12-synthetic-only".toCharArray()
+        val data=backup.createEncrypted(pass)
+        try {
+            val id=newId();review().reserve(id);fixture(id)
+            Q17Qa12OfflineReadbackWeb{Q17Qa12OfflineReadbackWeb.receipt(review().inspect())}.use { w->
+                assertEquals("CONFIRMED",w.refresh().getString("state"))
+                backup.restoreEncrypted(data,pass,storage.revision())
+                assertEquals("UNKNOWN",w.refresh().getString("state"))
+                assertEquals(setOf("state"),w.displayed().keys().asSequence().toSet())
+                assertEquals(0,count())
+            }
+            assertEquals(id,review().inspect().operation)
+        } finally { data.fill(0);pass.fill(' ') }
+    }
+
+    @Test fun qa12WebCloseRevokesRetainedBridge() {
+        val id=newId();review().reserve(id);fixture(id)
+        val rev=storage.revision()
+        val web=Q17Qa12OfflineReadbackWeb{Q17Qa12OfflineReadbackWeb.receipt(review().inspect())}
+        try { assertEquals("CONFIRMED",web.refresh().getString("state")) }
+        finally {web.close()}
+        assertEquals("UNAVAILABLE",web.closedBridgeState())
+        assertEquals(1,count());assertEquals(rev,storage.revision())
+    }
+
+    @Test fun qa12WebRestrictsNavigationAndProjection() {
+        val revision=storage.revision()
+        Q17Qa12OfflineReadbackWeb{org.json.JSONObject().put("state","EMPTY").put("profileId",profile).put("dose",99)}.use { w->
+            assertTrue(w.assertRestrictedSettings());assertEquals(setOf("readState"),w.exportedMethods())
+            assertEquals(setOf("state"),w.refresh().keys().asSequence().toSet())
+            assertEquals("true",w.eval("(()=>{const a=document.createElement('a');a.href='https://q17-denied.invalid/';document.body.append(a);a.click();return true})()"))
+            // Navigation may be blocked by either WebView client or browser policy.
+            repeat(5){ assertEquals(org.json.JSONObject.quote(Q17Qa12OfflineReadbackWeb.URL),w.eval("location.href"));Thread.sleep(100) }
+            assertEquals("EMPTY",w.refresh().getString("state"))
+        }
+        Q17Qa12OfflineReadbackWeb{org.json.JSONObject().put("state","CONFIRMED").put("revision","not-a-number").put("recordVersion",0)}.use { w->
+            assertEquals("UNAVAILABLE",w.refresh().getString("state"))
+            assertEquals(setOf("state"),w.displayed().keys().asSequence().toSet())
+        }
+        assertEquals(0,count());assertEquals(revision,storage.revision())
+    }
