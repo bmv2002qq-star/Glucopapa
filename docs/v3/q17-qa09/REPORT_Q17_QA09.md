@@ -6,12 +6,12 @@
 
 | Сценарий инструментария | API 31 | API 34 | API 35 | API 36 |
 | --- | --- | --- | --- | --- |
-| stableNativeKeyReturnsExistingReceiptWithoutNewFact | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
-| changedPayloadUnderSameKeyFails | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
-| revokedOwnerCannotReplayKnownKey | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
-| receiptMatchesStoredFactInSameSnapshot | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
-| backupBeforeFactRemovesEvidenceButDoesNotAuthorizeReplay | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
-| backupAfterFactRetainsMatchingReceipt | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| stableNativeKeyReturnsExistingReceiptWithoutNewFact | PASS | NOT_RUN | NOT_RUN | NOT_RUN |
+| changedPayloadUnderSameKeyFails | PASS | NOT_RUN | NOT_RUN | NOT_RUN |
+| revokedOwnerCannotReplayKnownKey | PASS | NOT_RUN | NOT_RUN | NOT_RUN |
+| receiptMatchesStoredFactInSameSnapshot | PASS | NOT_RUN | NOT_RUN | NOT_RUN |
+| backupBeforeFactRemovesEvidenceButDoesNotAuthorizeReplay | PASS | NOT_RUN | NOT_RUN | NOT_RUN |
+| backupAfterFactRetainsMatchingReceipt | PASS | NOT_RUN | NOT_RUN | NOT_RUN |
 
 API 31 запускается первым. Остальные три API запускаются после его успеха. Новый workflow готовит изолированное дерево из локального архива, вносит только инструментальный класс и проверяет точные ID исходных XML. Историческая ошибка Maven HTTP 429 в QA-08 относится к другому запуску. [CI QA-09](https://github.com/bmv2002qq-star/Glucopapa/actions/runs/46914635438)
 
@@ -30,6 +30,6 @@ python3 qa-transfer/q17/qa09/verify.py qa-android/app/build/outputs/androidTest-
 - Следующий рубеж обсуждения. `GfV3Q07OwnerQueue.kt` и `GfV3Q07InjectionFacts.kt` задают долговечный идентификатор подтверждённого намерения и момент его фиксации. `GfV3NativeModuleGateway.kt`, `GfV3NativeWriter.kt` и `GfV3Storage.kt` определяют роль и чтение факта, квитанции и происхождения в одном доверенном снимке. `GfV3RestoreFence.kt` и `GfV3EncryptedSnapshot.kt` задают правила переживания restore. Без доказательства исход остаётся UNKNOWN, повтор автоматически не отправляется. `GfV3Q04MealFacts.kt` сохраняет факт еды независимо. Q13 читает только отдельную явно подтверждённую связь с ID/версией обеих записей и ревизией через свой существующий scoped-порт.
 - Q17 остаётся на 5/10. Полная приёмка, медицинские расчёты, запись из Q17, реальный телефон и автоматическое повторение за пределами QA-09.
 
-Первый QA-09 прервался при отдельном шаге установки compile SDK. Android не запускался. Удалён дополнительный вызов sdkmanager, возвращена конфигурация проверенного runner QA-08. Изменён только workflow, тест и исходники сохранили SHA. [Первый запуск](https://github.com/bmv2002qq-star/Glucopapa/actions/runs/46914338821)
+Первый QA-09 прервался до эмулятора с `sdkmanager: command not found` (код 127). Android не запускался. Удалён дополнительный вызов sdkmanager, возвращена конфигурация проверенного runner QA-08. Изменён только workflow, тест и исходники сохранили SHA. [Первый запуск](https://github.com/bmv2002qq-star/Glucopapa/actions/runs/46914338821)
 
 Независимый разбор N08. В ветке раннего ответа по квитанции `GfV3NativeWriter.kt` запрашивает профиль, домен, ID, отпечаток и ревизию. В этой ветке отсутствует явная сверка `source_module` до возврата, проверка владельца типа события расположена ниже. Это открытая гипотеза контроля доступа для отдельной нативной проверки, итог QA-09 её не закрывает.
