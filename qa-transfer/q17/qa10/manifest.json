@@ -1,5 +1,5 @@
 {
-  "patchSha256": "08aa703b65ba1742c4ac9c63726778690bbb3b94b1127e701247ac5de5ae5c0a",
+  "patchSha256": "94cfb09038a4114a3f7d4899da38746313083c25d703651b93e525a94f8cfd8e",
   "files": [
     {
       "path": "app/src/androidTest/java/org/glukopapa/v3/m00/GfV3Schema10InstrumentedTest.kt",
@@ -64,7 +64,7 @@
     {
       "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q17FactLinkInstrumentedTest.kt",
       "beforeSha256": null,
-      "afterSha256": "22f16795a4532e412fb624547a4ac8daaeebd7d430d066aea83083c295b05916"
+      "afterSha256": "fac25809196b2e457fbd3c82a1ea378a148c8599171ed38ac2bc0d7f8f063213"
     },
     {
       "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q17Qa10Q07ReceiptInstrumentedTest.kt",
@@ -84,7 +84,7 @@
     {
       "path": "app/src/main/assets/db/schema_v19.sql",
       "beforeSha256": null,
-      "afterSha256": "15e26e719189c0c7ab7b43841dc2a8a1ae959a1209705ba24f24e6ec55752966"
+      "afterSha256": "f551f2594715e8eda6b8d998e274d30cb62b53cfb4cb5e8cbfeca797dc98f074"
     },
     {
       "path": "app/src/main/java/org/glukopapa/v3/m00/GfDbHelper.kt",
@@ -139,12 +139,12 @@
     {
       "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q17FactLinks.kt",
       "beforeSha256": null,
-      "afterSha256": "86d6d1d7b410874b956b8ad8920df5a315a78d5fe50e2c199aae214c2bf4dbac"
+      "afterSha256": "320e2c778cdd54d079eecd81371f678792098c7618a2ebaffb3cb107884400cf"
     },
     {
       "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Storage.kt",
       "beforeSha256": "51fcfef4b4991b3945fea63561ea263896df0535dea6f46f20bebdd79e2b1ef2",
-      "afterSha256": "857ac794b63b725d1752e92043514149aa1b879009d2422536b9058cfd7336eb"
+      "afterSha256": "24e5eea639abef3f20c467778b27a58c327cdfce2770b9a028b86f965e4ac96a"
     }
   ]
 }

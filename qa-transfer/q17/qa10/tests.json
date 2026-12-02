@@ -19,6 +19,8 @@
     "unfinishedMealCannotBindAndExistingInjectionIsIndependent",
     "correctionsOnEitherFactInvalidateOnlyAssociationUntilReconfirmation",
     "lookupAndConfirmationFailClosedForImproperModuleScopeOrProfile",
+    "twoDistinctInjectionsWithIdenticalMetadataAreNeverMerged",
+    "staleRestoreRevisionCannotDiscardNewlyConfirmedAssociation",
     "encryptedRestoreKeepsLinkAndInvalidatesTheOldConfirmationAndReader"
   ],
   "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest": [

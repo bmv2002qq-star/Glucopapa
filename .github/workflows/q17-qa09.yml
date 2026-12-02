@@ -1,14 +1,14 @@
-name: Q17 QA09 native receipts
+name: Q17 QA-10 native recovery and fact links
+# Keep the registered Q17 dispatch path. This branch selects the QA-10 job.
 on:
   push:
-    branches: [qa/v3-q17-native-receipts-qa09]
-    paths: ['.github/workflows/q17-qa09*.yml', 'qa-transfer/q17/qa09/**']
+    branches: [qa/v3-q17-native-receipts-qa10]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   baseline:
-    uses: ./.github/workflows/q17-qa09-api.yml
+    uses: ./.github/workflows/q17-qa10-api.yml
     with:
       api: 31
   matrix:
@@ -18,6 +18,6 @@ jobs:
       max-parallel: 2
       matrix:
         api: [34, 35, 36]
-    uses: ./.github/workflows/q17-qa09-api.yml
+    uses: ./.github/workflows/q17-qa10-api.yml
     with:
       api: ${{ matrix.api }}
