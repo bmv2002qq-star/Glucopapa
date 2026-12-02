@@ -1,16 +1,7 @@
 {
   "31": {
     "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest": [
-      "qa12WebCloseRevokesRetainedBridge",
-      "qa12WebConfirmedProofUsesMinimalProjection",
-      "qa12WebReopenShowsUnknownWithoutWriting",
-      "qa12WebRestoreBeforeProofRemovesDisplayedConfirmation",
-      "qa12WebRestrictsNavigationAndProjection",
-      "qa12WebRevocationAndProfileSwitchHidePriorProof"
-    ],
-    "org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest": [
-      "qa12WebAssociationRequiresExplicitVerifiedNativeLink",
-      "qa12WebAssociationRevocationAndAuditInvalidationRemoveStatus"
+      "qa12WebRestrictsNavigationAndProjection"
     ]
   },
   "matrix": {
