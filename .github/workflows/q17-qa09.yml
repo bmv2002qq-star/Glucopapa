@@ -1,49 +1,23 @@
-name: Q17 QA10 unified Q16 v043 regression
+name: Q17 QA10 integrity and cutoff targeted regression
 on:
   push:
-    branches: [qa/v3-q17-q16-v043-unified-qa10]
+    branches: [qa/v3-q17-q16-v043-integrity-qa10]
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 jobs:
-  prepare:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: q17-q16-v043-exact-source
-          run-id: 46956720120
-          github-token: ${{ github.token }}
-          path: inputs/q16
-      - uses: actions/download-artifact@v4
-        with:
-          name: q17-qa10-exact-donor
-          run-id: 46956975601
-          github-token: ${{ github.token }}
-          path: inputs/donor
-      - run: python3 qa-transfer/q17/unified/reproduce.py prepare
-      - uses: actions/upload-artifact@v4
-        with:
-          name: q17-unified-exact-source
-          path: unified/
-          if-no-files-found: error
-  baseline:
-    needs: prepare
+  first:
     uses: ./.github/workflows/q17-qa10-api.yml
     with:
-      api: 31
+      api: 35
   matrix:
-    needs: baseline
+    needs: first
     strategy:
       fail-fast: false
       max-parallel: 2
       matrix:
-        api: [34, 35, 36]
+        api: [31, 34, 36]
     uses: ./.github/workflows/q17-qa10-api.yml
     with:
       api: ${{ matrix.api }}
