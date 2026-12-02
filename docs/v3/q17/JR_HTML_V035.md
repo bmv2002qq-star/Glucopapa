@@ -1,0 +1,5 @@
+# Q17 HTML v0.3.5 — DESIGN_REVIEW_PENDING
+02.12.2026. Candidate source commit 82c1acabab02e9394f957a3cfaef724c4952a71e, blob f25e9337958d1502b2d3d2bdfaffa7f1ccc5a221.
+- Preserved the five cards and original CSS from approved derived view blob 4e68cba48fec33998096f1dd819edb2b184914b3. Added four Q01 slots and read-only placeholder context for modes/coefficients, CGM/target, trend, IOB/COB, condition, and absorption model. No numbers invented. Candidate version assigned for review, not approved.
+- Static checks on committed content: {"fiveCards":true,"uniqueIds":true,"allFourWindows":true,"noScripts":true,"allControlsDisabled":true,"noNetwork":true}; 53 unique IDs, 18 disabled controls. No JS execution, no localStorage, no write, no real data. Native details can expand. No screenshot/browser layout test performed.
+- Full model and rounding remain separately pending; approved original UI and donor files unchanged. No working APK, GFStorage, or active coefficients changed. Q17 remains DESIGN_REVIEW_PENDING.
