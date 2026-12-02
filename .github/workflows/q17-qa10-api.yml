@@ -1,0 +1,54 @@
+name: Q17 QA-10 disposable instrumented job
+on:
+  workflow_call:
+    inputs:
+      api:
+        type: number
+        required: true
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify QA-09 input and apply the QA-10 overlay
+        run: |
+          mkdir -p evidence
+          python3 qa-transfer/q17/qa09/prepare.py qa-android | tee evidence/prepare.txt
+          python3 qa-transfer/q17/qa10/apply_overlay.py qa-android qa-transfer/q17/qa10/candidate.patch qa-transfer/q17/qa10/manifest.json evidence/overlay.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+          cache-read-only: false
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run targeted native scenarios and affected regressions
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ inputs.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 900
+          script: bash qa-transfer/q17/qa10/run.sh
+      - name: Verify original instrumented XML
+        run: python3 qa-transfer/q17/qa10/verify.py qa-android/app/build/outputs/androidTest-results | tee evidence/verified.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: q17-qa10-api-${{ inputs.api }}-attempt-${{ github.run_attempt }}
+          path: |
+            evidence/
+            qa-android/app/build/outputs/androidTest-results/
+          if-no-files-found: error

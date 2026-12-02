@@ -1,0 +1,56 @@
+{
+  "org.glukopapa.v3.m00.Q17ReceiptReadbackInstrumentedTest": [
+    "stableNativeKeyReturnsExistingReceiptWithoutNewFact",
+    "changedPayloadUnderSameKeyFails",
+    "revokedOwnerCannotReplayKnownKey",
+    "priorReceiptWithDifferentOwnerIsRejected",
+    "receiptMatchesStoredFactInSameSnapshot",
+    "backupBeforeFactRemovesEvidenceButDoesNotAuthorizeReplay",
+    "backupAfterFactRetainsMatchingReceipt"
+  ],
+  "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest": [
+    "lostPollAndReopenedStorageRecoverSameOperationWithoutWritingAgain",
+    "historicBackupRetainsIncludedOperationAndMakesMissingOperationUnknown",
+    "receiptRequiresNativeOwnerCurrentProfileAndGrant",
+    "lostUnconfirmedRequestStaysUnknownWithoutRetry"
+  ],
+  "org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest": [
+    "q17ToGFStorageToQ13RequiresExplicitConfirmationAndKeepsOriginalFacts",
+    "unfinishedMealCannotBindAndExistingInjectionIsIndependent",
+    "correctionsOnEitherFactInvalidateOnlyAssociationUntilReconfirmation",
+    "lookupAndConfirmationFailClosedForImproperModuleScopeOrProfile",
+    "encryptedRestoreKeepsLinkAndInvalidatesTheOldConfirmationAndReader"
+  ],
+  "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest": [
+    "nativeConsentAndRegistryBothRequiredBeforeAnyWrite",
+    "confirmedRinFastCreatesSingleAuditedJournalEventAndUnknownIob",
+    "invalidPenOrStaleRevisionAndDuplicateIdNeverCreateMoreEvents",
+    "ownerCorrectionPreservesAuditAndEnforcesStepVersionAndOwner",
+    "wrongOwnerCannotAmendRinFastEvenIfOtherModuleIsEnabled",
+    "encryptedRestoreKeepsActualInjectionAndDiscardsLaterCorrection",
+    "anotherAcceptedActionWriterCannotCreateRinFastEvent",
+    "directLowLevelRinFastWriterWithoutAndroidOwnerSourceMustFail"
+  ],
+  "org.glukopapa.v3.m00.Q13FactEvidenceInstrumentedTest": [
+    "q13ActualQ04Q07FactsStayIndependentAndRejectAmbiguousRows"
+  ],
+  "org.glukopapa.v3.m00.Q02AndroidBackupTest": [
+    "encryptedBackupWALAndWholeDatabaseRoundTrip",
+    "wrongPasswordTamperTruncationLeaveDatabaseUntouched",
+    "staleRevisionCannotOverwriteLiveData",
+    "privateFileCanBeSavedReadAndRestored",
+    "q02ApprovedHtmlNativeOwnerCancelKeepsDatabaseUnchanged",
+    "authenticatedInvalidForeignKeySnapshotRollsBackEveryTable",
+    "deviceKeyAutoBackupRoundtripAndTamperProtection",
+    "autoJobScheduleIsNetworkIndependentInCgmBuild"
+  ],
+  "org.glukopapa.v3.m00.GfV3Schema10UpgradeInstrumentedTest": [
+    "schema10UpgradesExistingV9FileWithoutChangingRows",
+    "schema10UpgradeCollisionRollsBackAndCanRetry"
+  ],
+  "org.glukopapa.v3.m00.Q14Schema17ArchiveInstrumentedTest": [
+    "q14Schema17NativeEncryptedRoundTrip",
+    "q14Schema17NativeLegacy16RestoreClearsQaHistory",
+    "q14Schema17NativeCorruptArchiveAndStaleRestoreFailClosed"
+  ]
+}

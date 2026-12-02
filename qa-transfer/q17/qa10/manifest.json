@@ -1,0 +1,150 @@
+{
+  "patchSha256": "08aa703b65ba1742c4ac9c63726778690bbb3b94b1127e701247ac5de5ae5c0a",
+  "files": [
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/GfV3Schema10InstrumentedTest.kt",
+      "beforeSha256": "7ed27ca6fa7fa2c6522ebd04e04365d3e3ed4ad25217e93cccdb79f200a20ea0",
+      "afterSha256": "6e35466d20dac2e2b1cfb6abadfb7b39a0f9988144c5ab4957171b82ca5fcdcb"
+    },
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/GfV3Schema10UpgradeInstrumentedTest.kt",
+      "beforeSha256": "1d4537341eccdfe5c9a1255024b84fa0adbf775253ecee384a4b9e0a773c78fd",
+      "afterSha256": "21444d4b8268ea7742f3e0e1fc4e7f0f9f8f53418c11f9d74075e2e7a168c17c"
+    },
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q01AndroidRuntimeTest.kt",
+      "beforeSha256": "da596028e61d7b93ad169d81ea154f2dd68af7de5e8e2434fda8d2ee406b88fd",
+      "afterSha256": "1347981ad0d2f082da638e3813d6cdd8c28fed1e82e73218dfeb81c813769ba7"
+    },
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt",
+      "beforeSha256": "d985cbea4d419f1a45d880850f591aa6b9f9bf9c9f3ffacf50bad6ee942f5615",
+      "afterSha256": "ce5b8a2fba4673624718077bc2f567cb3411851ad4f336d6428260ad81d826d5"
+    },
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q05ActivityInstrumentedTest.kt",
+      "beforeSha256": "3c72ea79c9178620184a1600fc025c43dd1da9a9c6d15c673ba0d06c0faaa458",
+      "afterSha256": "4f89ef416fec178824ca2b035a02ca2cbf7f9a7a400f985053c199f0414bed44"
+    },
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q07RinFastNativeIntegrationInstrumentedTest.kt",
+      "beforeSha256": "e0f344a39f88a79b62603b5af19eba9f234a4fe55569ea2fc100712c1c1e9bab",
+      "afterSha256": "f3c357945c2a69aa216e03cca81ad9b07047966111818c9a7bbfa7d331c5cb22"
+    },
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q08LevemirNativeInstrumentedTest.kt",
+      "beforeSha256": "52d9452047289e4b56e1bd6afea41f75b2450c4a626e0c1d9ae8e66d468720da",
+      "afterSha256": "c55a5654bee2ac7cd035f79e0bfbda15b00297126ef75a2bf0076f4b59b27611"
+    },
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q14DiagnosticPortInstrumentedTest.kt",
+      "beforeSha256": "061fdd80a4e5852ad228831800361989ca559852dce6ea06c6410f7ffc1fe360",
+      "afterSha256": "5b5113b4c881a5e214baaea355485d0a887229cbd8e8bce15573a6096bed9e31"
+    },
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt",
+      "beforeSha256": "92e2b6ffdaf6b94bd882f2483a2b42eb92d995fa54192549ad006a0b24586fe3",
+      "afterSha256": "013ddfd8517b70aa75a867427b963035a3ae28de4783a14ae7096f1bc9449616"
+    },
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q14Schema11InstrumentedTest.kt",
+      "beforeSha256": "530b57661118e1fc6019da45c7301f828facfde2bff3237db36d9923bbe0ffea",
+      "afterSha256": "812e09aa8a8fcc264ff76e61eadbab028ece40fc8f7481609efe0670fe45299f"
+    },
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q14Schema15ResearchRestoreInstrumentedTest.kt",
+      "beforeSha256": "16be166fd777a05f6593e1d54c3d5703df60d83c5bc3a864c162f6f17850dcba",
+      "afterSha256": "f1de150a0f09f594f17be10c51d62ceb52302bbf01418308262a3eff10dad26d"
+    },
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q14Schema17ArchiveInstrumentedTest.kt",
+      "beforeSha256": "293cb627f87e95ac3ae0ade03096a9f98fa71fc03b2b883c09b4d96c599516c7",
+      "afterSha256": "a76ae4e567c262f6e1b78e49f10608f2277a50662b6fdbe50496c8f5b4f90282"
+    },
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q17FactLinkInstrumentedTest.kt",
+      "beforeSha256": null,
+      "afterSha256": "22f16795a4532e412fb624547a4ac8daaeebd7d430d066aea83083c295b05916"
+    },
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q17Qa10Q07ReceiptInstrumentedTest.kt",
+      "beforeSha256": null,
+      "afterSha256": "faf9ebc989cf17d63b510aef62e1859e70283b136d358d716a708def361ff696"
+    },
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q17ReceiptReadbackInstrumentedTest.kt",
+      "beforeSha256": "96a658446f3bdb8c5e4b6983ce00385bf334600a3fd6a4b5ece69b9236a0bca6",
+      "afterSha256": "f9fbae4e3daa6c7f1968658438e0336cf0dbcc4aba5efeb998aebcf3bcddfc4f"
+    },
+    {
+      "path": "app/src/main/assets/db/schema_v18.sql",
+      "beforeSha256": null,
+      "afterSha256": "42e6bc0228ae55bdea1c4174bd4f78040462f8e5436b6cbc618a3a58b9f709f6"
+    },
+    {
+      "path": "app/src/main/assets/db/schema_v19.sql",
+      "beforeSha256": null,
+      "afterSha256": "15e26e719189c0c7ab7b43841dc2a8a1ae959a1209705ba24f24e6ec55752966"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfDbHelper.kt",
+      "beforeSha256": "285a3a0763a63b477ff867bfeb076ad7d7824c01c81e0f552a9b3e78f7bf791d",
+      "afterSha256": "a798aab450c67c6b07dee249b33a7e5660698f41fce1421edc1099313bcd4154"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3CorrectionWriter.kt",
+      "beforeSha256": "7c4cbe3cf86fc64fcb74aa4a3311625279db37613893bbfca119d5c1759a03c7",
+      "afterSha256": "c03ba61d00b4e26cce0fc4b44b64b0c7f73a8cd6ad96ea41a4776c258e9d0b2d"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3EncryptedSnapshot.kt",
+      "beforeSha256": "211e61fee9a296d19c364391ba39589e1f98ff4818b1e046f87d010b94e475d6",
+      "afterSha256": "d925edc4a741b333e3f2d74570174d5754c6f24a23b270baea492b2912c79aa5"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3NativeModuleGateway.kt",
+      "beforeSha256": "e534b91dad89b8edb7984aec353535804856ee0a9a191efa1b24b895800f6103",
+      "afterSha256": "f8b9ef127768b135bb013c6d75ff80fb303924508b4629a7712eff0456200279"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3NativeWriter.kt",
+      "beforeSha256": "65155399e29640c092d4d7d7dfeb00e4f8561df822f601b0920ddf27a0008da5",
+      "afterSha256": "2874a09d2f90e420a910890ac3adf50e66716a7add76cbc48a5b4b32843baaed"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07InjectionFacts.kt",
+      "beforeSha256": "2b70d19f63063fe973b61db168255d2d1860078a9447661a3b098bb9a97c348b",
+      "afterSha256": "c49c2b13411aaafe691419ee48b54cfaf3c0a4cb405baf09d3d9d2669f1367bd"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07OwnerQueue.kt",
+      "beforeSha256": "3edf9ffeaf2a2e099bfbb327bda521666dbf7c5e275b33b9678ea6c417dc5e0d",
+      "afterSha256": "e74ef29ee8dcd805d4a55baba80f0dea64d4d416e485b46633aeb24ee5df8dd2"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07ReceiptPort.kt",
+      "beforeSha256": null,
+      "afterSha256": "3a0fae8e015589501d408100798e1bf6f339f3b9d78ecde83a9fbe3ef86f12f1"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q13ConfirmedLinkHost.kt",
+      "beforeSha256": null,
+      "afterSha256": "bd43c07db5873ce9bfe43bae88ba3ee89e48e9239e9aedbf59a009b6c394dabd"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q16PermissionGeneration.kt",
+      "beforeSha256": null,
+      "afterSha256": "c6e13147182f94067f9bd22675010a4f4eb3cc419092a2581bb25bc7541094d2"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Q17FactLinks.kt",
+      "beforeSha256": null,
+      "afterSha256": "86d6d1d7b410874b956b8ad8920df5a315a78d5fe50e2c199aae214c2bf4dbac"
+    },
+    {
+      "path": "app/src/main/java/org/glukopapa/v3/m00/GfV3Storage.kt",
+      "beforeSha256": "51fcfef4b4991b3945fea63561ea263896df0535dea6f46f20bebdd79e2b1ef2",
+      "afterSha256": "857ac794b63b725d1752e92043514149aa1b879009d2422536b9058cfd7336eb"
+    }
+  ]
+}

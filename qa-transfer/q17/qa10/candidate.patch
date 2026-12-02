@@ -1,0 +1,1391 @@
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/GfV3Schema10InstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/GfV3Schema10InstrumentedTest.kt
+@@ -39,7 +39,7 @@
+             }finally{old.close()}
+             val raw=scratch.readBytes();val m=JSONObject().put("format","GPV3-ENCRYPTED-SQLITE").put("formatVersion",2).put("app","org.glukopapa.v3.m00").put("createdAtUtc","2026-11-27T00:00:00Z").put("revision",71).put("sqliteUserVersion",9).put("schemaFingerprint",fp).put("sqliteBytes",raw.size).put("sqliteSha256",hash(raw)).put("method","SQLITE_VACUUM_INTO_WAL_SAFE").toString().toByteArray(Charsets.UTF_8)
+             val clear=ByteBuffer.allocate(4+m.size+raw.size).order(ByteOrder.BIG_ENDIAN).putInt(m.size).put(m).put(raw).array();val encrypted=try{GfV3BackupCodec.encrypt(clear,pass)}finally{raw.fill(0);clear.fill(0)}
+-            val db=h.writableDatabase;assertEquals(17,db.version)
++            val db=h.writableDatabase;assertEquals(GfDbHelper.SCHEMA_VERSION,db.version)
+             fun revision()=db.rawQuery("SELECT revision FROM v3_meta WHERE id=1",null).use{assertTrue(it.moveToFirst());it.getLong(0)}
+             val backup=GfV3EncryptedSnapshot(ctx,h)
+             try {
+@@ -48,7 +48,7 @@
+                 backup.restoreEncrypted(encrypted,pass,revision());assertEquals(71L,revision());assertEquals(before,fingerprint(db))
+                 fun checkRows(){db.rawQuery("SELECT proposal_id,payload_json FROM v3_coefficient_proposals",null).use{assertTrue(it.moveToFirst());assertEquals("qa-p",it.getString(0));assertEquals("{}",it.getString(1));assertFalse(it.moveToNext())};db.rawQuery("SELECT inbox_id,verification_status FROM v3_sync_inbox",null).use{assertTrue(it.moveToFirst());assertEquals("qa-s",it.getString(0));assertEquals("NATIVE_AUTH_VERIFIED",it.getString(1));assertFalse(it.moveToNext())}}
+                 checkRows();val fresh=backup.createEncrypted(pass)
+-                try{assertEquals(17,backup.inspectEncrypted(fresh,pass).dbVersion);db.execSQL("DELETE FROM v3_sync_inbox");db.execSQL("DELETE FROM v3_coefficient_proposals");backup.restoreEncrypted(fresh,pass,revision());checkRows();assertEquals(before,fingerprint(db))}finally{fresh.fill(0)}
++                try{assertEquals(GfDbHelper.SCHEMA_VERSION,backup.inspectEncrypted(fresh,pass).dbVersion);db.execSQL("DELETE FROM v3_sync_inbox");db.execSQL("DELETE FROM v3_coefficient_proposals");backup.restoreEncrypted(fresh,pass,revision());checkRows();assertEquals(before,fingerprint(db))}finally{fresh.fill(0)}
+             }finally{encrypted.fill(0)}
+         }finally{pass.fill('\u0000');scratch.delete();h.close();ctx.deleteDatabase("glukopapa_v3.db")}
+     }
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/GfV3Schema10UpgradeInstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/GfV3Schema10UpgradeInstrumentedTest.kt
+@@ -62,14 +62,14 @@
+         val (old,rows)=createOld()
+         try{
+             val h=GfDbHelper(ctx);val upgraded:List<String>
+-            try{val db=h.writableDatabase;assertEquals(17,db.version);assertEquals(rows,allData(db).filterKeys{it!="v3_meal_absorption" && it!="v3_q14_permission_generation" && it!="v3_q14_scenario_archive" && it !in setOf("q14_qa_history_context","q14_qa_history_block","q14_qa_history_state")});assertIntegrity(db);upgraded=schema(db);val replaced=setOf("v3_extended_receipts","v3_extended_change_feed","v3_write_grants")
++            try{val db=h.writableDatabase;assertEquals(GfDbHelper.SCHEMA_VERSION,db.version);assertEquals(rows,allData(db).filterKeys{it!="v3_meal_absorption" && it!="v3_q14_permission_generation" && it!="v3_q14_scenario_archive" && it !in setOf("q14_qa_history_context","q14_qa_history_block","q14_qa_history_state","v3_q16_permission_generation","v3_q17_fact_links")});assertIntegrity(db);upgraded=schema(db);val replaced=setOf("v3_extended_receipts","v3_extended_change_feed","v3_write_grants")
+             assertTrue(upgraded.containsAll(old.filter{JSONArray(it).getString(1) !in replaced}))
+             assertEquals(23,upgraded.size-old.size);assertEquals(0L,db.rawQuery("SELECT COUNT(*) FROM q14_qa_history_context",null).use{c->check(c.moveToFirst());c.getLong(0)});assertEquals(0L,db.rawQuery("SELECT COUNT(*) FROM q14_qa_history_block",null).use{c->check(c.moveToFirst());c.getLong(0)});assertEquals(0L,GfV3Q14QaBackupGuard.epoch(db));assertEquals(0L,db.rawQuery("SELECT COUNT(*) FROM v3_q14_scenario_archive",null).use{c->check(c.moveToFirst());c.getLong(0)});assertEquals(0L,GfV3Q14PermissionGeneration.read(db))
+             assertEquals(0L,db.rawQuery("SELECT COUNT(*) FROM v3_meal_absorption",null).use{c->check(c.moveToFirst());c.getLong(0)})
+-                val added=(upgraded-old.toSet()).map{JSONArray(it).getString(1)}.toSet();assertEquals(expectedIndexes()+replaced+setOf("q14_qa_history_context","q14_qa_history_block","q14_qa_history_state","q14_qa_history_no_overlap","q14_qa_history_context_no_update","q14_qa_history_block_no_update")+setOf("v3_q14_scenario_archive","idx_q14_scenario_archive_profile")+setOf("v3_meal_absorption","idx_v3_absorption_profile_revision")+setOf("v3_q14_permission_generation","q14_generation_v3_module_registry_insert","q14_generation_v3_module_registry_update","q14_generation_v3_module_registry_delete","q14_generation_v3_write_grants_insert","q14_generation_v3_write_grants_update","q14_generation_v3_write_grants_delete"),added)
++                val added=(upgraded-old.toSet()).map{JSONArray(it).getString(1)}.toSet();assertEquals(expectedIndexes()+replaced+setOf("q14_qa_history_context","q14_qa_history_block","q14_qa_history_state","q14_qa_history_no_overlap","q14_qa_history_context_no_update","q14_qa_history_block_no_update")+setOf("v3_q14_scenario_archive","idx_q14_scenario_archive_profile")+setOf("v3_meal_absorption","idx_v3_absorption_profile_revision")+setOf("v3_q14_permission_generation","q14_generation_v3_module_registry_insert","q14_generation_v3_module_registry_update","q14_generation_v3_module_registry_delete","q14_generation_v3_write_grants_insert","q14_generation_v3_write_grants_update","q14_generation_v3_write_grants_delete")+setOf("v3_q16_permission_generation","q16_generation_registry_insert","q16_generation_registry_update","q16_generation_registry_delete","v3_q17_fact_links","ix_v3_q17_fact_links_current"),added)
+             }finally{h.close()}
+-            val reopened=GfDbHelper(ctx);try{val db=reopened.writableDatabase;assertEquals(17,db.version);assertEquals(rows,allData(db).filterKeys{it!="v3_meal_absorption" && it!="v3_q14_permission_generation" && it!="v3_q14_scenario_archive" && it !in setOf("q14_qa_history_context","q14_qa_history_block","q14_qa_history_state")});assertEquals(upgraded,schema(db));assertIntegrity(db)}finally{reopened.close()}
+-            ctx.deleteDatabase(name);val fresh=GfDbHelper(ctx);try{assertEquals(upgraded,schema(fresh.writableDatabase));assertEquals(17,fresh.writableDatabase.version)}finally{fresh.close()}
++            val reopened=GfDbHelper(ctx);try{val db=reopened.writableDatabase;assertEquals(GfDbHelper.SCHEMA_VERSION,db.version);assertEquals(rows,allData(db).filterKeys{it!="v3_meal_absorption" && it!="v3_q14_permission_generation" && it!="v3_q14_scenario_archive" && it !in setOf("q14_qa_history_context","q14_qa_history_block","q14_qa_history_state","v3_q16_permission_generation","v3_q17_fact_links")});assertEquals(upgraded,schema(db));assertIntegrity(db)}finally{reopened.close()}
++            ctx.deleteDatabase(name);val fresh=GfDbHelper(ctx);try{assertEquals(upgraded,schema(fresh.writableDatabase));assertEquals(GfDbHelper.SCHEMA_VERSION,fresh.writableDatabase.version)}finally{fresh.close()}
+         }finally{ctx.deleteDatabase(name)}
+     }
+     @Test fun schema10UpgradeCollisionRollsBackAndCanRetry() {
+@@ -80,7 +80,7 @@
+             assertTrue("collision must reject: $collision",rejected)
+             val db=SQLiteDatabase.openDatabase(ctx.getDatabasePath(name).absolutePath,null,SQLiteDatabase.OPEN_READWRITE)
+             try{assertEquals(9,db.version);assertEquals(old,schema(db));assertEquals(rows,allData(db));assertIntegrity(db);db.execSQL("DROP INDEX $collision")}finally{db.close()}
+-            val retry=GfDbHelper(ctx);try{val next=retry.writableDatabase;assertEquals(17,next.version);assertEquals(rows,allData(next).filterKeys{it!="v3_meal_absorption" && it!="v3_q14_permission_generation" && it!="v3_q14_scenario_archive" && it !in setOf("q14_qa_history_context","q14_qa_history_block","q14_qa_history_state")});assertIntegrity(next);val names=next.rawQuery("SELECT name FROM sqlite_master WHERE type='index'",null).use{c->val a=mutableSetOf<String>();while(c.moveToNext())a.add(c.getString(0));a};assertTrue(names.containsAll(expectedIndexes()))}finally{retry.close()}
++            val retry=GfDbHelper(ctx);try{val next=retry.writableDatabase;assertEquals(GfDbHelper.SCHEMA_VERSION,next.version);assertEquals(rows,allData(next).filterKeys{it!="v3_meal_absorption" && it!="v3_q14_permission_generation" && it!="v3_q14_scenario_archive" && it !in setOf("q14_qa_history_context","q14_qa_history_block","q14_qa_history_state","v3_q16_permission_generation","v3_q17_fact_links")});assertIntegrity(next);val names=next.rawQuery("SELECT name FROM sqlite_master WHERE type='index'",null).use{c->val a=mutableSetOf<String>();while(c.moveToNext())a.add(c.getString(0));a};assertTrue(names.containsAll(expectedIndexes()))}finally{retry.close()}
+         }}finally{ctx.deleteDatabase(name)}
+     }
+ }
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/Q01AndroidRuntimeTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q01AndroidRuntimeTest.kt
+@@ -57,7 +57,7 @@
+         var db=GfDbHelper(ctx)
+         var store=storage(ctx,db)
+         assertEquals(3,store.schemaVersion())
+-        assertEquals(17,db.readableDatabase.version)
++        assertEquals(GfDbHelper.SCHEMA_VERSION,db.readableDatabase.version)
+         val initial=store.revision()
+         store.initializeProfile("profile-emulator-qa","Europe/London",initial)
+         val gateway=GfV3NativeModuleGateway(store,GfV3NativeWriter(db),GfV3CorrectionWriter(db),db)
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt
+@@ -212,7 +212,7 @@
+         try {
+             val result=GfV3EncryptedSnapshot(ctx,helper).restoreEncrypted(envelope,pass,1)
+             assertEquals(7,result.dbVersion) // source version unchanged; live store remains v10
+-            assertEquals(17,helper.readableDatabase.version)
++            assertEquals(GfDbHelper.SCHEMA_VERSION,helper.readableDatabase.version)
+             assertEquals(0L,count("v3_nutrition_drafts"))
+             assertEquals(0L,count("v3_nutrition_draft_receipts"))
+             assertEquals(0L,count("v3_nutrition_draft_change_feed"))
+@@ -238,7 +238,7 @@
+         val backup=GfV3EncryptedSnapshot(ctx,helper).createEncrypted(pass)
+         drafts.save(command("allergens",JSONArray().put("milk"),1,"q04:smoke-6"))
+         val result=GfV3EncryptedSnapshot(ctx,helper).restoreEncrypted(backup,pass,2)
+-        assertEquals(17,result.dbVersion)
++        assertEquals(GfDbHelper.SCHEMA_VERSION,result.dbVersion)
+         assertEquals("gluten",drafts.read().getJSONObject("state").getJSONArray("allergens").getString(0))
+         backup.fill(0)
+     }
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/Q05ActivityInstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q05ActivityInstrumentedTest.kt
+@@ -167,8 +167,8 @@
+         val expected=rev()
+         try {
+             val ret=GfV3EncryptedSnapshot(ctx,helper).restoreEncrypted(encrypted,pass,expected)
+-            assertEquals(17,ret.dbVersion)
+-            assertEquals(17,helper.readableDatabase.version)
++            assertEquals(GfDbHelper.SCHEMA_VERSION,ret.dbVersion)
++            assertEquals(GfDbHelper.SCHEMA_VERSION,helper.readableDatabase.version)
+             assertEquals(3L,count("v3_q05_condition_history"))
+             assertEquals(1.15,at(t2).getDouble("illnessFactor"),0.0001)
+             assertEquals(1.35,at(t3).getDouble("illnessFactor"),0.0001)
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/Q07RinFastNativeIntegrationInstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q07RinFastNativeIntegrationInstrumentedTest.kt
+@@ -125,7 +125,7 @@
+         val beforeRestore=rev()
+         try {
+             val restored=GfV3EncryptedSnapshot(ctx,helper).restoreEncrypted(encrypted,pass,beforeRestore)
+-            assertEquals(17,restored.dbVersion)
++            assertEquals(GfDbHelper.SCHEMA_VERSION,restored.dbVersion)
+             val shots=storage.readShellPort("journal").getJSONObject("data").getJSONArray("events")
+             assertEquals(1,shots.length());assertEquals(1.0,shots.getJSONObject(0).getDouble("units"),0.00001)
+             assertEquals(0L,rows("v3_record_corrections"))
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/Q08LevemirNativeInstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q08LevemirNativeInstrumentedTest.kt
+@@ -91,7 +91,7 @@
+             val port=gateway.bindInstalledAdapter(GfV3Q08Rules.OWNER)
+             port.correct("events",id,"qa-restore-correction","qa-restore-key",storage.revision(),0,JSONObject().put("units",2.0),"QA actual correction","OWNER_MANUAL")
+             val restored=GfV3EncryptedSnapshot(ctx,helper).restoreEncrypted(encrypted,pass,storage.revision())
+-            assertEquals(17,restored.dbVersion)
++            assertEquals(GfDbHelper.SCHEMA_VERSION,restored.dbVersion)
+             val events=storage.readShellPort("journal").getJSONObject("data").getJSONArray("events")
+             assertEquals(1,events.length());val e=events.getJSONObject(0);assertEquals(id,e.getString("eventId"));assertEquals("levemir",e.getString("insulinId"));assertEquals(at,e.getString("occurredAtUtc"));assertEquals(1.5,e.getDouble("units"),0.000001)
+             assertEquals(0,count("v3_record_corrections"));assertEquals(1,count("v3_write_receipts"))
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/Q14DiagnosticPortInstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q14DiagnosticPortInstrumentedTest.kt
+@@ -36,7 +36,7 @@
+     }
+     private fun input(h:GfDbHelper)=count(h,"SELECT input_revision FROM v3_meta WHERE id=1")
+     @Test fun q14NoAutomaticGrantOrGenericRoute()=fixture{h,s,g->
+-        assertEquals(17,h.readableDatabase.version)
++        assertEquals(GfDbHelper.SCHEMA_VERSION,h.readableDatabase.version)
+         assertEquals(1L,count(h,"SELECT COUNT(*) FROM v3_module_registry WHERE module_id='GFMealAbsorption' AND status='NOT_CONNECTED' AND feature_enabled=0"))
+         assertEquals(0L,count(h,"SELECT COUNT(*) FROM v3_write_grants WHERE role='cobPublisher'"))
+         val p=g.bindInstalledAdapter(owner)
+@@ -98,7 +98,7 @@
+         val generationBefore=GfV3Q14PermissionGeneration.read(h.readableDatabase)
+         val backup=GfV3EncryptedSnapshot(ctx,h);val pass="qa-q14-only-passphrase".toCharArray();val rev=s.revision();val enc=backup.createEncrypted(pass)
+         try{
+-            assertEquals(17,backup.inspectEncrypted(enc,pass).dbVersion)
++            assertEquals(GfDbHelper.SCHEMA_VERSION,backup.inspectEncrypted(enc,pass).dbVersion)
+             h.writableDatabase.execSQL("DELETE FROM v3_meal_absorption")
+             backup.restoreEncrypted(enc,pass,rev)
+             assertEquals(rev,s.revision());assertEquals(1L,count(h,"SELECT COUNT(*) FROM v3_meal_absorption WHERE cob_g IS NULL"))
+@@ -127,7 +127,7 @@
+         val enc=try{GfV3BackupCodec.encrypt(clear,pass)}finally{raw.fill(0);clear.fill(0)}
+         try{
+             val backup=GfV3EncryptedSnapshot(ctx,h);assertEquals(legacyVersion,backup.inspectEncrypted(enc,pass).dbVersion)
+-            backup.restoreEncrypted(enc,pass,s.revision());assertEquals(17,h.readableDatabase.version);assertEquals(8L,s.revision());assertEquals(6L,input(h))
++            backup.restoreEncrypted(enc,pass,s.revision());assertEquals(GfDbHelper.SCHEMA_VERSION,h.readableDatabase.version);assertEquals(8L,s.revision());assertEquals(6L,input(h))
+             assertEquals(1L,count(h,"SELECT COUNT(*) FROM v3_write_grants WHERE module_id='GFSettings' AND role='settingsWriter'"));assertEquals(0L,count(h,"SELECT COUNT(*) FROM v3_write_grants WHERE role='cobPublisher'"));assertEquals(if(legacyVersion>=14)1L else 0L,count(h,"SELECT COUNT(*) FROM v3_meal_absorption"));if(legacyVersion>=14)assertEquals(1L,count(h,"SELECT COUNT(*) FROM v3_meal_absorption WHERE publication_id='qa-legacy-diag' AND result_scope='DIAGNOSTIC_ONLY' AND source_revision=6 AND created_revision=8 AND cob_g IS NULL AND allow_dose=0"))
+         }finally{enc.fill(0);pass.fill('\u0000');file.delete()}
+     }}
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt
+@@ -419,7 +419,7 @@
+         val a=p.archiveQ14SelectedScenario("qa-archive-one","qa-archive-key",req,now)
+         val pass="synthetic-archive-passphrase".toCharArray();val backup=GfV3EncryptedSnapshot(ctx,h);val enc=backup.createEncrypted(pass)
+         try{
+-            assertEquals(17,backup.inspectEncrypted(enc,pass).dbVersion)
++            assertEquals(GfDbHelper.SCHEMA_VERSION,backup.inspectEncrypted(enc,pass).dbVersion)
+             h.writableDatabase.execSQL("DELETE FROM v3_q14_scenario_archive")
+             assertNotNull(runCatching{p.readQ14HistoricalArchive("qa-archive-one")}.exceptionOrNull())
+             backup.restoreEncrypted(enc,pass,s.revision())
+@@ -518,7 +518,7 @@
+         // Restore must preserve both actual publisher snapshots as historical data.
+         val backup=GfV3EncryptedSnapshot(ctx,h);val pass="qa-v036-research-only".toCharArray();val enc=backup.createEncrypted(pass);val savedRev=s.revision()
+         try {
+-            assertEquals(17,backup.inspectEncrypted(enc,pass).dbVersion)
++            assertEquals(GfDbHelper.SCHEMA_VERSION,backup.inspectEncrypted(enc,pass).dbVersion)
+             db.execSQL("DELETE FROM v3_meal_absorption WHERE result_scope='RECORDED_RESEARCH_SNAPSHOT'")
+             assertNotNull(runCatching{q11.readQ14ResearchSnapshotForQ11("qa-research-snapshot",profile)}.exceptionOrNull())
+             backup.restoreEncrypted(enc,pass,savedRev);assertEquals(savedRev,s.revision())
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/Q14Schema11InstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q14Schema11InstrumentedTest.kt
+@@ -57,7 +57,7 @@
+         ctx.deleteDatabase(name);seed(ctx.getDatabasePath(name))
+         try{
+             val h=GfDbHelper(ctx)
+-            val fp=try{val db=h.writableDatabase;assertEquals(17,db.version);oldRows(db);integrity(db);assertEquals(0L,num(db,"SELECT COUNT(*) FROM v3_meal_absorption"));fingerprint(db)}finally{h.close()}
++            val fp=try{val db=h.writableDatabase;assertEquals(GfDbHelper.SCHEMA_VERSION,db.version);oldRows(db);integrity(db);assertEquals(0L,num(db,"SELECT COUNT(*) FROM v3_meal_absorption"));fingerprint(db)}finally{h.close()}
+             val r=GfDbHelper(ctx);try{assertEquals(fp,fingerprint(r.writableDatabase));oldRows(r.writableDatabase)}finally{r.close()}
+             ctx.deleteDatabase(name);val f=GfDbHelper(ctx);try{assertEquals(fp,fingerprint(f.writableDatabase))}finally{f.close()}
+         }finally{ctx.deleteDatabase(name)}
+@@ -68,7 +68,7 @@
+             val h=GfDbHelper(ctx);try{reject{h.writableDatabase}}finally{h.close()}
+             val old=SQLiteDatabase.openDatabase(ctx.getDatabasePath(name).absolutePath,null,SQLiteDatabase.OPEN_READWRITE)
+             try{assertEquals(10,old.version);assertEquals(before,fingerprint(old));oldRows(old);integrity(old);old.execSQL("DROP TABLE v3_meal_absorption")}finally{old.close()}
+-            val r=GfDbHelper(ctx);try{assertEquals(17,r.writableDatabase.version);oldRows(r.writableDatabase)}finally{r.close()}
++            val r=GfDbHelper(ctx);try{assertEquals(GfDbHelper.SCHEMA_VERSION,r.writableDatabase.version);oldRows(r.writableDatabase)}finally{r.close()}
+         }finally{ctx.deleteDatabase(name)}
+     }
+     @Test fun q14Schema11AuthenticatedV10AndV11Roundtrip(){
+@@ -94,7 +94,7 @@
+                 }finally{db.endTransaction()}
+                 val epoch=GfV3RestoreFence.capture{0}.first;val fresh=backup.createEncrypted(pass)
+                 try{
+-                    assertEquals(17,backup.inspectEncrypted(fresh,pass).dbVersion)
++                    assertEquals(GfDbHelper.SCHEMA_VERSION,backup.inspectEncrypted(fresh,pass).dbVersion)
+                     db.execSQL("DELETE FROM v3_meal_absorption");backup.restoreEncrypted(fresh,pass,9)
+                     assertEquals(9L,num(db,"SELECT revision FROM v3_meta WHERE id=1"));assertEquals(6L,num(db,"SELECT input_revision FROM v3_meta WHERE id=1"))
+                     assertEquals(1L,num(db,"SELECT COUNT(*) FROM v3_meal_absorption WHERE publication_id='qa-result' AND cob_g IS NULL AND result_status='UNKNOWN'"))
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/Q14Schema15ResearchRestoreInstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q14Schema15ResearchRestoreInstrumentedTest.kt
+@@ -26,7 +26,7 @@
+             s.initializeProfile(profile,"UTC",s.revision())
+             val g=GfV3NativeModuleGateway(s,GfV3NativeWriter(h),GfV3CorrectionWriter(h),h)
+             val db=h.writableDatabase
+-            assertEquals(17,db.version)
++            assertEquals(GfDbHelper.SCHEMA_VERSION,db.version)
+             fun count(sql:String)=db.rawQuery(sql,null).use{check(it.moveToFirst());it.getLong(0)}
+             fun rows(table:String):List<List<String?>> = db.rawQuery("SELECT * FROM $table ORDER BY rowid",null).use { c ->
+                 val r=mutableListOf<List<String?>>()
+@@ -81,7 +81,7 @@
+             val revision=s.revision();val generation=count("SELECT generation FROM v3_q14_permission_generation WHERE id=1")
+             val backup=GfV3EncryptedSnapshot(ctx,h);val pass="qa-v030-synthetic-only".toCharArray();val enc=backup.createEncrypted(pass)
+             try {
+-                assertEquals(17,backup.inspectEncrypted(enc,pass).dbVersion)
++                assertEquals(GfDbHelper.SCHEMA_VERSION,backup.inspectEncrypted(enc,pass).dbVersion)
+                 db.execSQL("DELETE FROM v3_meal_absorption WHERE result_scope='HISTORICAL_RESEARCH_ONLY'")
+                 assertEquals(0L,count("SELECT COUNT(*) FROM v3_meal_absorption WHERE result_scope='HISTORICAL_RESEARCH_ONLY'"))
+                 backup.restoreEncrypted(enc,pass,revision)
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/Q14Schema17ArchiveInstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q14Schema17ArchiveInstrumentedTest.kt
+@@ -31,7 +31,7 @@
+         try {
+             val db=helper.writableDatabase
+             check(File(db.path).canonicalFile == ctx.getDatabasePath("glukopapa_v3.db").canonicalFile)
+-            assertEquals(17,db.version)
++            assertEquals(GfDbHelper.SCHEMA_VERSION,db.version)
+             action(ctx,helper,db)
+         } finally {helper.close();check(root.deleteRecursively())}
+     }
+@@ -71,7 +71,7 @@
+         seed(db);val before=rows(db);val e=epoch(db);val g=GfV3Q14PermissionGeneration.read(db);val r=revision(db)
+         val q=GfV3EncryptedSnapshot(ctx,h);val enc=q.createEncrypted(pass)
+         try {
+-            assertEquals(17,q.inspectEncrypted(enc,pass).dbVersion)
++            assertEquals(GfDbHelper.SCHEMA_VERSION,q.inspectEncrypted(enc,pass).dbVersion)
+             db.execSQL("DELETE FROM q14_qa_history_block");db.execSQL("DELETE FROM q14_qa_history_context")
+             assertEquals(0L,points(db));q.restoreEncrypted(enc,pass,r)
+             assertEquals(before,rows(db));assertEquals(4032L,points(db));assertEquals(e+1,epoch(db));assertTrue(GfV3Q14PermissionGeneration.read(db)>g)
+@@ -86,7 +86,7 @@
+         val enc=try{GfV3BackupCodec.encrypt(plain,pass)}finally{plain.fill(0)}
+         try {
+             val old=q.inspectEncrypted(enc,pass);assertEquals(16,old.dbVersion)
+-            q.restoreEncrypted(enc,pass,r);assertEquals(17,db.version);assertEquals(old.revision,revision(db))
++            q.restoreEncrypted(enc,pass,r);assertEquals(GfDbHelper.SCHEMA_VERSION,db.version);assertEquals(old.revision,revision(db))
+             assertEquals(0L,points(db));assertEquals(0L,number(db,"SELECT COUNT(*) FROM q14_qa_history_context"));assertEquals(e+1,epoch(db))
+             assertEquals(1L,number(db,"SELECT COUNT(*) FROM v3_events WHERE event_id='QA-sentinel'"));integrity(db)
+         }finally{enc.fill(0)}
+--- /dev/null
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q17FactLinkInstrumentedTest.kt
+@@ -0,0 +1,207 @@
++package org.glukopapa.v3.m00
++
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import androidx.test.platform.app.InstrumentationRegistry
++import org.json.JSONArray
++import org.json.JSONObject
++import org.junit.After
++import org.junit.Assert.*
++import org.junit.Before
++import org.junit.Test
++import org.junit.runner.RunWith
++import java.time.Instant
++
++@RunWith(AndroidJUnit4::class)
++class Q17FactLinkInstrumentedTest {
++    private val ctx get() = InstrumentationRegistry.getInstrumentation().targetContext
++    private lateinit var helper: GfDbHelper
++    private lateinit var storage: GfV3Storage
++    private lateinit var gateway: GfV3NativeModuleGateway
++    private val shotPort get() = gateway.bindInstalledAdapter("GFInjectionFact")
++    private val mealPort get() = gateway.bindInstalledAdapter("GFNutrition")
++
++    @Before fun prepare() {
++        ctx.deleteDatabase("glukopapa_v3.db")
++        openStorage()
++        storage.initializeProfile("qa17-link-profile", "UTC", storage.revision())
++        grant("GFInjectionFact", "[\"actionWriter\"]", "[\"journal\"]")
++        grant("GFNutrition", "[\"mealFlow\"]", "[\"food\"]")
++        grant("GFMealTimingService", "[]", "[\"research\"]")
++    }
++
++    @After fun cleanup() {
++        helper.close()
++        ctx.deleteDatabase("glukopapa_v3.db")
++    }
++
++    private fun openStorage() {
++        helper = GfDbHelper(ctx)
++        fun asset(name: String) = ctx.assets.open("db/$name").bufferedReader().use { it.readText() }
++        storage = GfV3Storage(helper, asset("module_catalog_v1.json"), asset("writer_grants_v0.12.json"))
++        gateway = GfV3NativeModuleGateway(storage, GfV3NativeWriter(helper), GfV3CorrectionWriter(helper), helper)
++    }
++
++    private fun grant(id: String, writers: String, readers: String) {
++        helper.writableDatabase.execSQL(
++            """UPDATE v3_module_registry SET status='OWNER_INTEGRATION_ACCEPTED',feature_enabled=1,
++               write_roles_json=?,read_roles_json=? WHERE module_id=?""", arrayOf(writers, readers, id)
++        )
++    }
++
++    private fun plate(): JSONObject {
++        val item = JSONObject().put("name", "Synthetic food").put("unit", "g").put("amount", 100.0)
++            .put("nutritionStatus", "estimated").put("carbs", 20.0).put("protein", 3.0)
++            .put("fat", 1.0).put("kcal", 105.0)
++        val totals = JSONObject().put("count", 1).put("amount", 100.0).put("carbs", 20.0)
++            .put("protein", 3.0).put("fat", 1.0).put("kcal", 105.0)
++        return JSONObject().put("schema", "GFPlate.v1").put("source", "GFNutrition")
++            .put("containsEstimatedValues", true).put("items", JSONArray().put(item)).put("totals", totals)
++    }
++
++    private fun recordFacts(complete: Boolean = true) {
++        val now = Instant.now().minusSeconds(120)
++        val start = now.plusSeconds(30).toString()
++        GfV3Q07InjectionFacts(shotPort).confirm(
++            "qa17-shot-1", "qa17-shot-write-1", 1.0, "abdomen", now.toString(), "", storage.revision(), true
++        )
++        val meals = GfV3Q04MealFacts(mealPort)
++        val plan = plate()
++        meals.plan("qa17-meal-1", plan, "qa17-meal-plan-1", storage.revision(), start)
++        if (complete) {
++            meals.start("qa17-meal-1", plan, "qa17-meal-start-1", storage.revision(), start)
++            meals.confirmActual("qa17-meal-1", plan, plate(), "qa17-meal-event-1", "qa17-meal-confirm-1",
++                storage.revision(), true, start, now.plusSeconds(60).toString())
++        }
++    }
++
++    private fun draft() = shotPort.previewQ17FactLink("qa17-shot-1", "qa17-meal-1")
++
++    private fun confirm(id: String = "qa17-link-1", draft: GfV3Q17FactLinks.Confirmation = draft()) =
++        shotPort.confirmQ17FactLink(id, draft, true)
++
++    private fun session() = storage.openNativeYearSession(
++        "GFMealTimingService", mapOf("events" to "research", "mealSessions" to "research")
++    )
++
++    private fun lookup(): GfV3Q17FactLinks.Link? {
++        val session = session()
++        try {
++            return GfV3Q13ConfirmedLinkHost(session).confirmedAssociation("qa17-shot-1")
++        } finally {
++            session.close()
++        }
++    }
++
++    private fun count(table: String): Int =
++        helper.readableDatabase.rawQuery("SELECT COUNT(*) FROM $table", null).use {
++            it.moveToFirst()
++            it.getInt(0)
++        }
++
++    private fun reject(code: String, action: () -> Unit) {
++        val caught = runCatching(action).exceptionOrNull()
++        assertNotNull("Expected $code", caught)
++        assertEquals(code, caught?.message)
++    }
++
++    @Test fun q17ToGFStorageToQ13RequiresExplicitConfirmationAndKeepsOriginalFacts() {
++        recordFacts()
++        assertNull(lookup())
++        assertEquals(2, count("v3_events"))
++        val draft = draft()
++        val oldSession = session()
++        val link = try {
++            reject("Q17_FACT_LINK_OWNER_CONFIRMATION_REQUIRED") {
++                shotPort.confirmQ17FactLink("qa17-link-1", draft, false)
++            }
++            val saved = confirm(draft = draft)
++            assertNull(GfV3Q13ConfirmedLinkHost(oldSession).confirmedAssociation("qa17-shot-1"))
++            saved
++        } finally {
++            oldSession.close()
++        }
++        assertEquals(link, confirm("qa17-link-retry", draft))
++        assertEquals("qa17-meal-event-1", link.facts.mealEventId)
++        assertEquals("qa17-link-profile", link.profile)
++        assertEquals(draft.gfStorageRevision, storage.revision())
++        helper.close()
++        openStorage()
++        assertEquals(link, lookup())
++        assertEquals(2, count("v3_events"))
++        assertEquals(1, count("v3_q17_fact_links"))
++    }
++
++    @Test fun unfinishedMealCannotBindAndExistingInjectionIsIndependent() {
++        recordFacts(complete = false)
++        reject("Q17_FACT_LINK_REQUIRES_CONFIRMED_FACTS") { draft() }
++        assertNull(lookup())
++        assertEquals(1, count("v3_events"))
++        assertEquals(0, count("v3_q17_fact_links"))
++    }
++
++    @Test fun correctionsOnEitherFactInvalidateOnlyAssociationUntilReconfirmation() {
++        recordFacts()
++        val old = draft()
++        confirm(draft = old)
++        GfV3Q07InjectionFacts(shotPort).correct("qa17-shot-1", "qa17-shot-correction", "qa17-shot-edit",
++            storage.revision(), 0, 1.5, "abdomen", "Synthetic correction", true)
++        assertNull(lookup())
++        reject("Q17_FACT_LINK_CONTEXT_CHANGED") { confirm(draft = old) }
++        val current = confirm("qa17-link-2")
++        assertEquals(1, current.facts.injectionVersion)
++        mealPort.correct("mealSessions", "qa17-meal-1", "qa17-meal-correction", "qa17-meal-edit",
++            storage.revision(), 0, JSONObject().put("note", "Synthetic correction"), "Synthetic correction", "OWNER_MANUAL")
++        assertNull(lookup())
++        val revised = confirm("qa17-link-3")
++        assertEquals(1, revised.facts.mealSessionVersion)
++        assertEquals(revised, lookup())
++        assertEquals(3, count("v3_q17_fact_links"))
++        assertEquals(2, count("v3_events"))
++    }
++
++    @Test fun lookupAndConfirmationFailClosedForImproperModuleScopeOrProfile() {
++        recordFacts()
++        confirm()
++        val wrongWriter = gateway.bindInstalledAdapter("GFNutrition")
++        reject("Q17_FACT_LINK_WRITER_DENIED") {
++            wrongWriter.previewQ17FactLink("qa17-shot-1", "qa17-meal-1")
++        }
++        val limited = storage.openNativeYearSession("GFMealTimingService", mapOf("events" to "research"))
++        try {
++            reject("Q17_FACT_LINK_READER_DENIED") {
++                GfV3Q13ConfirmedLinkHost(limited).confirmedAssociation("qa17-shot-1")
++            }
++        } finally {
++            limited.close()
++        }
++        helper.writableDatabase.execSQL("UPDATE v3_meta SET profile_id='qa17-another-profile' WHERE id=1")
++        assertNull(lookup())
++        helper.writableDatabase.execSQL(
++            "UPDATE v3_module_registry SET feature_enabled=0 WHERE module_id='GFMealTimingService'"
++        )
++        reject("NATIVE_MODULE_NOT_ACCEPTED") { lookup() }
++    }
++
++    @Test fun encryptedRestoreKeepsLinkAndInvalidatesTheOldConfirmationAndReader() {
++        recordFacts()
++        val draft = draft()
++        val saved = confirm(draft = draft)
++        val session = session()
++        val backup = GfV3EncryptedSnapshot(ctx, helper)
++        val pass = "qa17-synthetic-backup".toCharArray()
++        val encrypted = backup.createEncrypted(pass)
++        try {
++            backup.restoreEncrypted(encrypted, pass, storage.revision())
++            reject("RESTORE_EPOCH_CHANGED") { confirm(draft = draft) }
++            reject("RESTORE_EPOCH_CHANGED") {
++                GfV3Q13ConfirmedLinkHost(session).confirmedAssociation("qa17-shot-1")
++            }
++            assertEquals(saved, lookup())
++            assertEquals(1, count("v3_q17_fact_links"))
++        } finally {
++            session.close()
++            encrypted.fill(0)
++            pass.fill(' ')
++        }
++    }
++}
+--- /dev/null
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q17Qa10Q07ReceiptInstrumentedTest.kt
+@@ -0,0 +1,143 @@
++package org.glukopapa.v3.m00
++
++import android.os.SystemClock
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import androidx.test.platform.app.InstrumentationRegistry
++import java.time.Instant
++import org.json.JSONObject
++import org.junit.After
++import org.junit.Assert.*
++import org.junit.Before
++import org.junit.Test
++import org.junit.runner.RunWith
++
++@RunWith(AndroidJUnit4::class)
++class Q17Qa10Q07ReceiptInstrumentedTest {
++    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
++    private lateinit var helper: GfDbHelper
++    private lateinit var storage: GfV3Storage
++    private lateinit var gateway: GfV3NativeModuleGateway
++    private lateinit var facts: GfV3Q07InjectionFacts
++    private val profile = "qa10-q07-profile"
++
++    @Before fun setUp() {
++        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
++        context.deleteDatabase("glukopapa_v3.db")
++        openStorage()
++        helper.writableDatabase.execSQL("UPDATE v3_meta SET profile_id=?,timezone='Europe/Warsaw' WHERE id=1", arrayOf(profile))
++        helper.writableDatabase.execSQL("""
++            UPDATE v3_module_registry SET status='OWNER_INTEGRATION_ACCEPTED',feature_enabled=1,
++                write_roles_json='["actionWriter"]' WHERE module_id='GFInjectionFact'
++        """.trimIndent())
++    }
++
++    @After fun cleanUp() {
++        helper.close()
++        context.deleteDatabase("glukopapa_v3.db")
++    }
++
++    private fun openStorage() {
++        helper = GfDbHelper(context)
++        storage = GfV3Storage(helper, asset("db/module_catalog_v1.json"), asset("db/writer_grants_v0.12.json"))
++        gateway = GfV3NativeModuleGateway(storage,GfV3NativeWriter(helper),GfV3CorrectionWriter(helper),helper)
++        facts = GfV3Q07InjectionFacts(gateway.bindInstalledAdapter("GFInjectionFact"))
++    }
++
++    private fun asset(name: String) = context.assets.open(name).bufferedReader().use { it.readText() }
++    private fun request() = JSONObject().put("command","confirm").put("profileId",profile)
++        .put("expectedRevision",storage.revision()).put("units",0.5).put("site","abdomen")
++        .put("atUtc",Instant.now().minusSeconds(10).toString()).toString()
++    private fun finish(operationId: String): JSONObject {
++        repeat(200) {
++            val proof = facts.readOperation(operationId)
++            if (proof.getString("state")=="FINISHED") return proof.getJSONObject("result")
++            SystemClock.sleep(25)
++        }
++        throw AssertionError("Q07 committed receipt not found")
++    }
++    private fun assertUnknown(proof: JSONObject) {
++        assertEquals("UNKNOWN_OUTCOME",proof.getString("state"))
++        assertFalse(proof.getJSONObject("result").getBoolean("accepted"))
++        assertFalse(proof.getJSONObject("result").has("recordId"))
++    }
++
++    @Test fun lostPollAndReopenedStorageRecoverSameOperationWithoutWritingAgain() {
++        val before = storage.revision()
++        val ui = GfV3Q07OwnerQueue(facts,storage) { _, respond -> respond(true) }
++        val operationId: String
++        val committed: JSONObject
++        try {
++            operationId = ui.enqueue(request()).getString("ticket")
++            committed = finish(operationId)
++        } finally { ui.close() }
++        helper.close()
++        openStorage()
++        GfV3Q07OwnerQueue(facts,storage) { _, _ -> fail("receipt read must not request approval") }.let { reopened ->
++            try {
++                repeat(2) {
++                    val recovered = reopened.poll(operationId)
++                    assertEquals("FINISHED",recovered.getString("state"))
++                    assertEquals(committed.toString(),recovered.getJSONObject("result").toString())
++                }
++                assertEquals(operationId,reopened.snapshot().getJSONArray("recentConfirmedOperations")
++                    .getJSONObject(0).getString("operationId"))
++                assertEquals(1,reopened.snapshot().getJSONArray("shots").length())
++                assertEquals(before+1,storage.revision())
++            } finally { reopened.close() }
++        }
++    }
++
++    @Test fun historicBackupRetainsIncludedOperationAndMakesMissingOperationUnknown() {
++        val preserved = GfV3Q07ReceiptPort.newOperationId()
++        facts.confirm("qa10-q07-receipt-a",preserved,0.5,"abdomen",Instant.now().toString(),"",storage.revision(),true)
++        val before = storage.revision()
++        val snapshot = GfV3EncryptedSnapshot(context,helper)
++        val password = "synthetic-qa10-q07-test-pass".toCharArray()
++        val backup = snapshot.createEncrypted(password)
++        val rolledBack = GfV3Q07ReceiptPort.newOperationId()
++        try {
++            facts.correct("qa10-q07-receipt-a","qa10-q07-correction",rolledBack,before,0,
++                1.0,"arm","synthetic QA correction",true)
++            assertEquals(1,finish(rolledBack).getInt("recordVersion"))
++            snapshot.restoreEncrypted(backup,password,storage.revision())
++            assertEquals(preserved,finish(preserved).getString("operationId"))
++            assertUnknown(facts.readOperation(rolledBack))
++            assertEquals(before,storage.revision())
++        } finally {
++            backup.fill(0)
++            password.fill(' ')
++        }
++    }
++
++    @Test fun receiptRequiresNativeOwnerCurrentProfileAndGrant() {
++        val operationId = GfV3Q07ReceiptPort.newOperationId()
++        facts.confirm("qa10-q07-receipt-scoped",operationId,0.5,"abdomen",Instant.now().toString(),"",storage.revision(),true)
++        val revision = storage.revision()
++        try {
++            gateway.bindInstalledAdapter("GFInjectionEntry").readQ07Operation(operationId)
++            fail("foreign owner received a Q07 receipt")
++        } catch (_: SecurityException) { }
++        helper.writableDatabase.execSQL("UPDATE v3_meta SET profile_id='qa10-unrelated-profile' WHERE id=1")
++        assertUnknown(facts.readOperation(operationId))
++        helper.writableDatabase.execSQL("UPDATE v3_meta SET profile_id=?,timezone='Europe/Warsaw' WHERE id=1",arrayOf(profile))
++        helper.writableDatabase.execSQL("UPDATE v3_module_registry SET feature_enabled=0 WHERE module_id='GFInjectionFact'")
++        assertUnknown(facts.readOperation(operationId))
++        helper.writableDatabase.execSQL("UPDATE v3_module_registry SET feature_enabled=1 WHERE module_id='GFInjectionFact'")
++        helper.writableDatabase.execSQL("DELETE FROM v3_write_grants WHERE module_id='GFInjectionFact' AND role='actionWriter'")
++        assertUnknown(facts.readOperation(operationId))
++        assertEquals(revision,storage.revision())
++    }
++
++    @Test fun lostUnconfirmedRequestStaysUnknownWithoutRetry() {
++        val revision = storage.revision()
++        val initial = GfV3Q07OwnerQueue(facts,storage) { _, _ -> Unit }
++        val operationId = try { initial.enqueue(request()).getString("ticket") } finally { initial.close() }
++        val reopened = GfV3Q07OwnerQueue(facts,storage) { _, _ -> fail("reading unknown state attempted replay") }
++        try {
++            assertUnknown(reopened.poll(operationId))
++            assertUnknown(reopened.poll(operationId))
++            assertEquals(0,reopened.snapshot().getJSONArray("shots").length())
++            assertEquals(revision,storage.revision())
++        } finally { reopened.close() }
++    }
++}
+--- a/app/src/androidTest/java/org/glukopapa/v3/m00/Q17ReceiptReadbackInstrumentedTest.kt
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q17ReceiptReadbackInstrumentedTest.kt
+@@ -64,6 +64,24 @@
+         reject { confirm() }
+         assertEquals(current,rev()); assertEquals(1L,rows("v3_events")); assertEquals(1L,rows("v3_write_receipts"))
+     }
++    @Test fun priorReceiptWithDifferentOwnerIsRejected() {
++        acceptOwner()
++        confirm()
++        val current = rev()
++        helper.writableDatabase.execSQL(
++            "UPDATE v3_write_receipts SET source_module=? WHERE idempotency_key=?",
++            arrayOf("GFMealCalc", "q07-write-native-1")
++        )
++        try {
++            confirm()
++            fail("Receipt provenance must match the installed writer")
++        } catch (e: SecurityException) {
++            assertTrue(e.message.orEmpty().contains("PERMISSION_DENIED"))
++        }
++        assertEquals(current, rev())
++        assertEquals(1L, rows("v3_events"))
++        assertEquals(1L, rows("v3_write_receipts"))
++    }
+     @Test fun receiptMatchesStoredFactInSameSnapshot() {
+         acceptOwner(); val output=confirm()
+         helper.readableDatabase.rawQuery("SELECT r.profile_id,r.source_module,r.domain,r.record_id,r.revision,e.profile_id,e.source_module,e.event_id,e.created_revision FROM v3_write_receipts r JOIN v3_events e ON r.idempotency_key=e.idempotency_key WHERE r.idempotency_key=?",arrayOf("q07-write-native-1")).use { c ->
+--- /dev/null
++++ b/app/src/main/assets/db/schema_v18.sql
+@@ -0,0 +1,19 @@
++-- Q16 narrow read-port QA candidate; no permission is granted by migration.
++CREATE TABLE v3_q16_permission_generation (id INTEGER PRIMARY KEY CHECK(id=1), generation INTEGER NOT NULL CHECK(typeof(generation)='integer' AND generation>=0))
++-- Q16-STATEMENT
++INSERT INTO v3_q16_permission_generation VALUES(1,0)
++-- Q16-STATEMENT
++CREATE TRIGGER q16_generation_registry_insert AFTER INSERT ON v3_module_registry WHEN NEW.module_id='GFCoefficients' BEGIN
++ UPDATE v3_q16_permission_generation SET generation=generation+1 WHERE id=1;
++ SELECT CASE WHEN changes()!=1 THEN RAISE(ABORT,'Q16_GENERATION_MISSING') END;
++END
++-- Q16-STATEMENT
++CREATE TRIGGER q16_generation_registry_update AFTER UPDATE ON v3_module_registry WHEN OLD.module_id='GFCoefficients' OR NEW.module_id='GFCoefficients' BEGIN
++ UPDATE v3_q16_permission_generation SET generation=generation+1 WHERE id=1;
++ SELECT CASE WHEN changes()!=1 THEN RAISE(ABORT,'Q16_GENERATION_MISSING') END;
++END
++-- Q16-STATEMENT
++CREATE TRIGGER q16_generation_registry_delete AFTER DELETE ON v3_module_registry WHEN OLD.module_id='GFCoefficients' BEGIN
++ UPDATE v3_q16_permission_generation SET generation=generation+1 WHERE id=1;
++ SELECT CASE WHEN changes()!=1 THEN RAISE(ABORT,'Q16_GENERATION_MISSING') END;
++END
+--- /dev/null
++++ b/app/src/main/assets/db/schema_v19.sql
+@@ -0,0 +1,17 @@
++-- Append-only references between confirmed facts. No write-role grants.
++CREATE TABLE v3_q17_fact_links (
++    sequence INTEGER PRIMARY KEY,
++    link_id TEXT UNIQUE NOT NULL,
++    profile_id TEXT NOT NULL,
++    injection_id TEXT NOT NULL,
++    injection_version INTEGER NOT NULL CHECK(injection_version>=0),
++    meal_session_id TEXT NOT NULL,
++    meal_event_id TEXT NOT NULL,
++    meal_session_version INTEGER NOT NULL CHECK(meal_session_version>=0),
++    meal_event_version INTEGER NOT NULL CHECK(meal_event_version>=0),
++    confirmed_at_utc TEXT NOT NULL,
++    created_revision INTEGER NOT NULL,
++    UNIQUE(profile_id,injection_id,injection_version,meal_session_id,meal_session_version,meal_event_version)
++);
++CREATE INDEX ix_v3_q17_fact_links_current
++    ON v3_q17_fact_links(profile_id,injection_id,sequence DESC);
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfDbHelper.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfDbHelper.kt
+@@ -5,7 +5,9 @@
+ import android.database.sqlite.SQLiteOpenHelper
+ 
+ /** File v1 is immutable; explicit additive v1 -> v2 -> v3 -> v4 migrations. API schema is 3. */
+-class GfDbHelper(private val context: Context) : SQLiteOpenHelper(context, "glukopapa_v3.db", null, 17) {
++class GfDbHelper(private val context: Context) : SQLiteOpenHelper(context, "glukopapa_v3.db", null, SCHEMA_VERSION) {
++    companion object { internal const val SCHEMA_VERSION = 19 }
++
+     init { setWriteAheadLoggingEnabled(true) }
+     override fun onConfigure(db: SQLiteDatabase) {
+         super.onConfigure(db)
+@@ -35,6 +37,8 @@
+         executeAsset(db, "schema_v15.sql")
+         executeAsset(db, "schema_v16.sql")
+         GfV3Q14HistoryMigration.install(context,db)
++        GfV3Q16PermissionGeneration.install(context,db)
++        executeAsset(db, "schema_v19.sql")
+     }
+     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+         var version = oldVersion
+@@ -56,6 +60,8 @@
+                 14 -> executeAsset(db, "schema_v15.sql")
+                 15 -> executeAsset(db, "schema_v16.sql")
+                 16 -> GfV3Q14HistoryMigration.install(context,db)
++                17 -> GfV3Q16PermissionGeneration.install(context,db)
++                18 -> executeAsset(db, "schema_v19.sql")
+                 else -> throw IllegalStateException("M00_MIGRATION_UNSUPPORTED $version -> $newVersion")
+             }
+             version++
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3CorrectionWriter.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3CorrectionWriter.kt
+@@ -116,10 +116,11 @@
+             }
+             val profile=m.third
+             require(profile.isNotEmpty()){ "PROFILE_UNCONFIGURED" }
+-            val prior=db.rawQuery("SELECT profile_id,domain,record_id,request_fingerprint,created_revision,correction_version FROM v3_record_corrections WHERE idempotency_key=?",arrayOf(idempotencyKey)).use { c ->
+-                if(c.moveToFirst())listOf(c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getString(4),c.getString(5)) else null
++            val prior=db.rawQuery("SELECT profile_id,domain,record_id,request_fingerprint,created_revision,correction_version,source_module FROM v3_record_corrections WHERE idempotency_key=?",arrayOf(idempotencyKey)).use { c ->
++                if(c.moveToFirst())listOf(c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getString(4),c.getString(5),c.getString(6)) else null
+             }
+             if(prior!=null){
++                if(prior[6]!=trustedOwnerModule)throw SecurityException("EDIT_OWNER_NOT_ACCEPTED")
+                 if(prior[0]!=profile||prior[1]!=domain||prior[2]!=recordId||prior[3]!=fingerprint)throw IllegalStateException("IDEMPOTENCY_CONFLICT")
+                 db.setTransactionSuccessful()
+                 return@synchronized JSONObject().put("applied",true).put("replayed",true).put("revision",prior[4].toLong()).put("version",prior[5].toInt())
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3EncryptedSnapshot.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3EncryptedSnapshot.kt
+@@ -89,8 +89,9 @@
+                 val meta=try {
+                     quickCheck(v)
+                     val schema=version(v)
+-                    require(schema==17) {"Q02_SOURCE_SCHEMA_UNSUPPORTED"}
++                    require(schema==GfDbHelper.SCHEMA_VERSION) {"Q02_SOURCE_SCHEMA_UNSUPPORTED"}
+                     GfV3Q14QaBackupGuard.validate(v)
++                    GfV3Q16PermissionGeneration.read(v)
+                     JSONObject().put("format","GPV3-ENCRYPTED-SQLITE").put("formatVersion",FORMAT)
+                         .put("app","org.glukopapa.v3.m00").put("createdAtUtc",Instant.now().toString())
+                         .put("revision",revision(v)).put("sqliteUserVersion",schema)
+@@ -169,7 +170,7 @@
+     }
+ 
+     /** Authenticate and validate the *original* encrypted source before any migration.
+-     * Legacy v7–v16 are supported; other schema versions are rejected fail-closed.
++     * Legacy v7–v18 are supported; other schema versions are rejected fail-closed.
+      * The original envelope is never rewritten and the current DB is not touched here.
+      */
+     private fun prepareRestoreSource(stage:File,manifest:JSONObject):Int {
+@@ -177,17 +178,18 @@
+         try {
+             quickCheck(scratch)
+             val original=version(scratch)
+-            require(original in 7..17 && original==manifest.getInt("sqliteUserVersion")) {"Q02_SCHEMA_UNSUPPORTED"}
++            require(original in 7..GfDbHelper.SCHEMA_VERSION && original==manifest.getInt("sqliteUserVersion")) {"Q02_SCHEMA_UNSUPPORTED"}
+             require(schemaFingerprint(scratch)==manifest.getString("schemaFingerprint")) {"Q02_SCHEMA_MANIFEST_MISMATCH"}
+             require(revision(scratch)==manifest.getLong("revision")) {"Q02_REVISION_MANIFEST_MISMATCH"}
+-            if(original < 17) {
++            if(original < GfDbHelper.SCHEMA_VERSION) {
+                 scratch.beginTransaction()
+                 try {
+                     // The original v7/v8/v9/v10/v11 encrypted evidence is authenticated BEFORE migration;
+                     // schema scripts apply to a private temporary scratch DB only.
+-                    for(v in (original+1)..17) {
++                    for(v in (original+1)..GfDbHelper.SCHEMA_VERSION) {
+                         if(v==13) GfV3Q14PermissionGeneration.install(ctx,scratch)
+                         else if(v==17) GfV3Q14HistoryMigration.install(ctx,scratch)
++                        else if(v==18) GfV3Q16PermissionGeneration.install(ctx,scratch)
+                         else {
+                             val script=ctx.assets.open("db/schema_v${v}.sql").bufferedReader().use{it.readText()}
+                             script.lineSequence().filterNot{it.trim().startsWith("--")}.joinToString("\n")
+@@ -198,10 +200,11 @@
+                     scratch.setTransactionSuccessful()
+                 } finally {scratch.endTransaction()}
+                 quickCheck(scratch)
+-                require(version(scratch)==17){"Q02_MIGRATION_FAILED"}
++                require(version(scratch)==GfDbHelper.SCHEMA_VERSION){"Q02_MIGRATION_FAILED"}
+                 require(revision(scratch)==manifest.getLong("revision")){"Q02_MIGRATION_CHANGED_REVISION"}
+             }
+             GfV3Q14QaBackupGuard.validate(scratch)
++            GfV3Q16PermissionGeneration.read(scratch)
+             return original
+         } finally {scratch.close()}
+     }
+@@ -219,8 +222,9 @@
+             val source=SQLiteDatabase.openDatabase(stage.absolutePath,null,SQLiteDatabase.OPEN_READONLY)
+             try {
+                 quickCheck(source)
+-                require(version(source)==17) {"Q02_SCHEMA_UNSUPPORTED"}
++                require(version(source)==GfDbHelper.SCHEMA_VERSION) {"Q02_SCHEMA_UNSUPPORTED"}
+                 GfV3Q14PermissionGeneration.read(source)
++                GfV3Q16PermissionGeneration.read(source)
+                 GfV3Q14QaBackupGuard.validate(source)
+                 require(revision(source)==d.manifest.getLong("revision")) {"Q02_REVISION_MANIFEST_MISMATCH"}
+                 return@synchronized GfV3RestoreFence.restore {
+@@ -243,16 +247,18 @@
+                         // Writer CAS must be rechecked AFTER acquiring the SQLite write transaction.
+                         require(revision(db)==expectedCurrentRevision) {"Q02_CURRENT_REVISION_CONFLICT"}
+                         GfV3Q14PermissionGeneration.read(db)
++                        GfV3Q16PermissionGeneration.read(db)
+                         GfV3Q14QaBackupGuard.validate(db,"q02source")
+                         val localHistoryEpoch=GfV3Q14QaBackupGuard.epoch(db)
+                         for(name in mainTables){
+                             // Never roll back the local authorization generation using backup bytes.
+-                            if(name==GfV3Q14PermissionGeneration.TABLE || name==GfV3Q14QaBackupGuard.STATE)continue
++                            if(name==GfV3Q14PermissionGeneration.TABLE || name==GfV3Q14QaBackupGuard.STATE || name==GfV3Q16PermissionGeneration.TABLE)continue
+                             require(Regex("^[A-Za-z0-9_]+$").matches(name)) {"Q02_TABLE_NAME_INVALID"}
+                             db.execSQL("DELETE FROM \"$name\"")
+                             db.execSQL("INSERT INTO \"$name\" SELECT * FROM q02source.\"$name\"")
+                         }
+                         GfV3Q14PermissionGeneration.advance(db)
++                        GfV3Q16PermissionGeneration.advance(db)
+                         GfV3Q14QaBackupGuard.advance(db,localHistoryEpoch)
+                         GfV3Q14QaBackupGuard.validate(db)
+                         // sqlite_sequence is maintained when AUTOINCREMENT rows are reinserted;
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3NativeModuleGateway.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3NativeModuleGateway.kt
+@@ -62,10 +62,20 @@
+             val (epoch,result)=GfV3RestoreFence.capture { storage.readNativeQ11Stamp(moduleId) }
+             return result.copy(restoreEpoch=epoch)
+         }
++        private val q07Receipts by lazy { GfV3Q07ReceiptPort(helper,moduleId,nativeWriter::moduleHasWriteRole) }
++        internal fun readQ07Operation(operationId:String):JSONObject = q07Receipts.lookup(operationId)
++        internal fun readRecentQ07Operations(profile:String,revision:Long):org.json.JSONArray = q07Receipts.recent(profile,revision)
+         internal fun readQ07DisplayStamp():Pair<Long,GfV3Q07DisplayProjection.Stamp> =
+             GfV3RestoreFence.capture { storage.readNativeQ07DisplayStamp(moduleId) }
+         internal fun readQ07DisplayProjection(expected:GfV3Q07DisplayProjection.Stamp,epoch:Long,from:java.time.Instant,to:java.time.Instant):JSONObject =
+             GfV3RestoreFence.requireCurrent(epoch){storage.readNativeQ07DisplayProjection(moduleId,expected,from,to).put("restoreEpoch",epoch)}
++        internal fun previewQ17FactLink(injectionId: String, mealSessionId: String): GfV3Q17FactLinks.Confirmation =
++            storage.previewQ17FactLink(moduleId, injectionId, mealSessionId)
++
++        internal fun confirmQ17FactLink(id: String, draft: GfV3Q17FactLinks.Confirmation,
++                                         ownerConfirmedByAndroid: Boolean): GfV3Q17FactLinks.Link =
++            storage.confirmQ17FactLink(moduleId, id, draft, ownerConfirmedByAndroid, nativeWriter)
++
+         internal fun readQ09Context():JSONObject {
+             val (epoch,context)=GfV3RestoreFence.capture { storage.readNativeQ09Context(moduleId) }
+             return context.put("restoreEpoch",epoch)
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3NativeWriter.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3NativeWriter.kt
+@@ -32,7 +32,7 @@
+         }
+     }
+ 
+-    private fun moduleHasWriteRole(db: SQLiteDatabase, moduleId: String, role: String): Boolean =
++    internal fun moduleHasWriteRole(db: SQLiteDatabase, moduleId: String, role: String): Boolean =
+         db.rawQuery("SELECT status,feature_enabled,write_roles_json FROM v3_module_registry WHERE module_id=?",arrayOf(moduleId)).use { c ->
+             if (!c.moveToFirst()) false
+             else {
+@@ -93,10 +93,11 @@
+                 require(payload.optString("profileId")==profileId) { "Q08_PROFILE_CONFLICT" }
+                 GfV3Q08InjectionContract.actual(payload)
+             }
+-            val duplicate=db.rawQuery("SELECT profile_id,domain,record_id,fingerprint,revision FROM v3_write_receipts WHERE idempotency_key=?",arrayOf(idempotencyKey)).use { c ->
+-                if(c.moveToFirst())listOf(c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getLong(4).toString()) else null
++            val duplicate=db.rawQuery("SELECT profile_id,domain,record_id,fingerprint,revision,source_module FROM v3_write_receipts WHERE idempotency_key=?",arrayOf(idempotencyKey)).use { c ->
++                if(c.moveToFirst())listOf(c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getLong(4).toString(),c.getString(5)) else null
+             }
+             if(duplicate!=null){
++                if(duplicate[5]!=trustedNativeModule)throw SecurityException("NATIVE_WRITER_PERMISSION_DENIED")
+                 if(duplicate[0]!=profileId||duplicate[1]!=domain||duplicate[2]!=recordId||duplicate[3]!=fingerprint)
+                     throw IllegalStateException("IDEMPOTENCY_CONFLICT")
+                 db.setTransactionSuccessful()
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07InjectionFacts.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07InjectionFacts.kt
+@@ -5,6 +5,10 @@
+ 
+ /** Q07 native-only owner. Independent of the RinFast research engine. */
+ internal class GfV3Q07InjectionFacts(private val port: GfV3NativeModuleGateway.BoundPort) {
++    fun readOperation(operationId: String): JSONObject = port.readQ07Operation(operationId)
++    fun readRecentOperations(profile: String, revision: Long): org.json.JSONArray =
++        port.readRecentQ07Operations(profile,revision)
++
+     fun confirm(eventId: String, key: String, units: Double, site: String,
+                 atUtc: String, note: String, revision: Long,
+                 ownerConfirmedByAndroid: Boolean): JSONObject {
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07OwnerQueue.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07OwnerQueue.kt
+@@ -13,14 +13,16 @@
+     private val onConfirm: (String,(Boolean)->Unit)->Unit
+ ) {
+     private data class Pending(val request: JSONObject, val eventId: String,
+-        val key: String, val activationOnly: Boolean = false,
++        val key: String, val restoreEpoch: Long, val activationOnly: Boolean = false,
+         var state: String = "PENDING", var result: JSONObject? = null)
+     private val lock=Any()
+     private val pending=linkedMapOf<String,Pending>()
+     private val worker=Executors.newSingleThreadExecutor { r -> Thread(r,"Q07InjectionOwnerWorker").apply { isDaemon=true } }
+     private var closed=false
+ 
+-    fun snapshot(): JSONObject {
++    fun snapshot(): JSONObject = GfV3RestoreFence.capture { snapshotCurrent(includeReceipts=true) }.second
++
++    private fun snapshotCurrent(includeReceipts:Boolean): JSONObject {
+         // Journal returns one profile / one revision. No independent DB or mixed snapshots.
+         val journal=storage.readShellPort("journal")
+         val entries=journal.getJSONObject("data").getJSONArray("events")
+@@ -34,10 +36,16 @@
+                 shots.put(JSONObject(e.toString()))
+             }
+         }
+-        return JSONObject().put("revision",journal.getLong("revision"))
++        val revision=journal.getLong("revision")
++        val profileId=journal.optString("profileId").takeIf { journal.getBoolean("profileConfigured") }
++        return JSONObject().put("revision",revision)
+             .put("profileId",journal.opt("profileId"))
+             .put("profileConfigured",journal.getBoolean("profileConfigured"))
+             .put("shots",shots)
++            .apply {
++                if(includeReceipts) put("recentConfirmedOperations",
++                    profileId?.let { facts.readRecentOperations(it,revision) } ?: JSONArray())
++            }
+             .put("iobStatus","UNKNOWN_INCOMPLETE_COVERAGE")
+             .put("modelRemainingUnits",JSONObject.NULL)
+             .put("coverageProven",false)
+@@ -49,7 +57,7 @@
+         val request=JSONObject(raw)
+         val command=request.getString("command")
+         require(command in setOf("confirm","correct")) { "Q07_COMMAND_INVALID" }
+-        val (epoch,snap)=GfV3RestoreFence.capture { snapshot() }
++        val (epoch,snap)=GfV3RestoreFence.capture { snapshotCurrent(includeReceipts=false) }
+         require(snap.getBoolean("profileConfigured")) { "PROFILE_UNCONFIGURED" }
+         require(request.getLong("expectedRevision")==snap.getLong("revision")) { "V3_REVISION_CONFLICT" }
+         require(request.getString("profileId")==snap.getString("profileId")) { "Q07_PROFILE_CONFLICT" }
+@@ -87,10 +95,16 @@
+             else if(command=="confirm")
+             "Подтвердите, что РинФаст фактически введён.\nДоза: $units ЕД\nМесто: $site\nВремя: ${request.getString("atUtc")}.\nНе подтверждайте запланированный укол."
+             else "Подтвердите исправление ранее сделанного укола ${request.getString("eventId")}.\nНовая доза: $units ЕД\nМесто: $site\nПричина: ${request.getString("reason")}."
+-        val ticket=UUID.randomUUID().toString()
++        val ticket=if(activationOnly) UUID.randomUUID().toString() else GfV3Q07ReceiptPort.newOperationId()
+         val p=Pending(request,if(command=="confirm")"q07-event-${UUID.randomUUID()}" else request.getString("eventId"),
+-            "q07-write-${UUID.randomUUID()}",activationOnly)
+-        GfV3RestoreFence.requireCurrent(epoch) { synchronized(lock) { require(!closed && pending.isEmpty()) { "Q07_BUSY" }; pending[ticket]=p } }
++            ticket,epoch,activationOnly)
++        GfV3RestoreFence.requireCurrent(epoch) {
++            synchronized(lock) {
++                require(!closed && pending.values.none { it.restoreEpoch==epoch && it.state in setOf("PENDING","APPLYING") }) { "Q07_BUSY" }
++                pending.clear()
++                pending[ticket]=p
++            }
++        }
+         try {
+             onConfirm(desc) { approved ->
+                 if(!approved)finish(ticket,"CANCELLED",JSONObject().put("accepted",false).put("code","OWNER_CANCELLED"))
+@@ -140,14 +154,27 @@
+             if(allowed) { it.state=state;it.result=result }
+         }
+     }
+-    fun poll(ticket:String):JSONObject = synchronized(lock) {
++    fun poll(ticket:String):JSONObject {
+         require(ticket.length in 10..128) { "Q07_TICKET_INVALID" }
+-        val p=pending[ticket]?:return@synchronized JSONObject().put("state","UNKNOWN_TICKET")
+-        JSONObject().put("state",p.state).also { x ->
+-            if(p.state !in setOf("PENDING","APPLYING")) {
+-                x.put("result",p.result?:JSONObject.NULL);pending.remove(ticket)
++        return GfV3RestoreFence.capture {
++            val local = synchronized(lock) {
++                check(!closed) { "Q07_QUEUE_CLOSED" }
++                val p=pending[ticket]
++                p?.let { Triple(it.state,it.result,it.restoreEpoch) }
+             }
+-        }
++            val current = local?.let { GfV3RestoreFence.ifCurrent(it.third, { null }, { it }) }
++            if(current!=null && current.first in setOf("PENDING","APPLYING")) {
++                return@capture JSONObject().put("state",current.first)
++            }
++            if(ticket.startsWith("q07-op-")) {
++                val recovered=facts.readOperation(ticket)
++                if(recovered.getString("state")=="FINISHED") return@capture recovered
++                // After process loss or restore, only a committed durable receipt can prove success.
++                if(current==null || current.first=="FINISHED") return@capture recovered
++            }
++            if(current==null) JSONObject().put("state","UNKNOWN_TICKET")
++            else JSONObject().put("state",current.first).put("result",current.second?:JSONObject.NULL)
++        }.second
+     }
+     fun close() { synchronized(lock){closed=true;pending.clear()};worker.shutdownNow() }
+ }
+--- /dev/null
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07ReceiptPort.kt
+@@ -0,0 +1,108 @@
++package org.glukopapa.v3.m00
++
++import android.database.Cursor
++import android.database.sqlite.SQLiteDatabase
++import org.json.JSONArray
++import org.json.JSONObject
++import java.util.UUID
++import java.time.Instant
++
++/** Read-only Q07 operation proofs. Facts and receipts live in the same GFStorage transaction and backup. */
++internal class GfV3Q07ReceiptPort(
++    private val helper: GfDbHelper,
++    private val moduleId: String,
++    private val hasWriteRole: (SQLiteDatabase, String, String) -> Boolean
++) {
++    companion object {
++        private const val OWNER = "GFInjectionFact"
++        private const val ROLE = "actionWriter"
++        private val operationId = Regex("q07-op-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
++        fun newOperationId(): String = "q07-op-${UUID.randomUUID()}"
++    }
++
++    private val confirmed = """
++        SELECT r.idempotency_key, r.record_id, r.revision, 0 AS record_version, e.payload_json AS proof_payload
++        FROM v3_write_receipts r
++        JOIN v3_events e ON e.profile_id=r.profile_id AND e.event_id=r.record_id
++            AND e.source_module=r.source_module AND e.idempotency_key=r.idempotency_key
++            AND e.created_revision=r.revision
++        JOIN v3_audit a ON a.revision=r.revision AND a.record_id=r.record_id
++            AND a.domain=r.domain AND a.source_module=r.source_module AND a.action='actionWriter'
++        WHERE r.profile_id=? AND r.source_module='GFInjectionFact' AND r.domain='events'
++            AND e.event_type='insulin_injection' AND e.event_status='confirmed'
++    """.trimIndent()
++
++    private val corrected = """
++        SELECT r.idempotency_key, r.record_id, r.created_revision AS revision, r.correction_version AS record_version, r.corrected_payload_json AS proof_payload
++        FROM v3_record_corrections r
++        JOIN v3_events e ON e.profile_id=r.profile_id AND e.event_id=r.record_id
++            AND e.source_module=r.source_module AND e.created_revision<r.created_revision
++        JOIN v3_audit a ON a.revision=r.created_revision AND a.record_id=r.record_id
++            AND a.domain=r.domain AND a.source_module=r.source_module AND a.action='OWNER_CORRECTION'
++        WHERE r.profile_id=? AND r.source_module='GFInjectionFact' AND r.domain='events'
++            AND e.event_type='insulin_injection' AND e.event_status='confirmed' AND r.actor='OWNER_MANUAL'
++    """.trimIndent()
++
++    fun lookup(id: String): JSONObject {
++        require(operationId.matches(id)) { "Q07_TICKET_INVALID" }
++        return GfV3RestoreFence.capture {
++            read { db, profile, revision ->
++                val sql = "$confirmed AND r.idempotency_key=? AND r.revision<=? " +
++                    "UNION ALL $corrected AND r.idempotency_key=? AND r.created_revision<=?"
++                db.rawQuery(sql, arrayOf(profile, id, revision, profile, id, revision)).use { rows ->
++                    if (!rows.moveToFirst()) return@use null
++                    val result = rows.receipt()
++                    if (rows.moveToNext()) null else result
++                }
++            }
++        }.second ?: JSONObject().put("state","UNKNOWN_OUTCOME")
++            .put("result",JSONObject().put("accepted",false)
++                .put("code","Исход операции неизвестен. Проверьте дневник. Автоматического повтора нет."))
++    }
++
++    fun recent(expectedProfile: String, expectedRevision: Long): JSONArray = read { db, profile, revision ->
++        if (profile!=expectedProfile || revision!=expectedRevision.toString()) return@read null
++        val result = JSONArray()
++        val sql = "$confirmed AND r.idempotency_key LIKE 'q07-op-%' AND r.revision<=? " +
++            "UNION ALL $corrected AND r.idempotency_key LIKE 'q07-op-%' AND r.created_revision<=? " +
++            "ORDER BY revision DESC LIMIT 20"
++        db.rawQuery(sql, arrayOf(profile, revision, profile, revision)).use { rows ->
++            while (rows.moveToNext()) if (operationId.matches(rows.getString(0))) {
++                rows.receipt()?.let { result.put(it.getJSONObject("result")) }
++            }
++        }
++        result
++    } ?: JSONArray()
++
++    private fun Cursor.receipt(): JSONObject? {
++        val payload = try {
++            JSONObject(getString(4)).also {
++                // Read an existing fact independently of wall-clock changes since confirmation.
++                GfV3Q07InjectionContract.actual(it,Instant.MAX.minusSeconds(60))
++            }
++        } catch (_: Exception) { return null }
++        if (payload.optString("eventId")!=getString(1) ||
++            payload.optString("confirmationSource")!="ANDROID_OWNER_DIALOG") return null
++        val version = getInt(3)
++        return JSONObject().put("state","FINISHED")
++            .put("result",JSONObject().put("accepted",true).put("operationId",getString(0))
++                .put("recordId",getString(1)).put("revision",getLong(2)).put("recordVersion",version)
++                .put("activationOnly",false)
++                .put("code",if (version==0) "Q07_FACT_CONFIRMED" else "Q07_FACT_CORRECTED"))
++    }
++
++    private fun <T> read(action: (SQLiteDatabase, String, String) -> T?): T? {
++        if (moduleId!=OWNER) throw SecurityException("Q07_RECEIPT_OWNER_REQUIRED")
++        val db = helper.readableDatabase
++        db.beginTransactionNonExclusive()
++        try {
++            if (!hasWriteRole(db,moduleId,ROLE)) return null
++            val result = db.rawQuery("SELECT profile_id, revision FROM v3_meta WHERE id=1",null).use { meta ->
++                if (meta.moveToFirst() && !meta.isNull(0)) action(db,meta.getString(0),meta.getLong(1).toString())
++                else null
++            }
++            db.setTransactionSuccessful()
++            return result
++        } finally { db.endTransaction() }
++    }
++}
+--- /dev/null
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q13ConfirmedLinkHost.kt
+@@ -0,0 +1,7 @@
++package org.glukopapa.v3.m00
++
++/** Q13 consumes an explicit owner association only inside its read-only GFStorage snapshot. */
++internal class GfV3Q13ConfirmedLinkHost(private val session: GfV3Storage.NativeYearSession) {
++    fun confirmedAssociation(injectionId: String): GfV3Q17FactLinks.Link? =
++        session.readConfirmedQ17FactLink(injectionId)
++}
+--- /dev/null
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q16PermissionGeneration.kt
+@@ -0,0 +1,26 @@
++package org.glukopapa.v3.m00
++import android.content.Context
++import android.database.sqlite.SQLiteDatabase
++
++/** Transaction-local monotonically increasing permission fence, never a grant. */
++internal object GfV3Q16PermissionGeneration {
++    const val TABLE="v3_q16_permission_generation"
++    fun install(ctx:Context,db:SQLiteDatabase){
++        check(db.inTransaction()){"Q16_MIGRATION_TRANSACTION_REQUIRED"}
++        val sql=ctx.assets.open("db/schema_v18.sql").bufferedReader().use{it.readText()}
++        val statements=sql.split("\n-- Q16-STATEMENT\n").map{it.trim()}
++        check(statements.size==5&&statements.none{it.isEmpty()}){"Q16_MIGRATION_STATEMENTS_INVALID"}
++        statements.forEach(db::execSQL)
++        check(read(db)==0L){"Q16_GENERATION_INITIAL_INVALID"}
++    }
++    fun read(db:SQLiteDatabase):Long=db.rawQuery("SELECT id,generation,typeof(generation) FROM $TABLE",null).use{c->
++        check(c.moveToFirst()&&c.getLong(0)==1L&&c.getString(2)=="integer") {"Q16_GENERATION_MISSING_OR_INVALID"}
++        val v=c.getLong(1);check(v>=0&&!c.moveToNext()){"Q16_GENERATION_INVALID"};v
++    }
++    fun advance(db:SQLiteDatabase){
++        check(db.inTransaction()){"Q16_GENERATION_TRANSACTION_REQUIRED"}
++        val previous=read(db); val next=Math.addExact(previous,1L)
++        val count=db.compileStatement("UPDATE $TABLE SET generation=? WHERE id=1 AND generation=?").use{s->s.bindLong(1,next);s.bindLong(2,previous);s.executeUpdateDelete()}
++        check(count==1&&read(db)==next){"Q16_GENERATION_CONFLICT"}
++    }
++}
+--- /dev/null
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q17FactLinks.kt
+@@ -0,0 +1,170 @@
++package org.glukopapa.v3.m00
++
++import android.content.ContentValues
++import android.database.sqlite.SQLiteDatabase
++import org.json.JSONObject
++import java.time.Instant
++
++/** GFStorage-owned, append-only associations. Neither fact is rewritten or duplicated. */
++internal object GfV3Q17FactLinks {
++    const val WRITER = "GFInjectionFact"
++    const val READER = "GFMealTimingService"
++
++    data class FactVersions(
++        val injectionId: String,
++        val injectionVersion: Int,
++        val mealSessionId: String,
++        val mealSessionVersion: Int,
++        val mealEventId: String,
++        val mealEventVersion: Int
++    )
++
++    data class Confirmation(
++        val profile: String,
++        val gfStorageRevision: Long,
++        val restoreEpoch: Long,
++        val facts: FactVersions
++    )
++
++    data class Link(
++        val id: String,
++        val profile: String,
++        val facts: FactVersions,
++        val confirmedAt: Instant,
++        val factRevision: Long
++    )
++
++    fun highWater(db: SQLiteDatabase): Long =
++        db.rawQuery("SELECT COALESCE(MAX(sequence),0) FROM v3_q17_fact_links", null).use {
++            it.moveToFirst()
++            it.getLong(0)
++        }
++
++    private fun correctionVersion(db: SQLiteDatabase, profile: String, domain: String, id: String): Int =
++        db.rawQuery(
++            """SELECT COALESCE(MAX(correction_version),0) FROM v3_record_corrections
++                WHERE profile_id=? AND domain=? AND record_id=?""", arrayOf(profile, domain, id)
++        ).use {
++            it.moveToFirst()
++            it.getInt(0)
++        }
++
++    private data class Event(val data: JSONObject, val occurredAt: Instant)
++
++    private fun event(
++        db: SQLiteDatabase,
++        profile: String,
++        id: String,
++        type: String,
++        status: String,
++        owner: String
++    ): Event? = db.rawQuery(
++        """SELECT payload_json,occurred_at_utc FROM v3_events
++            WHERE profile_id=? AND event_id=? AND event_type=? AND event_status=? AND source_module=?""",
++        arrayOf(profile, id, type, status, owner)
++    ).use {
++        if (!it.moveToFirst()) return@use null
++        val data = JSONObject(it.getString(0))
++        if (data.optString("eventId") != id || data.optString("eventType") != type ||
++            data.optString("status") != status || data.optString("provenance") != "CONFIRMED_ACTUAL" ||
++            data.optString("occurredAtUtc") != it.getString(1)) return@use null
++        Event(data, Instant.parse(it.getString(1)))
++    }
++
++    private data class Evidence(val versions: FactVersions, val shotAt: Instant, val mealAt: Instant)
++
++    private fun evidence(
++        db: SQLiteDatabase, profile: String, injectionId: String, mealSessionId: String
++    ): Evidence? {
++        val shot = event(db, profile, injectionId, "insulin_injection", "confirmed", WRITER) ?: return null
++        if (shot.data.optString("confirmationSource") != "ANDROID_OWNER_DIALOG") return null
++        GfV3Q07InjectionContract.actual(shot.data, shot.occurredAt)
++        val meal = db.rawQuery(
++            """SELECT s.payload_json FROM v3_meal_sessions s JOIN v3_record_owners o
++                ON o.profile_id=s.profile_id AND o.record_id=s.session_id AND o.domain='mealSessions'
++                WHERE s.profile_id=? AND s.session_id=? AND s.session_status='completed'
++                AND o.source_module='GFNutrition'""", arrayOf(profile, mealSessionId)
++        ).use { if (it.moveToFirst()) JSONObject(it.getString(0)) else null } ?: return null
++        if (meal.optString("sessionId") != mealSessionId || meal.optString("status") != "completed" ||
++            meal.opt("userConfirmed") != true) return null
++        val actualId = meal.optString("actualEventId")
++        val actual = event(db, profile, actualId, "meal", "recorded", "GFNutrition") ?: return null
++        if (actual.data.optString("sessionId") != mealSessionId ||
++            actual.data.getString("occurredAtUtc") != meal.optString("confirmedAtUtc")) return null
++        val plate = meal.getJSONObject("actualPlate")
++        GfV3PlateContract.validate(plate, "ACTUAL")
++        if (plate.optString("source") != "GFNutrition" || plate.toString() != actual.data.getJSONObject("actualPlate").toString()) return null
++
++        val versions = FactVersions(injectionId, correctionVersion(db, profile, "events", injectionId),
++            mealSessionId, correctionVersion(db, profile, "mealSessions", mealSessionId),
++            actualId, correctionVersion(db, profile, "events", actualId))
++        return Evidence(versions, shot.occurredAt, actual.occurredAt)
++    }
++
++    fun preview(db: SQLiteDatabase, profile: String, injectionId: String, mealSessionId: String): FactVersions {
++        require(GfV3WriteContract.validId(injectionId) && GfV3WriteContract.validId(mealSessionId)) {
++            "Q17_FACT_LINK_INVALID_ID"
++        }
++        return checkNotNull(evidence(db, profile, injectionId, mealSessionId)) {
++            "Q17_FACT_LINK_REQUIRES_CONFIRMED_FACTS"
++        }.versions
++    }
++
++    private fun latest(db: SQLiteDatabase, profile: String, injectionId: String, highWater: Long): Link? =
++        db.rawQuery(
++            """SELECT link_id,injection_version,meal_session_id,meal_session_version,meal_event_id,
++                meal_event_version,confirmed_at_utc,created_revision
++                FROM v3_q17_fact_links WHERE profile_id=? AND injection_id=? AND sequence<=?
++                ORDER BY sequence DESC LIMIT 1""", arrayOf(profile, injectionId, highWater.toString())
++        ).use {
++            if (!it.moveToFirst()) return@use null
++            Link(it.getString(0), profile,
++                FactVersions(injectionId, it.getInt(1), it.getString(2), it.getInt(3), it.getString(4), it.getInt(5)),
++                Instant.parse(it.getString(6)), it.getLong(7))
++        }
++
++    /** Caller owns a GFStorage transaction and verifies authorization and the confirmation stamp. */
++    fun record(db: SQLiteDatabase, id: String, confirmation: Confirmation, now: Instant): Link {
++        require(GfV3WriteContract.validId(id)) { "Q17_FACT_LINK_INVALID_ID" }
++        val f = confirmation.facts
++        check(preview(db, confirmation.profile, f.injectionId, f.mealSessionId) == f) {
++            "Q17_FACT_LINK_VERSIONS_CHANGED"
++        }
++        val preceding = latest(db, confirmation.profile, f.injectionId, Long.MAX_VALUE)
++        if (preceding?.facts == f) return preceding
++        check(preceding == null ||
++            evidence(db, confirmation.profile, f.injectionId, preceding.facts.mealSessionId)?.versions != preceding.facts) {
++            "Q17_FACT_LINK_ALREADY_CONFIRMED"
++        }
++        db.insertOrThrow("v3_q17_fact_links", null, ContentValues().apply {
++            put("link_id", id); put("profile_id", confirmation.profile)
++            put("injection_id", f.injectionId); put("injection_version", f.injectionVersion)
++            put("meal_session_id", f.mealSessionId); put("meal_event_id", f.mealEventId)
++            put("meal_session_version", f.mealSessionVersion); put("meal_event_version", f.mealEventVersion)
++            put("confirmed_at_utc", now.toString()); put("created_revision", confirmation.gfStorageRevision)
++        })
++        return Link(id, confirmation.profile, f, now, confirmation.gfStorageRevision)
++    }
++
++    fun findForQ13(
++        db: SQLiteDatabase, stamp: GfV3YearHistory.Stamp, injectionId: String, highWater: Long
++    ): Link? {
++        require(stamp.moduleId == READER) { "Q17_FACT_LINK_READER_DENIED" }
++        require(GfV3WriteContract.validId(injectionId)) { "Q17_FACT_LINK_INVALID_ID" }
++        val link = latest(db, stamp.profile, injectionId, highWater) ?: return null
++        if (link.factRevision > stamp.revision || link.confirmedAt >= stamp.end) return null
++        val evidence = try {
++            evidence(db, stamp.profile, injectionId, link.facts.mealSessionId)
++        } catch (_: org.json.JSONException) {
++            null
++        } catch (_: IllegalArgumentException) {
++            null
++        } catch (_: java.time.format.DateTimeParseException) {
++            null
++        } ?: return null
++        return link.takeIf {
++            evidence.versions == link.facts && evidence.shotAt >= stamp.start && evidence.shotAt < stamp.end &&
++                evidence.mealAt >= stamp.start && evidence.mealAt < stamp.end
++        }
++    }
++}
+--- a/app/src/main/java/org/glukopapa/v3/m00/GfV3Storage.kt
++++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Storage.kt
+@@ -157,6 +157,54 @@
+     /** Called exclusively by a future trusted Kotlin adapter, never by a JS callerId. */
+     internal fun readNativeModulePort(role: String, nativeModuleId: String): JSONObject =
+         readPortInternal(role,nativeModuleId)
++
++    internal fun previewQ17FactLink(moduleId: String, injectionId: String,
++                                      mealSessionId: String): GfV3Q17FactLinks.Confirmation {
++        val (epoch, snapshot) = GfV3RestoreFence.capture {
++            synchronized(lock) {
++                val db = helper.readableDatabase
++                db.beginTransactionNonExclusive()
++                try {
++                    require(moduleId == GfV3Q17FactLinks.WRITER) { "Q17_FACT_LINK_WRITER_DENIED" }
++                    validateNativeRead(db, "journal", moduleId)
++                    val current = meta(db)
++                    val profile = checkNotNull(current.profileId) { "PROFILE_UNCONFIGURED" }
++                    val facts = GfV3Q17FactLinks.preview(db, profile, injectionId, mealSessionId)
++                    db.setTransactionSuccessful()
++                    Triple(profile, current.revision, facts)
++                } finally {
++                    db.endTransaction()
++                }
++            }
++        }
++        return GfV3Q17FactLinks.Confirmation(snapshot.first, snapshot.second, epoch, snapshot.third)
++    }
++
++    internal fun confirmQ17FactLink(moduleId: String, id: String, draft: GfV3Q17FactLinks.Confirmation,
++                                      ownerConfirmedByAndroid: Boolean,
++                                      nativeWriter: GfV3NativeWriter): GfV3Q17FactLinks.Link =
++        GfV3RestoreFence.requireCurrent(draft.restoreEpoch) {
++            synchronized(lock) {
++                val db = helper.writableDatabase
++                db.beginTransaction()
++                try {
++                    if (!ownerConfirmedByAndroid || moduleId != GfV3Q17FactLinks.WRITER ||
++                        !nativeWriter.moduleHasWriteRole(db, moduleId, "actionWriter")) {
++                        throw SecurityException("Q17_FACT_LINK_OWNER_CONFIRMATION_REQUIRED")
++                    }
++                    validateNativeRead(db, "journal", moduleId)
++                    val current = meta(db)
++                    check(current.profileId == draft.profile && current.revision == draft.gfStorageRevision) {
++                        "Q17_FACT_LINK_CONTEXT_CHANGED"
++                    }
++                    val link = GfV3Q17FactLinks.record(db, id, draft, Instant.now())
++                    db.setTransactionSuccessful()
++                    link
++                } finally {
++                    db.endTransaction()
++                }
++            }
++        }
+ 
+     internal fun readCurrentMealTiming(moduleId: String, source: GfV3MealTimingSource,
+                                        recordId: String, writtenRevision: Long,
+@@ -372,20 +420,25 @@
+         val scope=requests.toSortedMap().toMap()
+         scope.forEach{(domain,role)->GfV3YearHistory.validateScope(moduleId,role,domain)}
+         require(end<=Instant.now()){"YEAR_HISTORY_FUTURE_END"}
+-        val (epoch,stamp)=GfV3RestoreFence.capture {
++        val (epoch,snapshot)=GfV3RestoreFence.capture {
+             synchronized(lock){
+                 val db=helper.readableDatabase;db.beginTransactionNonExclusive()
+                 try {
+                     scope.values.toSet().forEach{validateNativeRead(db,it,moduleId)}
+                     val m=meta(db);val first=scope.entries.first()
+                     val st=GfV3YearHistory.Stamp(moduleId,first.value,first.key,m.profileId?:error("YEAR_HISTORY_PROFILE_UNKNOWN"),m.revision,m.inputRevision,0L,m.timezone?:error("YEAR_HISTORY_ZONE_UNKNOWN"),end)
+-                    db.setTransactionSuccessful();st
++                    val q17HighWater = if (moduleId == GfV3Q17FactLinks.READER &&
++                        scope["events"] == "research" && scope["mealSessions"] == "research") {
++                        GfV3Q17FactLinks.highWater(db)
++                    } else null
++                    db.setTransactionSuccessful()
++                    Pair(st, q17HighWater)
+                 }finally{db.endTransaction()}
+             }
+         }
+-        return NativeYearSession(stamp.copy(epoch=epoch),scope,chronological)
+-    }
+-    internal inner class NativeYearSession internal constructor(private val stamp:GfV3YearHistory.Stamp,private val scope:Map<String,String>,private val chronological:Boolean) {
++        return NativeYearSession(snapshot.first.copy(epoch=epoch),scope,chronological,snapshot.second)
++    }
++    internal inner class NativeYearSession internal constructor(private val stamp:GfV3YearHistory.Stamp,private val scope:Map<String,String>,private val chronological:Boolean, private val q17HighWater:Long?) {
+         private val progress=GfV3HistoryProgress(scope.keys)
+         private val sessionId=java.util.UUID.randomUUID().toString()
+         private val pageCounts=scope.keys.associateWith{0L}.toMutableMap()
+@@ -408,6 +461,13 @@
+                 }finally{db.endTransaction()}
+             }
+         }
++        @Synchronized internal fun readConfirmedQ17FactLink(injectionId: String): GfV3Q17FactLinks.Link? {
++            val highWater = checkNotNull(q17HighWater) { "Q17_FACT_LINK_READER_DENIED" }
++            progress.requireOpen("events")
++            progress.requireOpen("mealSessions")
++            return checked { db -> GfV3Q17FactLinks.findForQ13(db, stamp, injectionId, highWater) }
++        }
++
+         @Synchronized internal fun verifyQ09CgmSnapshot(ids:List<String>):List<GfV3Q13CgmEvidence.Point> {
+             progress.requireOpen("cgm")
+             require(scope["cgm"]=="research"){"Q13_CGM_SCOPE_REQUIRED"}
