@@ -1,0 +1,7 @@
+# Q16 v043 — native session period and counter binding
+Verified source/test commit 0667885fb1440a1240359a96564dcc858edfa465, 02.12.2026.
+- Exact contract fields recovered from v030/v033 GfV3Storage and GfV3Q16SessionAuditJson plus v040 scopedCoverage overlay. Existing native GFStorage port unchanged.
+- Q16Module v0.1.1 checks schema GFStorage.YearSession.v1, owner GFCoefficients, chronologicalOrder, native fromUtc/throughUtc and domainCounts against scoped population. Analysis range must be within source range and have the same as-of instant. Internal adapter requires millisecond-aligned UTC; no rounding untrusted native boundaries. Native caller still needs to request such an end.
+- Fixed concrete acceptance defects: a mismatched period, owner, schema or inconsistent native counts could previously pass the JS entrypoint. The entrypoint still cannot authenticate arbitrary supplied JSON; a native-only trusted adapter remains necessary.
+- Replayed exact saved JS: arithmetic 48, observations 47, module 38, total 133 checks without errors. New checks cover period, native counters and owner/schema; no mass study. Native code and Android not executed.
+- Remaining actual gates: normalize verified native facts without fabricating completeness or associations; approved historical eligibility/aggregation M01–M05/M07; authorized CALCULATED publication; integrate and test. Do not close Q16 or begin Q17 based on fixture checks. No change to working APK, GFStorage, neighboring modules or active coefficients. NHS deferred.
