@@ -7,7 +7,8 @@ const ctx={profileId:'qa-a',revision:5,inputRevision:4,restoreEpoch:2,q16Permiss
 const stats={recorded:2,eligible:1,placed:1,unplaced:0,excludedByWindow:1};
 const domains=Object.fromEntries(m.DOMAINS.map(k=>[k,{...stats}]));
 const coverage={status:'SCOPED_RECORDED_ROWS_VERIFIED',scope:'RECORDED_SQLITE_SNAPSHOT_ONLY',domains,coverage:'NOT_PROVEN',allowDose:false,allowWrite:false,permitsCalculation:false};
-const finish={...ctx,domains:[...m.DOMAINS],scanComplete:true,coverage:'NOT_PROVEN',q16ScopedCoverage:coverage,allowDose:false,allowWrite:false,autoApply:false};
+const nativeCounts=Object.fromEntries(m.DOMAINS.map(k=>[k,{pages:1,scanned:1,rows:1,unplaced:0,sourceScanned:2}]));
+const finish={...ctx,schema:'GFStorage.YearSession.v1',moduleId:'GFCoefficients',chronologicalOrder:true,fromUtc:'2025-12-02T00:00:00Z',throughUtc:'2026-12-02T00:00:00Z',domainCounts:nativeCounts,domains:[...m.DOMAINS],scanComplete:true,coverage:'NOT_PROVEN',q16ScopedCoverage:coverage,allowDose:false,allowWrite:false,autoApply:false};
 const snapshot={profileId:ctx.profileId,revision:ctx.revision,inputRevision:ctx.inputRevision,epoch:ctx.restoreEpoch,permissionGeneration:ctx.q16PermissionGeneration,timeZone:ctx.timeZone,sessionId:ctx.sessionId,fromIso:'2026-11-29T00:00:00Z',asOfIso:'2026-12-02T00:00:00Z',meals:[],corrections:[]};
 const r=m.evaluate(finish,snapshot);
 eq(r.technicalStatus,'RECORDED_ROWS_VERIFIED');eq(r.coverage,'NOT_PROVEN');eq(r.initial,null);eq(r.history.status,'OBSERVATIONS_ONLY');eq(r.history.summary.length,8);eq(r.estimate,null);eq(r.autoApply,false);eq(r.allowDose,false);
@@ -23,4 +24,16 @@ eq(m.evaluate(finish,{...snapshot,meals:null}).reason,'MISSING_OBSERVATION_INPUT
 eq(m.evaluateInitial({rinfast:12,levemir:8,completeRinFast:true,completeLevemir:true,completedDay:true}).status,'ARITHMETIC_ONLY');
 eq(m.evaluateInitial({rinfast:12,levemir:8,completeRinFast:true,completeLevemir:false,completedDay:true}).status,'UNKNOWN');
 const before=JSON.stringify([finish,snapshot]);m.evaluate(finish,snapshot);eq(JSON.stringify([finish,snapshot]),before);
+eq(m.readCompletion({...finish,moduleId:'other'}).reason,'UNEXPECTED_NATIVE_SESSION');
+eq(m.readCompletion({...finish,schema:'other'}).reason,'UNEXPECTED_NATIVE_SESSION');
+eq(m.readCompletion({...finish,chronologicalOrder:false}).reason,'UNEXPECTED_NATIVE_SESSION');
+eq(m.readCompletion({...finish,fromUtc:'2026-11-31T00:00:00Z'}).reason,'INVALID_NATIVE_PERIOD');
+eq(m.readCompletion({...finish,throughUtc:'2026-12-02T00:00:00.000001Z'}).reason,'INVALID_NATIVE_PERIOD');
+eq(m.readCompletion({...finish,domainCounts:null}).reason,'NATIVE_COUNTS_MISSING');
+eq(m.readCompletion({...finish,domainCounts:{...nativeCounts,cgm:{...nativeCounts.cgm,rows:0}}}).reason,'NATIVE_COUNTS_MISMATCH');
+eq(m.readCompletion({...finish,domainCounts:{...nativeCounts,cgm:{...nativeCounts.cgm,pages:0}}}).reason,'NATIVE_COUNTS_MISMATCH');
+eq(m.evaluate(finish,{...snapshot,fromIso:'2025-12-01T23:59:59Z'}).reason,'SNAPSHOT_PERIOD_MISMATCH');
+eq(m.evaluate(finish,{...snapshot,asOfIso:'2026-12-01T23:59:59Z'}).reason,'SNAPSHOT_PERIOD_MISMATCH');
+eq(m.evaluate(finish,{...snapshot,asOfIso:'2026-12-02T00:00:00.000Z'}).technicalStatus,'RECORDED_ROWS_VERIFIED');
+eq(m.evaluate(finish,{...snapshot,asOfIso:'2026-12-02T00:00:01Z'}).reason,'SNAPSHOT_PERIOD_MISMATCH');
 console.log(JSON.stringify({checks,scope:'technical port envelope fixture only'}));
