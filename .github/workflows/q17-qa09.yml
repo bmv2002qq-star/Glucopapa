@@ -1,0 +1,23 @@
+name: Q17 QA09 native receipts
+on:
+  push:
+    branches: [qa/v3-q17-native-receipts-qa09]
+    paths: ['.github/workflows/q17-qa09*.yml', 'qa-transfer/q17/qa09/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    uses: ./.github/workflows/q17-qa09-api.yml
+    with:
+      api: 31
+  matrix:
+    needs: baseline
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        api: [34, 35, 36]
+    uses: ./.github/workflows/q17-qa09-api.yml
+    with:
+      api: ${{ matrix.api }}
