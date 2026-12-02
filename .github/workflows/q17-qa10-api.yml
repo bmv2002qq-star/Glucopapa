@@ -1,4 +1,4 @@
-name: QA13 optional native queue reservation
+name: QA12 and QA13 combined Android QA
 on:
   workflow_call:
     inputs:
@@ -16,16 +16,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: q17-unified-exact-source
-          run-id: 46962581957
-          github-token: ${{ github.token }}
-          path: unified
-      - name: Verify exact QA11 and add optional queue reservation
+      - name: Verify immutable merged source and select tests
         run: |
           mkdir -p evidence
-          python3 qa-transfer/q17/qa13/prepare.py prepare > evidence/selector.txt
+          python3 qa-transfer/q17/qa12-13/check.py ${{ inputs.api }} prepare > evidence/selector.txt
+          sha256sum qa-transfer/q17/qa12-13/{candidate.zip,source.json,tests.json} > evidence/input-sha256.txt
           git rev-parse HEAD > evidence/commit.txt
       - uses: actions/setup-java@v4
         with:
@@ -35,12 +30,15 @@ jobs:
         with:
           gradle-version: '8.10.2'
           cache-read-only: false
+      - name: Build Android packages before starting emulator
+        working-directory: qa-android
+        run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee ../evidence/assemble.log
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run affected native queue and reservation scenarios
+      - name: Run selected WebView and native scenarios
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ inputs.api }}
@@ -50,11 +48,11 @@ jobs:
           emulator-boot-timeout: 900
           script: bash qa-transfer/q17/unified/run.sh
       - name: Verify exact XML
-        run: python3 qa-transfer/q17/qa13/prepare.py verify | tee evidence/verified.json
+        run: python3 qa-transfer/q17/qa12-13/check.py ${{ inputs.api }} verify | tee evidence/verified.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-qa13-api-${{ inputs.api }}-attempt-${{ github.run_attempt }}
+          name: q17-qa12-13-api-${{ inputs.api }}-attempt-${{ github.run_attempt }}
           path: |
             evidence/
             qa-android/app/build/outputs/androidTest-results/

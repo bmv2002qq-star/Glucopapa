@@ -1,0 +1,84 @@
+{
+  "31": {
+    "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest": [
+      "qa12WebCloseRevokesRetainedBridge",
+      "qa12WebConfirmedProofUsesMinimalProjection",
+      "qa12WebReopenShowsUnknownWithoutWriting",
+      "qa12WebRestoreBeforeProofRemovesDisplayedConfirmation",
+      "qa12WebRestrictsNavigationAndProjection",
+      "qa12WebRevocationAndProfileSwitchHidePriorProof"
+    ],
+    "org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest": [
+      "qa12WebAssociationRequiresExplicitVerifiedNativeLink",
+      "qa12WebAssociationRevocationAndAuditInvalidationRemoveStatus"
+    ],
+    "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest": [
+      "rapidPendingOwnerConsentCannotCrossRestore"
+    ]
+  },
+  "matrix": {
+    "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest": [
+      "activityPendingOwnerConsentCannotCrossRestore",
+      "journalPendingOwnerConsentCannotCrossRestore",
+      "rapidPendingOwnerConsentCannotCrossRestore",
+      "settingsPendingOwnerConsentCannotCrossRestore"
+    ],
+    "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest": [
+      "activationIsIdempotentAndRejectsStaleRequests",
+      "actualRinFastCannotAppearWithoutSecondOwnerConfirmation",
+      "doubleOwnerCallbackCannotCancelAfterNativeWriteIsReserved",
+      "explicitNativeOwnerApprovalActivatesOnlyQ07WithoutMedicalInput",
+      "firstUseOwnerDialogActivatesWithoutRecordingShot",
+      "illegalWidenedRolesCannotActivateAndDoNotPartiallyWrite",
+      "installingIsNeverAutomaticAndDoesNotWriteAnInjection",
+      "nativeCancelNeverActivatesAndNeverRecords",
+      "staleRevisionOrMissingGrantCannotActivate"
+    ],
+    "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest": [
+      "anotherAcceptedActionWriterCannotCreateRinFastEvent",
+      "confirmedRinFastCreatesSingleAuditedJournalEventAndUnknownIob",
+      "directLowLevelRinFastWriterWithoutAndroidOwnerSourceMustFail",
+      "encryptedRestoreKeepsActualInjectionAndDiscardsLaterCorrection",
+      "invalidPenOrStaleRevisionAndDuplicateIdNeverCreateMoreEvents",
+      "nativeConsentAndRegistryBothRequiredBeforeAnyWrite",
+      "ownerCorrectionPreservesAuditAndEnforcesStepVersionAndOwner",
+      "wrongOwnerCannotAmendRinFastEvenIfOtherModuleIsEnabled"
+    ],
+    "org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest": [
+      "qa12WebAssociationRequiresExplicitVerifiedNativeLink",
+      "qa12WebAssociationRevocationAndAuditInvalidationRemoveStatus"
+    ],
+    "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest": [
+      "historicBackupRetainsIncludedOperationAndMakesMissingOperationUnknown",
+      "lostPollAndReopenedStorageRecoverSameOperationWithoutWritingAgain",
+      "lostUnconfirmedRequestStaysUnknownWithoutRetry",
+      "originalReceiptDigestSurvivesLegitimateCorrectionButRejectsMismatch",
+      "originalReceiptRejectsMissingFirstCorrectionAudit",
+      "receiptRequiresNativeOwnerCurrentProfileAndGrant"
+    ],
+    "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest": [
+      "backupAfterProofInvalidatesOldReviewEvenWithSameReceipt",
+      "backupBeforeProofKeepsMetadataAndUnknownState",
+      "changedProfileCannotExposeOrClearMarker",
+      "competingReservationsDoNotReplaceFirstMarker",
+      "corruptMarkerFailsClosed",
+      "markerContainsOnlyVersionDigestAndOpaqueIdentifier",
+      "markerReopenReadsNativeProofWithoutEventMutation",
+      "qa12WebCloseRevokesRetainedBridge",
+      "qa12WebConfirmedProofUsesMinimalProjection",
+      "qa12WebReopenShowsUnknownWithoutWriting",
+      "qa12WebRestoreBeforeProofRemovesDisplayedConfirmation",
+      "qa12WebRestrictsNavigationAndProjection",
+      "qa12WebRevocationAndProfileSwitchHidePriorProof",
+      "qa13ChangedRevisionCancellationRetainsMarker",
+      "qa13CommittedMarkerSurvivesReopenAndRequiresReview",
+      "qa13LateApprovalAfterCloseRetainsUnknown",
+      "qa13ReservationBeforeDialogAndCancellation",
+      "qa13RestoreDuringPendingRejectsLateApproval",
+      "qa13UnresolvedMarkerBlocksAnotherDialog",
+      "revisedSnapshotNeedsNewExplicitReview",
+      "revokedOwnerCannotExposeOrClearMarker",
+      "unknownMarkerIsNotClearedOrReplayed"
+    ]
+  }
+}
