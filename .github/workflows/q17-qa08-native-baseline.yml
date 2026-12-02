@@ -1,0 +1,165 @@
+name: Q17 QA08 isolated native baseline
+on:
+  push:
+    branches: ['qa/v3-q17-native-baseline-qa08']
+    paths: ['.github/workflows/q17-qa08-native-baseline.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        api: [31, 34, 35, 36]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: q16-recovered-q14-v043-source
+          run-id: 46499202114
+          github-token: ${{ github.token }}
+          path: recovered
+      - name: Verify exact source and unpack disposable QA
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, zipfile
+          p=pathlib.Path('recovered')
+          archive=p/'android-source.zip'
+          sha=lambda b: hashlib.sha256(b).hexdigest()
+          assert sha(archive.read_bytes())=='501b7f6b901a15fe6a632dc64e81aed56c8be75fd74528041f307756bcbcc1b5'
+          m=json.loads((p/'source-manifest.json').read_text())
+          assert m['scope']=='DISPOSABLE_QA_SOURCE_ONLY'
+          assert len(m['files'])==231
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+              assert len(z.namelist())==231
+              assert set(z.namelist())=={r['path'] for r in m['files']}
+              for r in m['files']:
+                  name=r['path']
+                  assert not pathlib.PurePosixPath(name).is_absolute() and '..' not in pathlib.PurePosixPath(name).parts
+                  b=z.read(name)
+                  assert len(b)==r['bytes'] and sha(b)==r['sha256'],name
+              z.extractall('qa-android')
+          assert pathlib.Path('qa-android/Q14_SCHEMA17_DISPOSABLE_QA_ONLY.txt').is_file()
+          print('SOURCE_VERIFIED 231/231')
+          PY
+      - name: Install additional characterization tests (androidTest only)
+        shell: bash
+        run: |
+          cat > qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q17Qa08NativeBaselineTest.kt <<'KOTLIN'
+          package org.glukopapa.v3.m00
+          import androidx.test.ext.junit.runners.AndroidJUnit4
+          import androidx.test.platform.app.InstrumentationRegistry
+          import org.junit.*
+          import org.junit.Assert.*
+          import org.junit.runner.RunWith
+          import org.json.JSONObject
+          import java.time.Instant
+
+          // Disposable synthetic test profiles only; no calculation or real treatment.
+          @RunWith(AndroidJUnit4::class)
+          class Q17Qa08NativeBaselineTest {
+              private val ctx get() = InstrumentationRegistry.getInstrumentation().targetContext
+              private lateinit var helper: GfDbHelper
+              private lateinit var storage: GfV3Storage
+              private lateinit var facts: GfV3Q07InjectionFacts
+              private val stamp = "2026-11-24T10:30:00Z"
+              @Before fun setup() {
+                  InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+                  ctx.deleteDatabase("glukopapa_v3.db")
+                  helper=GfDbHelper(ctx)
+                  fun asset(n:String)=ctx.assets.open("db/$n").bufferedReader().use { it.readText() }
+                  storage=GfV3Storage(helper,asset("module_catalog_v1.json"),asset("writer_grants_v0.12.json"))
+                  helper.writableDatabase.execSQL("UPDATE v3_meta SET profile_id='qa-q17-baseline',timezone='UTC' WHERE id=1")
+                  helper.writableDatabase.execSQL("UPDATE v3_module_registry SET status='OWNER_INTEGRATION_ACCEPTED',feature_enabled=1,write_roles_json='[\"actionWriter\"]',read_roles_json='[\"journal\"]' WHERE module_id='GFInjectionFact'")
+                  val gateway=GfV3NativeModuleGateway(storage,GfV3NativeWriter(helper),GfV3CorrectionWriter(helper),helper)
+                  facts=GfV3Q07InjectionFacts(gateway.bindInstalledAdapter("GFInjectionFact"))
+              }
+              @After fun cleanup(){helper.close();ctx.deleteDatabase("glukopapa_v3.db")}
+              private fun count(table:String):Long=helper.readableDatabase.rawQuery("SELECT COUNT(*) FROM $table",null).use { c -> assertTrue(c.moveToFirst());c.getLong(0) }
+              private fun req()=JSONObject().put("command","confirm").put("profileId","qa-q17-baseline")
+                  .put("expectedRevision",storage.revision()).put("units",1.0).put("site","abdomen")
+                  .put("atUtc",Instant.now().minusSeconds(120).toString()).put("note","").toString()
+              private fun waitTerminal(q:GfV3Q07OwnerQueue,ticket:String):JSONObject {
+                  val deadline=android.os.SystemClock.elapsedRealtime()+10000
+                  while(android.os.SystemClock.elapsedRealtime()<deadline){
+                      val r=q.poll(ticket)
+                      if(r.getString("state") !in setOf("PENDING","APPLYING")) return r
+                      Thread.sleep(25)
+                  }
+                  throw AssertionError("Q17_QA08_TERMINAL_TIMEOUT")
+              }
+              @Test fun ownerDeclineCreatesNeitherFactNorReceipt(){
+                  val before=storage.revision()
+                  val q=GfV3Q07OwnerQueue(facts,storage){_,callback->callback(false)}
+                  try{
+                      val t=q.enqueue(req()).getString("ticket")
+                      assertEquals("CANCELLED",waitTerminal(q,t).getString("state"))
+                      assertEquals(0L,count("v3_events"));assertEquals(0L,count("v3_write_receipts"))
+                      assertEquals(before,storage.revision())
+                  }finally{q.close()}
+              }
+              @Test fun terminalTicketIsConsumedAndNotRecoveredByNewQueue_baseline(){
+                  val q=GfV3Q07OwnerQueue(facts,storage){_,callback->callback(true)}
+                  val t:String
+                  try{
+                      t=q.enqueue(req()).getString("ticket")
+                      assertEquals("FINISHED",waitTerminal(q,t).getString("state"))
+                      assertEquals("UNKNOWN_TICKET",q.poll(t).getString("state"))
+                  }finally{q.close()}
+                  val newQueue=GfV3Q07OwnerQueue(facts,storage){_,callback->callback(false)}
+                  try{
+                      assertEquals("UNKNOWN_TICKET",newQueue.poll(t).getString("state"))
+                      assertEquals(1L,count("v3_events"));assertEquals(1L,count("v3_write_receipts"))
+                  }finally{newQueue.close()}
+              }
+              @Test fun restoreBeforeRecordedFactRemovesItsReceipt_baseline(){
+                  val pass="qa17-synthetic-restore-only".toCharArray()
+                  val backup=GfV3EncryptedSnapshot(ctx,helper).createEncrypted(pass)
+                  try{
+                      facts.confirm("qa17-event-1","qa17-key-1",1.0,"abdomen",stamp,"",storage.revision(),true)
+                      assertEquals(1L,count("v3_events"));assertEquals(1L,count("v3_write_receipts"))
+                      val restored=GfV3EncryptedSnapshot(ctx,helper).restoreEncrypted(backup,pass,storage.revision())
+                      assertEquals(17,restored.dbVersion)
+                      assertEquals(0L,count("v3_events"));assertEquals(0L,count("v3_write_receipts"))
+                      // Deliberately no retry: absent records do not prove absent real-world action.
+                  }finally{backup.fill(0);pass.fill(' ')}
+              }
+          }
+          KOTLIN
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Compile isolated test APKs
+        working-directory: qa-android
+        run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run native baseline (not production acceptance)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: cd qa-android && gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.glukopapa.v3.m00.Q17Qa08NativeBaselineTest,org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest,org.glukopapa.v3.m00.Q13FactEvidenceInstrumentedTest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: q17-qa08-api-${{ matrix.api }}-reports
+          path: |
+            qa-android/app/build/outputs/androidTest-results/
+            qa-android/app/build/reports/androidTests/
+          if-no-files-found: warn
