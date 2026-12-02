@@ -1,4 +1,4 @@
-name: Q16 v043 focused native read adapter
+name: Q16 v043 focused native-to-JS chain
 on:
   push:
     branches:
@@ -88,7 +88,7 @@ jobs:
           cp -a qa-transfer/q16/v040 "$RUNNER_TEMP/q16-v040"
           cp -a qa-transfer/q16/v041 "$RUNNER_TEMP/q16-v041"
           cp -a qa-transfer/q16/v042 "$RUNNER_TEMP/q16-v042"
-          cp -a qa-transfer/q16/v043/native "$RUNNER_TEMP/q16-v043-native"
+          cp -a qa-transfer/q16/v043 "$RUNNER_TEMP/q16-v043"
           git checkout --detach '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test "$(git rev-parse HEAD)" = '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test -z "$(git status --porcelain)"
@@ -4161,21 +4161,12 @@ jobs:
           set -euo pipefail
           transfer="$RUNNER_TEMP/q16-v042"
           python3 "$transfer/apply_overlay.py" q07-ci/android-app "$transfer/candidate.patch" "$transfer/manifest.json" qa-results/q11/q16-v042-manifest.json
-      - name: Apply only Q16 reader, normalizer and targeted instrumentation
+      - name: Apply bounded Q16 native-to-JS overlay
         shell: bash
         run: |
           set -euxo pipefail
-          root=q07-ci/android-app/app/src
-          src="$RUNNER_TEMP/q16-v043-native"
-          test ! -e "$root/main/java/org/glukopapa/v3/m00/GfV3Q16ReadAdapter.kt"
-          test ! -e "$root/androidTest/java/org/glukopapa/v3/m00/Q16ReadAdapterInstrumentedTest.kt"
-          test ! -e "$root/main/java/org/glukopapa/v3/m00/GfV3Q16EvidenceInput.kt"
-          cp "$src/GfV3Q16ReadAdapter.kt" "$root/main/java/org/glukopapa/v3/m00/"
-          cp "$src/GfV3Q16EvidenceInput.kt" "$root/main/java/org/glukopapa/v3/m00/"
-          cp "$src/Q16ReadAdapterInstrumentedTest.kt" "$root/androidTest/java/org/glukopapa/v3/m00/"
-          cmp "$src/GfV3Q16ReadAdapter.kt" "$root/main/java/org/glukopapa/v3/m00/GfV3Q16ReadAdapter.kt"
-          cmp "$src/GfV3Q16EvidenceInput.kt" "$root/main/java/org/glukopapa/v3/m00/GfV3Q16EvidenceInput.kt"
-          cmp "$src/Q16ReadAdapterInstrumentedTest.kt" "$root/androidTest/java/org/glukopapa/v3/m00/Q16ReadAdapterInstrumentedTest.kt"
+          mkdir -p qa-results/q11
+          python3 "$RUNNER_TEMP/q16-v043/apply_native_chain.py" q07-ci/android-app "$RUNNER_TEMP/q16-v043" | tee qa-results/q11/q16-v043-native-chain-manifest.json
       - name: Compile focused native candidate
         shell: bash
         run: |
@@ -4213,7 +4204,7 @@ jobs:
           assert c.get('classname')=='org.glukopapa.v3.m00.Q16ReadAdapterInstrumentedTest'
           assert c.get('name')=='captureReadsScopedFactsWithoutWriting'
           assert not any(c.find(k) is not None for k in ('failure','error','skipped'))
-          print('Q16 native read adapter 1/1 PASS')
+          print('Q16 native-to-JS chain 1/1 PASS')
           PY
       - name: Upload focused native evidence
         if: always()
