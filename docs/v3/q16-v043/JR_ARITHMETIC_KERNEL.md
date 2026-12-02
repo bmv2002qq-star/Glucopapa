@@ -1,0 +1,9 @@
+# Q16 v043 — executable arithmetic layer, first implementation
+Base: owner scope f908206b2485854fdb1fa84f7b2f4b64e73e5a3a. Source/test revision f17456fb1655e5d7616f09b5416d16499ee8e6ae.
+- Independent pure JS kernel in qa-transfer/q16/v043/Q16Arithmetic.cjs. Implements approved initial estimates, arithmetic meal/correction observations and descriptive diary ratio. No network, storage, timers, writes, or active-setting application.
+- New normalized arithmetic inputs are candidate internal arguments, not a confirmed GFStorage wire contract. Boolean flags describe upstream proof requirements; they are not themselves evidence of completeness, identity or physiological eligibility.
+- Explicit refusal for unknown coverage, invalid denominators, ambiguous/unconfirmed pairs and duplicate IDs within diary input; signed correction observation is descriptive only, never a recommendation. No historical aggregation or eligibility cutoff added.
+- 48 targeted checks executed on the actual source in isolated JS with an assert-compatible harness, then repeated on fetched GitHub source, 48/48. Native Node CLI and Android not run. Reproduce using node qa-transfer/q16/v043/Q16Arithmetic.test.cjs.
+- Core blob 785d2b2516681ba45a53374da827a1d23c9b12f7; tests blob 1b77a9caf89cc88bee77222777bbfaa7752b166f. NHS remains deferred. Old preview, previous modules, working APK and clinical settings unchanged.
+- Remaining: recover/implement historical selection and aggregation on approved criteria; actual GFStorage evidence adapter and scoped CALCULATED writer; audit and target Android regression. M01–M05/M07 numerical policy remains open. Q16 OPEN, Q17 NOT_STARTED.
+- This is a new implementation of the approved arithmetic, not recovery of the missing v017/v031 source; prior checks are not represented as new PASS.
