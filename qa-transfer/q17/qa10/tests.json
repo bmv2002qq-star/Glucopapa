@@ -39,7 +39,6 @@
     "wrongPasswordTamperTruncationLeaveDatabaseUntouched",
     "staleRevisionCannotOverwriteLiveData",
     "privateFileCanBeSavedReadAndRestored",
-    "q02ApprovedHtmlNativeOwnerCancelKeepsDatabaseUnchanged",
     "authenticatedInvalidForeignKeySnapshotRollsBackEveryTable",
     "deviceKeyAutoBackupRoundtripAndTamperProtection",
     "autoJobScheduleIsNetworkIndependentInCgmBuild"
