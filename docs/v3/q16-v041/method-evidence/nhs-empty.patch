@@ -1,0 +1,12 @@
+--- a/nhs_screen.py
++++ b/nhs_screen.py
+@@ -41,6 +41,9 @@
+ 
+ def screen(data,**kw):return [assess(data,m,**kw) for m in data['meal'] if START<=m['t']<END]
+ def summarize(rows):
++    if not rows:
++        return {'status':'NO_DATA','n':0,'funnel':{},'failures':{},'outcomes':{},
++                'screen_ids':[],'fully_verified':0}
+     active=rows[:]; funnel={}
+     for k in rows[0]['checks']:
+         active=[r for r in active if r['checks'][k]];funnel[k]=len(active)
