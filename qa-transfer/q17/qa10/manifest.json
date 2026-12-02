@@ -1,5 +1,5 @@
 {
-  "patchSha256": "94cfb09038a4114a3f7d4899da38746313083c25d703651b93e525a94f8cfd8e",
+  "patchSha256": "120c0ef3847e4db6caf1c679308bcd3f3217e9cbf4b458058c8574447c1a3bf1",
   "files": [
     {
       "path": "app/src/androidTest/java/org/glukopapa/v3/m00/GfV3Schema10InstrumentedTest.kt",
@@ -9,7 +9,7 @@
     {
       "path": "app/src/androidTest/java/org/glukopapa/v3/m00/GfV3Schema10UpgradeInstrumentedTest.kt",
       "beforeSha256": "1d4537341eccdfe5c9a1255024b84fa0adbf775253ecee384a4b9e0a773c78fd",
-      "afterSha256": "21444d4b8268ea7742f3e0e1fc4e7f0f9f8f53418c11f9d74075e2e7a168c17c"
+      "afterSha256": "f4be6f0b1fefa553b391a3c6c26d863e43aeac7ac21972f20647d0233ff78a41"
     },
     {
       "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q01AndroidRuntimeTest.kt",
