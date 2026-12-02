@@ -4200,10 +4200,7 @@ jobs:
           disk-size: 4096M
           emulator-boot-timeout: 900
           disable-animations: true
-          script: |
-            set -o pipefail
-            cd q07-ci/android-app
-            gradle :app:connectedDebugAndroidTest --stacktrace --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=org.glukopapa.v3.m00.Q16ReadAdapterInstrumentedTest 2>&1 | tee ../../q07-ci-logs/q16-v043-native.log
+          script: bash -o pipefail -c 'cd q07-ci/android-app && gradle :app:connectedDebugAndroidTest --stacktrace --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=org.glukopapa.v3.m00.Q16ReadAdapterInstrumentedTest 2>&1 | tee ../../q07-ci-logs/q16-v043-native.log'
       - name: Verify exact focused test
         shell: bash
         run: |
