@@ -1,0 +1,229 @@
+--- /dev/null
++++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q16CalculatedPublicationInstrumentedTest.kt
+@@ -0,0 +1,226 @@
++package org.glukopapa.v3.m00
++
++import android.database.sqlite.SQLiteDatabase
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import androidx.test.platform.app.InstrumentationRegistry
++import org.json.JSONObject
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import java.time.Instant
++import java.time.LocalTime
++import java.time.ZoneId
++
++/**
++ * Exact GFStorage stamped traversal with a separate disposable calculation sink.
++ * This adapter and its capability are compiled only into the instrumentation APK.
++ */
++private class Q16CalculatedTestPort private constructor(
++    private val helper: GfDbHelper,
++    private val history: GfV3NativeModuleGateway.BoundPort,
++    private val capability: DisposablePublication
++) {
++    class DisposablePublication(val profile: String) {
++        init { require(profile.startsWith("qa-") && GfV3WriteContract.validId(profile)) }
++    }
++
++    data class Snapshot(val context: GfV3Q16HistoryPolicy.Context, val sessionId: String, val asOf: Instant)
++    data class Ledger(val reference: String, val rapidUnits: Int, val basalUnits: Int, val complete: Boolean)
++
++    fun capture(asOf: Instant): Snapshot {
++        val session = history.openQ16History(asOf)
++        try {
++            for (domain in GfV3Q16HistoryPolicy.domains) {
++                while (session.read(domain, 32).getBoolean("hasMore")) Unit
++            }
++            val done = session.finish()
++            check(done.getBoolean("scanComplete") && done.getString("coverage") == "NOT_PROVEN")
++            return Snapshot(
++                GfV3Q16HistoryPolicy.Context(
++                    done.getString("profileId"), done.getLong("revision"), done.getLong("inputRevision"),
++                    done.getLong("restoreEpoch"), done.getString("timeZone"), done.getLong("q16PermissionGeneration")
++                ),
++                done.getString("sessionId"), asOf
++            )
++        } finally {
++            session.close()
++        }
++    }
++
++    private fun current(db: SQLiteDatabase, epoch: Long): GfV3Q16HistoryPolicy.Context {
++        db.rawQuery(
++            "SELECT status,feature_enabled,read_roles_json FROM v3_module_registry WHERE module_id=?",
++            arrayOf(GfV3Q16HistoryPolicy.OWNER)
++        ).use { cursor ->
++            check(cursor.moveToFirst()) { "Q16_HISTORY_NOT_GRANTED" }
++            val roles = org.json.JSONArray(cursor.getString(2))
++            check(GfV3Q16HistoryPolicy.allowed(GfV3Q16HistoryPolicy.OWNER,
++                cursor.getString(0) == "OWNER_INTEGRATION_ACCEPTED", cursor.getInt(1) == 1,
++                (0 until roles.length()).map(roles::getString).toSet())) { "Q16_HISTORY_NOT_GRANTED" }
++        }
++        return db.rawQuery("SELECT profile_id,revision,input_revision,timezone FROM v3_meta WHERE id=1", null).use { c ->
++            check(c.moveToFirst())
++            GfV3Q16HistoryPolicy.Context(c.getString(0), c.getLong(1), c.getLong(2), epoch,
++                c.getString(3), GfV3Q16PermissionGeneration.read(db)).also {
++                check(it.profile == capability.profile) { "Q16_QA_PROFILE_SCOPE" }
++            }
++        }
++    }
++
++    private fun stored(db: SQLiteDatabase, profile: String, id: String): JSONObject? =
++        db.rawQuery("SELECT result_json FROM q16_qa_calculated WHERE profile_id=? AND result_id=?",
++            arrayOf(profile, id)).use { c -> if (c.moveToFirst()) JSONObject(c.getString(0)) else null }
++
++    fun publish(snapshot: Snapshot, resultId: String, ledger: Ledger): JSONObject =
++        GfV3RestoreFence.requireCurrent(snapshot.context.epoch) {
++            require(GfV3WriteContract.validId(resultId) && GfV3WriteContract.validId(ledger.reference))
++            require(ledger.complete && ledger.rapidUnits >= 0 && ledger.basalUnits >= 0) { "QA_LEDGER_INCOMPLETE" }
++            val total = Math.addExact(ledger.rapidUnits, ledger.basalUnits)
++            require(total > 0) { "QA_LEDGER_ZERO_TOTAL" }
++            val db = helper.writableDatabase
++            db.beginTransaction()
++            try {
++                val actual = current(db, snapshot.context.epoch)
++                GfV3Q16HistoryPolicy.requireCurrent(snapshot.context, actual)
++                val end = snapshot.asOf.atZone(ZoneId.of(actual.zone))
++                require(end.toLocalTime() == LocalTime.of(3, 0)) { "QA_LEDGER_NOT_COMPLETE_DAY" }
++                val start = end.minusDays(1).toInstant()
++                // Complete ledger is independent fixture evidence. Scan completion alone is NOT coverage.
++                val input = JSONObject().put("reference", ledger.reference).put("rapidUnits", ledger.rapidUnits)
++                    .put("basalUnits", ledger.basalUnits).put("profileId", actual.profile)
++                    .put("sourceRevision", actual.revision).put("inputRevision", actual.inputRevision)
++                    .put("restoreEpoch", actual.epoch).put("permissionGeneration", actual.generation)
++                    .put("asOfUtc", snapshot.asOf.toString())
++                    .put("periodStartUtc", start.toString())
++                val digest = GfV3Q16EvidenceBinding.digest(input.toString())
++                val found = stored(db, actual.profile, resultId)
++                if (found != null) {
++                    check(found.getString("inputDigest") == digest) { "Q16_RESULT_ID_CONFLICT" }
++                    db.setTransactionSuccessful()
++                    found
++                } else {
++                    val result = JSONObject().put("resultId", resultId).put("status", "CALCULATED")
++                        .put("scope", "SYNTHETIC_QA_ONLY").put("modelId", "startup-500").put("modelVersion", "q16-qa-v017")
++                        .put("profileId", actual.profile).put("kind", "UK").put("unit", "g/U")
++                        .put("value", 500.0 / total).put("sourceRevision", actual.revision)
++                        .put("inputRevision", actual.inputRevision).put("inputDigest", digest)
++                        .put("sourceSessionId", snapshot.sessionId).put("restoreEpoch", actual.epoch)
++                        .put("permissionGeneration", actual.generation)
++                        .put("periodStartUtc", start.toString()).put("periodEndUtc", snapshot.asOf.toString())
++                        .put("calculatedAtUtc", Instant.now().toString()).put("provenance", "SYNTHETIC_FIXTURE")
++                        .put("quality", "COMPLETE_SYNTHETIC_FIXTURE").put("allowDose", false).put("autoApply", false)
++                    db.execSQL("INSERT INTO q16_qa_calculated(profile_id,result_id,result_json) VALUES(?,?,?)",
++                        arrayOf(actual.profile, resultId, result.toString()))
++                    db.setTransactionSuccessful()
++                    result
++                }
++            } finally {
++                db.endTransaction()
++            }
++        }
++
++    fun readArchive(resultId: String): JSONObject? = GfV3RestoreFence.capture {
++        val db = helper.readableDatabase
++        db.beginTransactionNonExclusive()
++        try {
++            val row = stored(db, current(db, 0).profile, resultId)
++            db.setTransactionSuccessful()
++            row
++        } finally {
++            db.endTransaction()
++        }
++    }.second
++
++    companion object {
++        /** Separate disposable archive. No production migration or bundled grant. */
++        fun open(helper: GfDbHelper, storage: GfV3Storage, capability: DisposablePublication): Q16CalculatedTestPort {
++            helper.writableDatabase.execSQL("""
++                CREATE TABLE IF NOT EXISTS q16_qa_calculated(
++                    profile_id TEXT NOT NULL, result_id TEXT NOT NULL, result_json TEXT NOT NULL,
++                    PRIMARY KEY(profile_id, result_id)
++                )
++            """.trimIndent())
++            val gateway = GfV3NativeModuleGateway(storage, GfV3NativeWriter(helper), GfV3CorrectionWriter(helper), helper)
++            return Q16CalculatedTestPort(helper, gateway.bindInstalledAdapter(GfV3Q16HistoryPolicy.OWNER), capability)
++        }
++    }
++}
++
++@RunWith(AndroidJUnit4::class)
++class Q16CalculatedPublicationInstrumentedTest {
++    private fun count(db: SQLiteDatabase, table: String): Long =
++        db.rawQuery("SELECT COUNT(*) FROM $table", null).use { c -> check(c.moveToFirst()); c.getLong(0) }
++
++    @Test fun q16CalculatedPublicationRoundTripsWithoutApplyingOrRecordingFacts() {
++        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
++        val name = "glukopapa_v3.db"
++        val profile = "qa-q16-publish"
++        val end = Instant.parse("2026-11-30T03:00:00Z")
++        val capability = Q16CalculatedTestPort.DisposablePublication(profile)
++        val ledger = Q16CalculatedTestPort.Ledger("qa-exact-startup-fixture", 15, 10, true)
++        fun storage(h: GfDbHelper): GfV3Storage {
++            fun asset(name: String) = ctx.assets.open("db/$name").bufferedReader().use { it.readText() }
++            return GfV3Storage(h, asset("module_catalog_v1.json"), asset("writer_grants_v0.12.json"))
++        }
++        fun grant(db: SQLiteDatabase, roles: String) {
++            db.execSQL("UPDATE v3_module_registry SET status='OWNER_INTEGRATION_ACCEPTED',feature_enabled=1,read_roles_json=?,write_roles_json='[]' WHERE module_id=?",
++                arrayOf(roles, GfV3Q16HistoryPolicy.OWNER))
++        }
++        fun refused(action: () -> Unit) = assertTrue("expected refusal", runCatching(action).isFailure)
++        ctx.deleteDatabase(name)
++        try {
++            val first = GfDbHelper(ctx).use { h ->
++                val s = storage(h)
++                s.initializeProfile(profile, "UTC", s.revision())
++                val db = h.writableDatabase
++                val port = Q16CalculatedTestPort.open(h, s, capability)
++                refused { port.capture(end) }
++                grant(db, "[\"q16History\"]")
++                val snap = port.capture(end)
++                refused { port.publish(snap, "qa-no-result", ledger.copy(complete = false)) }
++                refused { port.publish(snap, "qa-no-result", ledger.copy(rapidUnits = 0, basalUnits = 0)) }
++                assertEquals(0L, count(db, "q16_qa_calculated"))
++                val row = port.publish(snap, "qa-result-one", ledger)
++                assertEquals("CALCULATED", row.getString("status"))
++                assertEquals(20.0, row.getDouble("value"), 0.0)
++                assertEquals("2026-11-29T03:00:00Z", row.getString("periodStartUtc"))
++                assertFalse(row.getBoolean("allowDose")); assertFalse(row.getBoolean("autoApply"))
++                assertEquals(64, row.getString("inputDigest").length)
++                assertEquals(row.toString(), port.publish(snap, "qa-result-one", ledger).toString())
++                val anotherSession = port.capture(end)
++                assertNotEquals(snap.sessionId, anotherSession.sessionId)
++                assertEquals(snap.sessionId, row.getString("sourceSessionId"))
++                assertEquals(row.toString(), port.publish(anotherSession, "qa-result-one", ledger).toString())
++                refused { port.publish(snap, "qa-result-one", ledger.copy(rapidUnits = 16)) }
++                assertEquals(1L, count(db, "q16_qa_calculated"))
++                assertEquals(0L, count(db, "v3_events"))
++                assertEquals(0L, count(db, "v3_coefficients"))
++                assertEquals(0L, count(db, "v3_coefficient_proposals"))
++                assertEquals(snap.context.revision, s.revision())
++                grant(db, "[]")
++                refused { port.readArchive("qa-result-one") }
++                grant(db, "[\"q16History\"]")
++                refused { port.publish(snap, "qa-revoked-generation", ledger) }
++                val priorEpoch = port.capture(end)
++                GfV3RestoreFence.restore { Unit }
++                refused { port.publish(priorEpoch, "qa-old-epoch", ledger) }
++                val current = port.capture(end)
++                db.execSQL("UPDATE v3_meta SET revision=revision+1,input_revision=input_revision+1 WHERE id=1")
++                refused { port.publish(current, "qa-stale-revision", ledger) }
++                val fresh = port.capture(end)
++                val second = port.publish(fresh, "qa-result-two", ledger)
++                assertTrue(second.getLong("sourceRevision") > row.getLong("sourceRevision"))
++                assertNotEquals(row.getString("inputDigest"), second.getString("inputDigest"))
++                assertEquals(2L, count(db, "q16_qa_calculated"))
++                row.toString()
++            }
++            GfDbHelper(ctx).use { h ->
++                val port = Q16CalculatedTestPort.open(h, storage(h), capability)
++                assertEquals(first, port.readArchive("qa-result-one").toString())
++                assertNull(port.readArchive("qa-no-result"))
++            }
++        } finally {
++            ctx.deleteDatabase(name)
++        }
++    }
++}

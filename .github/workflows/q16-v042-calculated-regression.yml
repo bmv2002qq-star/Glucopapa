@@ -1,11 +1,11 @@
-name: Q16 v041 verified current setting Android regression
+name: Q16 v042 CALCULATED test-contour Android regression
 on:
   push:
     branches:
-      - 'qa/v3-q16-current-setting-v041'
+      - 'qa/v3-q16-calculated-v042'
     paths:
-      - '.github/workflows/q16-v041-current-setting-regression.yml'
-      - 'qa-transfer/q16/v041/**'
+      - '.github/workflows/q16-v042-calculated-regression.yml'
+      - 'qa-transfer/q16/v042/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -88,6 +88,7 @@ jobs:
           cp qa-transfer/q16/v039-android/q12-test-diagnostics.patch "$RUNNER_TEMP/q12-test-diagnostics.patch"
           cp -a qa-transfer/q16/v040 "$RUNNER_TEMP/q16-v040"
           cp -a qa-transfer/q16/v041 "$RUNNER_TEMP/q16-v041"
+          cp -a qa-transfer/q16/v042 "$RUNNER_TEMP/q16-v042"
           git checkout --detach '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test "$(git rev-parse HEAD)" = '47ddb51fb9886bf2502b971c58845ca18e5ee1d4'
           test -z "$(git status --porcelain)"
@@ -4154,6 +4155,12 @@ jobs:
           set -euo pipefail
           transfer="$RUNNER_TEMP/q16-v041"
           python3 "$transfer/apply_overlay.py" q07-ci/android-app "$transfer/candidate.patch" "$transfer/manifest.json" qa-results/q11/q16-v041-manifest.json
+      - name: Apply hash-verified Q16 CALCULATED test contour
+        shell: bash
+        run: |
+          set -euo pipefail
+          transfer="$RUNNER_TEMP/q16-v042"
+          python3 "$transfer/apply_overlay.py" q07-ci/android-app "$transfer/candidate.patch" "$transfer/manifest.json" qa-results/q11/q16-v042-manifest.json
       - name: Compile Q16 regression candidate
         shell: bash
         run: |
@@ -4216,7 +4223,7 @@ jobs:
           exit "$rc"
           BASH
           bash -n "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Android API ${{ matrix.api }} verify 291 integrated and 8 offline
+      - name: Android API ${{ matrix.api }} verify 292 integrated and 8 offline
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -4229,7 +4236,7 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: true
           script: bash "$RUNNER_TEMP/gfstorage-focus-runner.sh"
-      - name: Verify exact 291 integrated and 8 offline native test IDs
+      - name: Verify exact 292 integrated and 8 offline native test IDs
         if: always()
         shell: bash
         run: |
@@ -4303,9 +4310,10 @@ jobs:
           expected.append('org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16Q07VisiblePredecessorReceiptDoesNotProveCoverage')
           expected.extend(['org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16TraversalAuditRejectsReplayedPlacedPage', 'org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16Q07ValidSettingAndInjectionDoNotImplyAssociation', 'org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16Q07RestoredHistoryRechecksReceiptsWithoutAssignment', 'org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16OriginalDeclarationBoundBeforeCorrections'])
           expected.extend(['org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16ExplicitLinkRequiresOwnerConfirmationAndSurvivesEncryptedRestore', 'org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16ForgedLinkThroughGenericWriterDoesNotReplaceConfirmedFact', 'org.glukopapa.v3.m00.Q16ResearchLinkWriterInstrumentedTest#optionalResearchDeclarationCannotRetrofitAndKeepsActualFact'])
-          assert len(expected)==len(set(expected))==133
+          expected.append('org.glukopapa.v3.m00.Q16CalculatedPublicationInstrumentedTest#q16CalculatedPublicationRoundTripsWithoutApplyingOrRecordingFacts')
+          assert len(expected)==len(set(expected))==134
           s=s.replace(a,"a=check('integrated',(old|earlier)-{legacy}|{new}|set("+repr(expected)+"))")
-          s=s.replace("'additional_case_ids':1","'additional_case_ids':134,'q16_cases':23,'q02_scratch_cases':1,'q14_cases':44,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
+          s=s.replace("'additional_case_ids':1","'additional_case_ids':135,'q16_cases':24,'q02_scratch_cases':1,'q14_cases':44,'q13_writer_audit_cases':2,'q13_context_evidence_cases':1,'q13_fact_evidence_cases':1,'q13_cgm_evidence_cases':2,'q13_preflight_cases':2,'block3_native_cases':2,'block2_native_cases':6,'gfstorage_year_cases':13,'legacy_owner_epoch_cases':4,'q08_epoch_cases':1,'q12_restore_cases':1,'q12_owner_routes_cases':4,'q12_architecture_cases':3,'q12_projection_cases':4,'q11_cases':16,'restore_fence_cases':2,'epoch_cases':2,'webview_cases':2,'shell_route_cases':2,'compact_cases':1,'preferences_cases':1,'rapid_display_cases':1,'rapid_future_cases':1,'display_bounds_cases':1")
           (Path(os.environ['RUNNER_TEMP'])/'q11_verify.py').write_text(s)
           PY
           python3 "$RUNNER_TEMP/q11_verify.py" | tee qa-results/q11/gate.json
@@ -4318,7 +4326,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: q16-v041-disposable-schema18-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          name: q16-v042-disposable-schema18-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
           path: |
             qa-results/v042/
             qa-results/q11/

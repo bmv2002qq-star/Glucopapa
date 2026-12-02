@@ -1,0 +1,11 @@
+{
+  "base": "aa641eae46d074adab006e916f2ddd78ff89ffba",
+  "patchSha256": "e4a80bb397fef2b3bb2411254c73bec8eae446659f75405a8a85d2dfb08b3a2c",
+  "files": [
+    {
+      "path": "app/src/androidTest/java/org/glukopapa/v3/m00/Q16CalculatedPublicationInstrumentedTest.kt",
+      "beforeSha256": null,
+      "afterSha256": "a09aaf21cfaa19ec05f613c3c57e9fa03b5456e56b3db0d8402c527adc0211ce"
+    }
+  ]
+}
