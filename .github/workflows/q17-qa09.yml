@@ -1,23 +1,46 @@
-name: Q17 QA-10 native recovery and fact links
-# Keep the registered Q17 dispatch path. This branch selects the QA-10 job.
+name: Q17 QA10 exact donor source recovery
 on:
   push:
-    branches: [qa/v3-q17-native-receipts-qa10]
+    branches: [qa/v3-q17-qa10-donor-recovery-20261202]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  baseline:
-    uses: ./.github/workflows/q17-qa10-api.yml
-    with:
-      api: 31
-  matrix:
-    needs: baseline
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        api: [34, 35, 36]
-    uses: ./.github/workflows/q17-qa10-api.yml
-    with:
-      api: ${{ matrix.api }}
+  recover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '02dd586bc6c30ad91cc87c0f5cb3702bdf1c64a9'
+          persist-credentials: false
+      - name: Verify and reconstruct exact QA10 donor
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p source-evidence
+          python3 qa-transfer/q17/qa09/prepare.py qa-android
+          python3 qa-transfer/q17/qa10/apply_overlay.py qa-android qa-transfer/q17/qa10/candidate.patch qa-transfer/q17/qa10/manifest.json source-evidence/overlay.json
+          python3 - <<'PY'
+          import pathlib,hashlib,json,zipfile,shutil
+          root=pathlib.Path('qa-android')
+          out=pathlib.Path('source-evidence')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          records=[]
+          with zipfile.ZipFile(out/'android-source.zip','w',zipfile.ZIP_DEFLATED) as z:
+              for p in sorted(root.rglob('*')):
+                  if not p.is_file():continue
+                  assert not p.is_symlink()
+                  rel=p.relative_to(root).as_posix();b=p.read_bytes()
+                  z.writestr(rel,b);records.append({'path':rel,'bytes':len(b),'sha256':sha(b)})
+          (out/'source-manifest.json').write_text(json.dumps({'scope':'QA10_DISPOSABLE_SOURCE_ONLY','pinnedRef':'02dd586bc6c30ad91cc87c0f5cb3702bdf1c64a9','files':records},indent=2)+'\n')
+          shutil.copyfile('qa-transfer/q17/qa10/tests.json',out/'tests.json')
+          shutil.copyfile('qa-transfer/q17/qa10/manifest.json',out/'donor-manifest.json')
+          print('Verified donor source count',len(records),'Android NOT RUN')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: q17-qa10-exact-donor
+          path: source-evidence/
+          if-no-files-found: error
+          retention-days: 30
