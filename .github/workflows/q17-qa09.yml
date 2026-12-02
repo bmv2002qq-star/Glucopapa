@@ -1,7 +1,7 @@
-name: Q17 QA10 integrity and cutoff targeted regression
+name: Q17 QA11 native metadata and Q13 review
 on:
   push:
-    branches: [qa/v3-q17-q16-v043-integrity-qa10]
+    branches: [qa/v3-q17-qa11-native-review]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,14 +10,14 @@ jobs:
   first:
     uses: ./.github/workflows/q17-qa10-api.yml
     with:
-      api: 35
+      api: 31
   matrix:
     needs: first
     strategy:
       fail-fast: false
       max-parallel: 2
       matrix:
-        api: [31, 34, 36]
+        api: [34, 35, 36]
     uses: ./.github/workflows/q17-qa10-api.yml
     with:
       api: ${{ matrix.api }}

@@ -1,0 +1,40 @@
+
+    @Test fun qa11NativeConsumerProjectsOnlyExplicitVerifiedAssociation() {
+        recordFacts()
+        val before=session()
+        try {
+            assertNull(Q17Qa11AssociationProjection.read(before,"qa17-shot-1"))
+        } finally { before.close() }
+        val saved=confirm()
+        val revision=storage.revision()
+        val s=session()
+        try {
+            val view=checkNotNull(Q17Qa11AssociationProjection.read(s,"qa17-shot-1"))
+            assertEquals(saved.id,view.getString("linkId"))
+            assertEquals(saved.facts.mealEventId,view.getString("mealEventId"))
+            assertEquals(saved.facts.injectionVersion,view.getInt("injectionVersion"))
+            assertEquals(saved.revision,view.getLong("revision"))
+            assertEquals(setOf("linkId","profileId","injectionId","injectionVersion","mealSessionId",
+                "mealSessionVersion","mealEventId","mealEventVersion","revision"),view.keys().asSequence().toSet())
+            assertNull(Q17Qa11AssociationProjection.read(s,"unrelated-fixture"))
+        } finally { s.close() }
+        assertTrue(runCatching{Q17Qa11AssociationProjection.read(s,"qa17-shot-1")}.isFailure)
+        assertEquals(revision,storage.revision());assertEquals(2,count("v3_events"))
+    }
+
+    @Test fun qa11NativeConsumerRejectsRevokedReaderAndInvalidatedAudit() {
+        recordFacts()
+        val saved=confirm()
+        val s=session()
+        try {
+            assertNotNull(Q17Qa11AssociationProjection.read(s,"qa17-shot-1"))
+            helper.writableDatabase.execSQL("UPDATE v3_module_registry SET feature_enabled=0 WHERE module_id='GFMealTimingService'")
+            assertTrue(runCatching{Q17Qa11AssociationProjection.read(s,"qa17-shot-1")}.isFailure)
+        } finally { s.close() }
+        helper.writableDatabase.execSQL("UPDATE v3_module_registry SET feature_enabled=1 WHERE module_id='GFMealTimingService'")
+        helper.writableDatabase.execSQL("DELETE FROM v3_audit WHERE revision=?",arrayOf(saved.revision))
+        val current=session()
+        try { assertNull(Q17Qa11AssociationProjection.read(current,"qa17-shot-1")) }
+        finally { current.close() }
+        assertEquals(2,count("v3_events"))
+    }
