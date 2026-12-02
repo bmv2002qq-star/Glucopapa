@@ -1,4 +1,4 @@
-name: QA11 native review instrumentation
+name: QA13 optional native queue reservation
 on:
   workflow_call:
     inputs:
@@ -22,10 +22,10 @@ jobs:
           run-id: 46962581957
           github-token: ${{ github.token }}
           path: unified
-      - name: Verify QA10 and add instrumentation-only QA11 candidate
+      - name: Verify exact QA11 and add optional queue reservation
         run: |
           mkdir -p evidence
-          python3 qa-transfer/q17/qa11/prepare.py prepare > evidence/selector.txt
+          python3 qa-transfer/q17/qa13/prepare.py prepare > evidence/selector.txt
           git rev-parse HEAD > evidence/commit.txt
       - uses: actions/setup-java@v4
         with:
@@ -40,7 +40,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run 12 native review scenarios
+      - name: Run affected native queue and reservation scenarios
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ inputs.api }}
@@ -50,11 +50,11 @@ jobs:
           emulator-boot-timeout: 900
           script: bash qa-transfer/q17/unified/run.sh
       - name: Verify exact XML
-        run: python3 qa-transfer/q17/qa11/prepare.py verify | tee evidence/verified.json
+        run: python3 qa-transfer/q17/qa13/prepare.py verify | tee evidence/verified.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-qa11-api-${{ inputs.api }}-attempt-${{ github.run_attempt }}
+          name: q17-qa13-api-${{ inputs.api }}-attempt-${{ github.run_attempt }}
           path: |
             evidence/
             qa-android/app/build/outputs/androidTest-results/

@@ -1,0 +1,24 @@
+
+    /** Instrumentation-only composition of accepted private marker and actual native queue. */
+    fun reservation():GfV3Q07RecoveryReservation=object:GfV3Q07RecoveryReservation{
+        override fun reserve(id:String,profile:String,revision:Long,epoch:Long){
+            inScope { db,currentEpoch->
+                val c=checkNotNull(context(db)){"REVIEW_SCOPE_UNAVAILABLE"}
+                check(currentEpoch==epoch && c.first==hash("Q17-QA11|"+profile) && c.second==revision){"REVIEW_SCOPE_CHANGED"}
+                this@Q17Qa11NativeReview.reserve(id)
+            }
+        }
+        override fun cancelledBeforeApply(id:String,profile:String,revision:Long,epoch:Long){
+            inScope { db,currentEpoch->
+                val c=checkNotNull(context(db)){"REVIEW_SCOPE_UNAVAILABLE"}
+                check(currentEpoch==epoch && c.first==hash("Q17-QA11|"+profile) && c.second==revision){"REVIEW_SCOPE_CHANGED"}
+                locked {
+                    val m=checkNotNull(readMarker()){"REVIEW_MARKER_MISSING"}
+                    check(m.scope==c.first && m.id==id){"REVIEW_MARKER_MISMATCH"}
+                    // Supplementary proof: live queue guarantees no worker has started.
+                    check(port.lookup(id).getString("state")!="FINISHED"){"REVIEW_COMMITTED"}
+                    Files.delete(marker);syncDir()
+                }
+            }
+        }
+    }

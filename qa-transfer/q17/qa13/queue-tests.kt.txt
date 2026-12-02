@@ -1,0 +1,75 @@
+
+    private fun qa13Request():String=org.json.JSONObject().put("command","confirm").put("profileId",profile)
+        .put("expectedRevision",storage.revision()).put("units",0.5).put("site","abdomen")
+        .put("atUtc",Instant.now().minusSeconds(10).toString()).toString()
+    private fun qa13Queue(r:Q17Qa11NativeReview,dialog:(String,(Boolean)->Unit)->Unit)=
+        GfV3Q07OwnerQueue(facts,storage,null,r.reservation(),dialog)
+    private fun qa13Confirmed(r:Q17Qa11NativeReview):Q17Qa11NativeReview.Review{
+        repeat(200){val s=r.inspect();if(s.state=="CONFIRMED")return s;android.os.SystemClock.sleep(25)}
+        error("QA13 committed proof missing: "+r.inspect().state)
+    }
+    @Test fun qa13ReservationBeforeDialogAndCancellation(){
+        val r=review();val rev=storage.revision();var during:Q17Qa11NativeReview.Review?=null
+        val q=qa13Queue(r){_,done->during=r.inspect();done(false);done(true)}
+        try{
+            val ticket=q.enqueue(qa13Request()).getString("ticket")
+            assertEquals("UNKNOWN",during?.state);assertEquals(ticket,during?.operation)
+            assertEquals("CANCELLED",q.poll(ticket).getString("state"))
+            assertEquals("EMPTY",r.inspect().state);assertEquals(0,count());assertEquals(rev,storage.revision())
+        }finally{q.close()}
+    }
+    @Test fun qa13UnresolvedMarkerBlocksAnotherDialog(){
+        val r=review();val id=newId();r.reserve(id);val rev=storage.revision();var called=false
+        val q=qa13Queue(r){_,_->called=true}
+        try{
+            assertTrue(runCatching{q.enqueue(qa13Request())}.isFailure);assertFalse(called)
+            assertEquals("UNKNOWN",r.inspect().state);assertEquals(id,r.inspect().operation)
+            assertEquals(0,count());assertEquals(rev,storage.revision())
+        }finally{q.close()}
+    }
+    @Test fun qa13CommittedMarkerSurvivesReopenAndRequiresReview(){
+        val r=review();val rev=storage.revision();val q=qa13Queue(r){_,done->done(true)}
+        val ticket:String
+        try{ticket=q.enqueue(qa13Request()).getString("ticket");assertEquals(ticket,qa13Confirmed(r).operation)}
+        finally{q.close()}
+        helper.close();open()
+        val reopened=review();val proof=reopened.inspect();assertEquals("CONFIRMED",proof.state);assertEquals(ticket,proof.operation)
+        var called=0;val next=qa13Queue(reopened){_,done->called++;done(false)}
+        try{
+            assertTrue(runCatching{next.enqueue(qa13Request())}.isFailure);assertEquals(0,called)
+            assertFalse(reopened.acknowledge(proof,false));assertTrue(reopened.acknowledge(proof,true))
+            val t=next.enqueue(qa13Request()).getString("ticket")
+            assertEquals("CANCELLED",next.poll(t).getString("state"));assertEquals(1,called)
+            assertEquals("EMPTY",reopened.inspect().state);assertEquals(1,count());assertEquals(rev+1,storage.revision())
+        }finally{next.close()}
+    }
+    @Test fun qa13LateApprovalAfterCloseRetainsUnknown(){
+        val r=review();val rev=storage.revision();var respond:((Boolean)->Unit)?=null
+        val q=qa13Queue(r){_,done->respond=done}
+        val ticket=try{q.enqueue(qa13Request()).getString("ticket")}finally{q.close()}
+        checkNotNull(respond)(true)
+        assertEquals("UNKNOWN",r.inspect().state);assertEquals(ticket,r.inspect().operation)
+        assertEquals(0,count());assertEquals(rev,storage.revision());assertFalse(r.acknowledge(r.inspect(),true))
+    }
+    @Test fun qa13RestoreDuringPendingRejectsLateApproval(){
+        val r=review();val backup=GfV3EncryptedSnapshot(ctx,helper);val pass="qa13-synthetic-only".toCharArray()
+        val data=backup.createEncrypted(pass);var respond:((Boolean)->Unit)?=null
+        val q=qa13Queue(r){_,done->respond=done}
+        try{
+            val t=q.enqueue(qa13Request()).getString("ticket");val rev=storage.revision()
+            backup.restoreEncrypted(data,pass,rev);checkNotNull(respond)(true)
+            assertEquals("UNKNOWN_OUTCOME",q.poll(t).getString("state"))
+            assertEquals("UNKNOWN",r.inspect().state);assertEquals(t,r.inspect().operation)
+            assertEquals(0,count());assertEquals(rev,storage.revision())
+        }finally{q.close();data.fill(0);pass.fill(' ')}
+    }
+    @Test fun qa13ChangedRevisionCancellationRetainsMarker(){
+        val r=review();var respond:((Boolean)->Unit)?=null;val q=qa13Queue(r){_,done->respond=done}
+        try{
+            val t=q.enqueue(qa13Request()).getString("ticket")
+            helper.writableDatabase.execSQL("UPDATE v3_meta SET revision=revision+1 WHERE id=1")
+            checkNotNull(respond)(false);assertEquals("CANCELLED",q.poll(t).getString("state"))
+            assertEquals("UNKNOWN",r.inspect().state);assertEquals(t,r.inspect().operation)
+            assertEquals(0,count());assertFalse(r.acknowledge(r.inspect(),true))
+        }finally{q.close()}
+    }

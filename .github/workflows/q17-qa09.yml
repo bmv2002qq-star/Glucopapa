@@ -1,7 +1,7 @@
-name: Q17 QA11 native metadata and Q13 review
+name: Q17 QA13 optional native queue reservation
 on:
   push:
-    branches: [qa/v3-q17-qa11-native-review]
+    branches: [qa/v3-q17-qa13-queue-reservation]
   workflow_dispatch:
 permissions:
   contents: read

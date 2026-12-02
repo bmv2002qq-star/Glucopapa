@@ -1,0 +1,3 @@
+# QA13 — unaccepted opt-in native queue reservation
+Parallel to QA12; pinned accepted QA11 6a30d6dd94b5a1cd26ebc38d61c1c73472e96e24.
+Reserve opaque metadata before the Android owner dialog. Explicit live PENDING -> CANCELLED transition permits removing only its exact marker after checking scope/revision/epoch. Stale, closed, restored or ambiguous operation retains marker. No automatic replay. Opt-in constructor used only by instrumentation; MainActivity, WebView bridges, HTML and grants unchanged. Unknown outcome manual resolution in actual UI remains unimplemented; do not activate on a real device. No medical calculations or dose recommendations changed. Six new tests and affected queue/receipt/epoch regression. Android acceptance pending.
