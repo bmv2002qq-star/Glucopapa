@@ -1,0 +1,170 @@
+{
+  "seed": 164209,
+  "fixtures": 512,
+  "evaluations": 3072,
+  "aggregate_order_invariance_checks": 1536,
+  "errors": {
+    "balanced": {
+      "3": {
+        "per_event": {
+          "mean_absolute_error": 0.4375,
+          "median_absolute_error": 0.0,
+          "max_absolute_error": 1.0
+        },
+        "per_day": {
+          "mean_absolute_error": 0.4375,
+          "median_absolute_error": 0.0,
+          "max_absolute_error": 1.0
+        }
+      },
+      "4": {
+        "per_event": {
+          "mean_absolute_error": 0.36328125,
+          "median_absolute_error": 0.0,
+          "max_absolute_error": 1.0
+        },
+        "per_day": {
+          "mean_absolute_error": 0.390625,
+          "median_absolute_error": 0.5,
+          "max_absolute_error": 1.0
+        }
+      },
+      "7": {
+        "per_event": {
+          "mean_absolute_error": 0.203125,
+          "median_absolute_error": 0.0,
+          "max_absolute_error": 1.0
+        },
+        "per_day": {
+          "mean_absolute_error": 0.2421875,
+          "median_absolute_error": 0.0,
+          "max_absolute_error": 1.0
+        }
+      }
+    },
+    "dense_shift": {
+      "3": {
+        "per_event": {
+          "mean_absolute_error": 6.265625,
+          "median_absolute_error": 7.0,
+          "max_absolute_error": 9.0
+        },
+        "per_day": {
+          "mean_absolute_error": 6.21875,
+          "median_absolute_error": 6.0,
+          "max_absolute_error": 9.0
+        }
+      },
+      "4": {
+        "per_event": {
+          "mean_absolute_error": 5.9609375,
+          "median_absolute_error": 6.0,
+          "max_absolute_error": 9.0
+        },
+        "per_day": {
+          "mean_absolute_error": 3.3671875,
+          "median_absolute_error": 3.5,
+          "max_absolute_error": 5.5
+        }
+      },
+      "7": {
+        "per_event": {
+          "mean_absolute_error": 5.0859375,
+          "median_absolute_error": 5.0,
+          "max_absolute_error": 8.0
+        },
+        "per_day": {
+          "mean_absolute_error": 0.609375,
+          "median_absolute_error": 1.0,
+          "max_absolute_error": 2.0
+        }
+      }
+    },
+    "sparse_shift": {
+      "3": {
+        "per_event": {
+          "mean_absolute_error": 1.6796875,
+          "median_absolute_error": 2.0,
+          "max_absolute_error": 2.0
+        },
+        "per_day": {
+          "mean_absolute_error": 5.9296875,
+          "median_absolute_error": 6.0,
+          "max_absolute_error": 9.5
+        }
+      },
+      "4": {
+        "per_event": {
+          "mean_absolute_error": 0.96484375,
+          "median_absolute_error": 1.0,
+          "max_absolute_error": 2.0
+        },
+        "per_day": {
+          "mean_absolute_error": 3.23828125,
+          "median_absolute_error": 3.25,
+          "max_absolute_error": 5.75
+        }
+      },
+      "7": {
+        "per_event": {
+          "mean_absolute_error": 0.5,
+          "median_absolute_error": 0.0,
+          "max_absolute_error": 2.0
+        },
+        "per_day": {
+          "mean_absolute_error": 0.5546875,
+          "median_absolute_error": 1.0,
+          "max_absolute_error": 2.0
+        }
+      }
+    },
+    "shared_shift": {
+      "3": {
+        "per_event": {
+          "mean_absolute_error": 6.2734375,
+          "median_absolute_error": 6.0,
+          "max_absolute_error": 10.0
+        },
+        "per_day": {
+          "mean_absolute_error": 6.2578125,
+          "median_absolute_error": 6.0,
+          "max_absolute_error": 10.0
+        }
+      },
+      "4": {
+        "per_event": {
+          "mean_absolute_error": 6.28125,
+          "median_absolute_error": 6.25,
+          "max_absolute_error": 10.0
+        },
+        "per_day": {
+          "mean_absolute_error": 6.25,
+          "median_absolute_error": 6.5,
+          "max_absolute_error": 10.0
+        }
+      },
+      "7": {
+        "per_event": {
+          "mean_absolute_error": 6.328125,
+          "median_absolute_error": 6.0,
+          "max_absolute_error": 9.0
+        },
+        "per_day": {
+          "mean_absolute_error": 6.34375,
+          "median_absolute_error": 6.0,
+          "max_absolute_error": 10.0
+        }
+      }
+    }
+  },
+  "seven_day_paired": {
+    "same": 316,
+    "per_event_better": 41,
+    "per_day_better": 155
+  },
+  "geometric_interval_pairs": {
+    "touching": 4,
+    "disjoint": 8,
+    "overlapping": 4
+  }
+}
