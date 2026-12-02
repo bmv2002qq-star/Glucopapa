@@ -3,10 +3,10 @@ const assert=require('node:assert/strict');
 const q=require('./Q16Observations.cjs');
 let checks=0;
 const eq=(a,b)=>{assert.equal(a,b);checks++};
-const ctx={profileId:'qa-a',revision:5,inputRevision:4,epoch:2};
+const ctx={profileId:'qa-a',revision:5,inputRevision:4,epoch:2,permissionGeneration:7};
 const snapshot={...ctx,timeZone:'Europe/Minsk',fromIso:'2026-11-29T00:00:00Z',asOfIso:'2026-12-02T00:00:00Z',meals:[],corrections:[]};
-const meal={...ctx,mealId:'m1',injectionId:'i1',mealIso:'2026-12-01T04:01:00Z',injectionIso:'2026-12-01T04:00:00Z',carbs:40,mealInsulin:4,confirmed:true,linkProven:true,mealPurposeProven:true,rescue:false};
-const corr={...ctx,injectionId:'i2',beforeId:'g1',afterId:'g2',injectionIso:'2026-12-01T10:00:00Z',beforeIso:'2026-12-01T09:59:00Z',afterIso:'2026-12-01T13:00:00Z',before:12,after:8,correctionInsulin:2,confirmed:true,correctionPurposeProven:true,endpointsProven:true};
+const meal={...ctx,availableAtIso:'2026-12-01T18:00:00Z',mealId:'m1',injectionId:'i1',mealIso:'2026-12-01T04:01:00Z',injectionIso:'2026-12-01T04:00:00Z',carbs:40,mealInsulin:4,confirmed:true,linkProven:true,mealPurposeProven:true,rescue:false};
+const corr={...ctx,availableAtIso:'2026-12-01T18:00:00Z',injectionId:'i2',beforeId:'g1',afterId:'g2',injectionIso:'2026-12-01T10:00:00Z',beforeIso:'2026-12-01T09:59:00Z',afterIso:'2026-12-01T13:00:00Z',before:12,after:8,correctionInsulin:2,confirmed:true,correctionPurposeProven:true,endpointsProven:true};
 const run=(m=[],c=[],extra={})=>q.analyze({...snapshot,meals:m,corrections:c,...extra});
 let r=run([meal],[corr]);eq(r.observations.length,2);eq(r.observations[0].value,10);eq(r.observations[0].window,'06-12');eq(r.observations[1].value,2);eq(r.observations[1].window,'12-18');eq(r.estimate,null);
 for(const [h,slot] of [[0,'00-06'],[6,'06-12'],[12,'12-18'],[18,'18-00']]){
@@ -37,4 +37,10 @@ const group=run([meal,{...meal,mealId:'m2',injectionId:'i3',carbs:80},{...meal,m
 const uk=group.find(x=>x.kind==='UK'&&x.window==='06-12');
 eq(group.length,8);eq(uk.observationCount,4);eq(uk.observedDayCount,2);eq(uk.medianOfObservations,15);eq(uk.medianOfDayMedians,11);eq(uk.estimate,null);
 eq(group.find(x=>x.kind==='ISF').medianOfObservations,null);
+eq(run([{...meal,permissionGeneration:6}]).excluded[0].reason,'CONTEXT_MISMATCH');
+eq(run([],[],{permissionGeneration:null}).reason,'INVALID_CONTEXT');
+eq(run([{...meal,availableAtIso:'2026-12-02T00:00:01Z'}]).excluded[0].reason,'EVIDENCE_NOT_AVAILABLE_AS_OF');
+eq(run([{...meal,availableAtIso:undefined}]).excluded[0].reason,'EVIDENCE_NOT_AVAILABLE_AS_OF');
+eq(run([{...meal,availableAtIso:'2026-12-01T03:59:00Z'}]).excluded[0].reason,'INJECTION_OUTSIDE_SCOPE');
+eq(run([], [{...corr,availableAtIso:'2026-12-01T12:59:00Z'}]).excluded[0].reason,'CORRECTION_ENDPOINTS_OUTSIDE_SCOPE');
 console.log(JSON.stringify({checks,scope:'autonomous observation layer, not historical estimator'}));
