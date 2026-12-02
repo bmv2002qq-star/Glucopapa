@@ -1,0 +1,1090 @@
+{
+  "totals": {
+    "31": {
+      "QA-12": {
+        "passed": 8,
+        "total": 8
+      },
+      "QA-13": {
+        "passed": 43,
+        "total": 43
+      }
+    },
+    "34": {
+      "QA-12": {
+        "passed": 8,
+        "total": 8
+      },
+      "QA-13": {
+        "passed": 43,
+        "total": 43
+      }
+    },
+    "35": {
+      "QA-12": {
+        "passed": 8,
+        "total": 8
+      },
+      "QA-13": {
+        "passed": 43,
+        "total": 43
+      }
+    },
+    "36": {
+      "QA-12": {
+        "passed": 8,
+        "total": 8
+      },
+      "QA-13": {
+        "passed": 43,
+        "total": 43
+      }
+    }
+  },
+  "results": {
+    "31": {
+      "QA-12": {
+        "org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#qa12WebAssociationRequiresExplicitVerifiedNativeLink": {
+          "status": "PASS",
+          "sha": "72d7b63a0046457564829f1a6cb78d35b74dddfe",
+          "run": 46990648052
+        },
+        "org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#qa12WebAssociationRevocationAndAuditInvalidationRemoveStatus": {
+          "status": "PASS",
+          "sha": "72d7b63a0046457564829f1a6cb78d35b74dddfe",
+          "run": 46990648052
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebCloseRevokesRetainedBridge": {
+          "status": "PASS",
+          "sha": "72d7b63a0046457564829f1a6cb78d35b74dddfe",
+          "run": 46990648052
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebConfirmedProofUsesMinimalProjection": {
+          "status": "PASS",
+          "sha": "72d7b63a0046457564829f1a6cb78d35b74dddfe",
+          "run": 46990648052
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebReopenShowsUnknownWithoutWriting": {
+          "status": "PASS",
+          "sha": "72d7b63a0046457564829f1a6cb78d35b74dddfe",
+          "run": 46990648052
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebRestoreBeforeProofRemovesDisplayedConfirmation": {
+          "status": "PASS",
+          "sha": "72d7b63a0046457564829f1a6cb78d35b74dddfe",
+          "run": 46990648052
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebRestrictsNavigationAndProjection": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebRevocationAndProfileSwitchHidePriorProof": {
+          "status": "PASS",
+          "sha": "72d7b63a0046457564829f1a6cb78d35b74dddfe",
+          "run": 46990648052
+        }
+      },
+      "QA-13": {
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#activityPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#journalPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#rapidPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "5b5a30a214592619bcfba34fcb72ed4f0af39704",
+          "run": 46989722605
+        },
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#settingsPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#activationIsIdempotentAndRejectsStaleRequests": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#actualRinFastCannotAppearWithoutSecondOwnerConfirmation": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#doubleOwnerCallbackCannotCancelAfterNativeWriteIsReserved": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#explicitNativeOwnerApprovalActivatesOnlyQ07WithoutMedicalInput": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#firstUseOwnerDialogActivatesWithoutRecordingShot": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#illegalWidenedRolesCannotActivateAndDoNotPartiallyWrite": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#installingIsNeverAutomaticAndDoesNotWriteAnInjection": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#nativeCancelNeverActivatesAndNeverRecords": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#staleRevisionOrMissingGrantCannotActivate": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#anotherAcceptedActionWriterCannotCreateRinFastEvent": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#confirmedRinFastCreatesSingleAuditedJournalEventAndUnknownIob": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#directLowLevelRinFastWriterWithoutAndroidOwnerSourceMustFail": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#encryptedRestoreKeepsActualInjectionAndDiscardsLaterCorrection": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#invalidPenOrStaleRevisionAndDuplicateIdNeverCreateMoreEvents": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#nativeConsentAndRegistryBothRequiredBeforeAnyWrite": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#ownerCorrectionPreservesAuditAndEnforcesStepVersionAndOwner": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#wrongOwnerCannotAmendRinFastEvenIfOtherModuleIsEnabled": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#historicBackupRetainsIncludedOperationAndMakesMissingOperationUnknown": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#lostPollAndReopenedStorageRecoverSameOperationWithoutWritingAgain": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#lostUnconfirmedRequestStaysUnknownWithoutRetry": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#originalReceiptDigestSurvivesLegitimateCorrectionButRejectsMismatch": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#originalReceiptRejectsMissingFirstCorrectionAudit": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#receiptRequiresNativeOwnerCurrentProfileAndGrant": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#backupAfterProofInvalidatesOldReviewEvenWithSameReceipt": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#backupBeforeProofKeepsMetadataAndUnknownState": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#changedProfileCannotExposeOrClearMarker": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#competingReservationsDoNotReplaceFirstMarker": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#corruptMarkerFailsClosed": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#markerContainsOnlyVersionDigestAndOpaqueIdentifier": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#markerReopenReadsNativeProofWithoutEventMutation": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13ChangedRevisionCancellationRetainsMarker": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13CommittedMarkerSurvivesReopenAndRequiresReview": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13LateApprovalAfterCloseRetainsUnknown": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13ReservationBeforeDialogAndCancellation": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13RestoreDuringPendingRejectsLateApproval": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13UnresolvedMarkerBlocksAnotherDialog": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#revisedSnapshotNeedsNewExplicitReview": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#revokedOwnerCannotExposeOrClearMarker": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#unknownMarkerIsNotClearedOrReplayed": {
+          "status": "PASS",
+          "sha": "74df0662183f89e1f8897ac764420625642984bd",
+          "run": 46984631508
+        }
+      }
+    },
+    "34": {
+      "QA-12": {
+        "org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#qa12WebAssociationRequiresExplicitVerifiedNativeLink": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#qa12WebAssociationRevocationAndAuditInvalidationRemoveStatus": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebCloseRevokesRetainedBridge": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebConfirmedProofUsesMinimalProjection": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebReopenShowsUnknownWithoutWriting": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebRestoreBeforeProofRemovesDisplayedConfirmation": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebRestrictsNavigationAndProjection": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebRevocationAndProfileSwitchHidePriorProof": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        }
+      },
+      "QA-13": {
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#activityPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#journalPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#rapidPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#settingsPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#activationIsIdempotentAndRejectsStaleRequests": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#actualRinFastCannotAppearWithoutSecondOwnerConfirmation": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#doubleOwnerCallbackCannotCancelAfterNativeWriteIsReserved": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#explicitNativeOwnerApprovalActivatesOnlyQ07WithoutMedicalInput": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#firstUseOwnerDialogActivatesWithoutRecordingShot": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#illegalWidenedRolesCannotActivateAndDoNotPartiallyWrite": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#installingIsNeverAutomaticAndDoesNotWriteAnInjection": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#nativeCancelNeverActivatesAndNeverRecords": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#staleRevisionOrMissingGrantCannotActivate": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#anotherAcceptedActionWriterCannotCreateRinFastEvent": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#confirmedRinFastCreatesSingleAuditedJournalEventAndUnknownIob": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#directLowLevelRinFastWriterWithoutAndroidOwnerSourceMustFail": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#encryptedRestoreKeepsActualInjectionAndDiscardsLaterCorrection": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#invalidPenOrStaleRevisionAndDuplicateIdNeverCreateMoreEvents": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#nativeConsentAndRegistryBothRequiredBeforeAnyWrite": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#ownerCorrectionPreservesAuditAndEnforcesStepVersionAndOwner": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#wrongOwnerCannotAmendRinFastEvenIfOtherModuleIsEnabled": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#historicBackupRetainsIncludedOperationAndMakesMissingOperationUnknown": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#lostPollAndReopenedStorageRecoverSameOperationWithoutWritingAgain": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#lostUnconfirmedRequestStaysUnknownWithoutRetry": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#originalReceiptDigestSurvivesLegitimateCorrectionButRejectsMismatch": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#originalReceiptRejectsMissingFirstCorrectionAudit": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#receiptRequiresNativeOwnerCurrentProfileAndGrant": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#backupAfterProofInvalidatesOldReviewEvenWithSameReceipt": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#backupBeforeProofKeepsMetadataAndUnknownState": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#changedProfileCannotExposeOrClearMarker": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#competingReservationsDoNotReplaceFirstMarker": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#corruptMarkerFailsClosed": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#markerContainsOnlyVersionDigestAndOpaqueIdentifier": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#markerReopenReadsNativeProofWithoutEventMutation": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13ChangedRevisionCancellationRetainsMarker": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13CommittedMarkerSurvivesReopenAndRequiresReview": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13LateApprovalAfterCloseRetainsUnknown": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13ReservationBeforeDialogAndCancellation": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13RestoreDuringPendingRejectsLateApproval": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13UnresolvedMarkerBlocksAnotherDialog": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#revisedSnapshotNeedsNewExplicitReview": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#revokedOwnerCannotExposeOrClearMarker": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#unknownMarkerIsNotClearedOrReplayed": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        }
+      }
+    },
+    "35": {
+      "QA-12": {
+        "org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#qa12WebAssociationRequiresExplicitVerifiedNativeLink": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#qa12WebAssociationRevocationAndAuditInvalidationRemoveStatus": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebCloseRevokesRetainedBridge": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebConfirmedProofUsesMinimalProjection": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebReopenShowsUnknownWithoutWriting": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebRestoreBeforeProofRemovesDisplayedConfirmation": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebRestrictsNavigationAndProjection": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebRevocationAndProfileSwitchHidePriorProof": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        }
+      },
+      "QA-13": {
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#activityPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#journalPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#rapidPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#settingsPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#activationIsIdempotentAndRejectsStaleRequests": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#actualRinFastCannotAppearWithoutSecondOwnerConfirmation": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#doubleOwnerCallbackCannotCancelAfterNativeWriteIsReserved": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#explicitNativeOwnerApprovalActivatesOnlyQ07WithoutMedicalInput": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#firstUseOwnerDialogActivatesWithoutRecordingShot": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#illegalWidenedRolesCannotActivateAndDoNotPartiallyWrite": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#installingIsNeverAutomaticAndDoesNotWriteAnInjection": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#nativeCancelNeverActivatesAndNeverRecords": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#staleRevisionOrMissingGrantCannotActivate": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#anotherAcceptedActionWriterCannotCreateRinFastEvent": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#confirmedRinFastCreatesSingleAuditedJournalEventAndUnknownIob": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#directLowLevelRinFastWriterWithoutAndroidOwnerSourceMustFail": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#encryptedRestoreKeepsActualInjectionAndDiscardsLaterCorrection": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#invalidPenOrStaleRevisionAndDuplicateIdNeverCreateMoreEvents": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#nativeConsentAndRegistryBothRequiredBeforeAnyWrite": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#ownerCorrectionPreservesAuditAndEnforcesStepVersionAndOwner": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#wrongOwnerCannotAmendRinFastEvenIfOtherModuleIsEnabled": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#historicBackupRetainsIncludedOperationAndMakesMissingOperationUnknown": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#lostPollAndReopenedStorageRecoverSameOperationWithoutWritingAgain": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#lostUnconfirmedRequestStaysUnknownWithoutRetry": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#originalReceiptDigestSurvivesLegitimateCorrectionButRejectsMismatch": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#originalReceiptRejectsMissingFirstCorrectionAudit": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#receiptRequiresNativeOwnerCurrentProfileAndGrant": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#backupAfterProofInvalidatesOldReviewEvenWithSameReceipt": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#backupBeforeProofKeepsMetadataAndUnknownState": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#changedProfileCannotExposeOrClearMarker": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#competingReservationsDoNotReplaceFirstMarker": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#corruptMarkerFailsClosed": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#markerContainsOnlyVersionDigestAndOpaqueIdentifier": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#markerReopenReadsNativeProofWithoutEventMutation": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13ChangedRevisionCancellationRetainsMarker": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13CommittedMarkerSurvivesReopenAndRequiresReview": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13LateApprovalAfterCloseRetainsUnknown": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13ReservationBeforeDialogAndCancellation": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13RestoreDuringPendingRejectsLateApproval": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13UnresolvedMarkerBlocksAnotherDialog": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#revisedSnapshotNeedsNewExplicitReview": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#revokedOwnerCannotExposeOrClearMarker": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#unknownMarkerIsNotClearedOrReplayed": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        }
+      }
+    },
+    "36": {
+      "QA-12": {
+        "org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#qa12WebAssociationRequiresExplicitVerifiedNativeLink": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#qa12WebAssociationRevocationAndAuditInvalidationRemoveStatus": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebCloseRevokesRetainedBridge": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebConfirmedProofUsesMinimalProjection": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebReopenShowsUnknownWithoutWriting": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebRestoreBeforeProofRemovesDisplayedConfirmation": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebRestrictsNavigationAndProjection": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa12WebRevocationAndProfileSwitchHidePriorProof": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        }
+      },
+      "QA-13": {
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#activityPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#journalPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#rapidPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#settingsPendingOwnerConsentCannotCrossRestore": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#activationIsIdempotentAndRejectsStaleRequests": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#actualRinFastCannotAppearWithoutSecondOwnerConfirmation": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#doubleOwnerCallbackCannotCancelAfterNativeWriteIsReserved": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#explicitNativeOwnerApprovalActivatesOnlyQ07WithoutMedicalInput": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#firstUseOwnerDialogActivatesWithoutRecordingShot": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#illegalWidenedRolesCannotActivateAndDoNotPartiallyWrite": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#installingIsNeverAutomaticAndDoesNotWriteAnInjection": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#nativeCancelNeverActivatesAndNeverRecords": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastModuleInstallerInstrumentedTest#staleRevisionOrMissingGrantCannotActivate": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#anotherAcceptedActionWriterCannotCreateRinFastEvent": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#confirmedRinFastCreatesSingleAuditedJournalEventAndUnknownIob": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#directLowLevelRinFastWriterWithoutAndroidOwnerSourceMustFail": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#encryptedRestoreKeepsActualInjectionAndDiscardsLaterCorrection": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#invalidPenOrStaleRevisionAndDuplicateIdNeverCreateMoreEvents": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#nativeConsentAndRegistryBothRequiredBeforeAnyWrite": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#ownerCorrectionPreservesAuditAndEnforcesStepVersionAndOwner": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#wrongOwnerCannotAmendRinFastEvenIfOtherModuleIsEnabled": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#historicBackupRetainsIncludedOperationAndMakesMissingOperationUnknown": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#lostPollAndReopenedStorageRecoverSameOperationWithoutWritingAgain": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#lostUnconfirmedRequestStaysUnknownWithoutRetry": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#originalReceiptDigestSurvivesLegitimateCorrectionButRejectsMismatch": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#originalReceiptRejectsMissingFirstCorrectionAudit": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa10Q07ReceiptInstrumentedTest#receiptRequiresNativeOwnerCurrentProfileAndGrant": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#backupAfterProofInvalidatesOldReviewEvenWithSameReceipt": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#backupBeforeProofKeepsMetadataAndUnknownState": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#changedProfileCannotExposeOrClearMarker": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#competingReservationsDoNotReplaceFirstMarker": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#corruptMarkerFailsClosed": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#markerContainsOnlyVersionDigestAndOpaqueIdentifier": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#markerReopenReadsNativeProofWithoutEventMutation": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13ChangedRevisionCancellationRetainsMarker": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13CommittedMarkerSurvivesReopenAndRequiresReview": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13LateApprovalAfterCloseRetainsUnknown": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13ReservationBeforeDialogAndCancellation": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13RestoreDuringPendingRejectsLateApproval": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#qa13UnresolvedMarkerBlocksAnotherDialog": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#revisedSnapshotNeedsNewExplicitReview": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#revokedOwnerCannotExposeOrClearMarker": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        },
+        "org.glukopapa.v3.m00.Q17Qa11NativeReviewInstrumentedTest#unknownMarkerIsNotClearedOrReplayed": {
+          "status": "PASS",
+          "sha": "b461c9dd3f5fb266f19fbf273037632bbe8321f5",
+          "run": 46991370998
+        }
+      }
+    }
+  }
+}
