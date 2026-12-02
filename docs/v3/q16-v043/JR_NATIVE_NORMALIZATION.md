@@ -1,0 +1,7 @@
+# Q16 v043 — normalization of existing native evidence
+Date 02.12.2026. Source commit 4e7337b4c1fddd08801aefa1be2b35b13ca5daba.
+- Added native GfV3Q16EvidenceInput: validates staged row SHA-256 and identity, extracts receipt-bound RinFast facts with units, canonical meal identity/payload with source availability and provenance, preserves evidence diagnostics for other domains. Does not infer purpose, pair association, basal completeness or correction endpoints. Empty normalized meal/correction pair lists are deliberately NOT_PROVEN, not a zero physiological estimate.
+- The input schema matches the standalone Q16 context fields but the normalizer is not yet invoked by the working APK/JS host. No new proof of complete daily dose or historical eligibility. The exact carbohydrate field and double-sided links still require confirmation from the native producer contract, not guessed parsing.
+- GitHub run 46873157309 (source 9ae303b820d6bf097738a23d5233c7b2d643370f) concerns the reader only, not this new normalizer. As of the recorded check it had reached the emulator test step. No new Android PASS declared.
+- No GFStorage redesign, no new persistence or permissions, no changes to active coefficients. NHS remains deferred. Q16 OPEN; Q17 NOT_STARTED.
+- Next: check current reader CI; include normalizer in a single targeted test, confirm native purpose/link evidence and final historical eligibility policy. Do not repeatedly run the full Android matrix at intermediate steps.
