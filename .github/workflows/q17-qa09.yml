@@ -1,7 +1,5 @@
 name: Q17 QA12 and QA13 unified acceptance
 on:
-  push:
-    branches: [qa/v3-q17-qa12-qa13-unified]
   workflow_dispatch:
 permissions:
   contents: read
