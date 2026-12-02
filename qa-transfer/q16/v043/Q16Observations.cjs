@@ -2,7 +2,7 @@
 // Q16 autonomous observation layer. Internal candidate input contract, not GFStorage wire format.
 // Accepts one scoped snapshot and emits observations only; no treatment setting writes.
 const arithmetic=require('./Q16Arithmetic.cjs');
-const VERSION='0.1.1';
+const VERSION='0.1.2';
 const SLOTS=Object.freeze(['00-06','06-12','12-18','18-00']);
 const iso=x=>{
   if(typeof x!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?(?:Z|[+-]\d\d:\d\d)$/.test(x))return null;
@@ -18,7 +18,7 @@ const revision=x=>Number.isSafeInteger(x)&&x>=0;
 const fail=reason=>({status:'UNKNOWN',reason,observations:[]});
 function analyze(snapshot){
   if(!snapshot||!ident(snapshot.profileId)||!revision(snapshot.revision)||!revision(snapshot.inputRevision)||
-      snapshot.inputRevision>snapshot.revision||!revision(snapshot.epoch)||!ident(snapshot.timeZone))return fail('INVALID_CONTEXT');
+      snapshot.inputRevision>snapshot.revision||!revision(snapshot.epoch)||!revision(snapshot.permissionGeneration)||!ident(snapshot.timeZone))return fail('INVALID_CONTEXT');
   const from=iso(snapshot.fromIso),end=iso(snapshot.asOfIso);
   if(from===null||end===null||from>=end)return fail('INVALID_TIME_SCOPE');
   let formatter;
@@ -46,21 +46,23 @@ function analyze(snapshot){
   for(const {row:r,kind} of rows){
     const reject=reason=>excluded.push({kind,injectionId:r?.injectionId??null,reason});
     if(!r||r.profileId!==snapshot.profileId||r.revision!==snapshot.revision||
-       r.inputRevision!==snapshot.inputRevision||r.epoch!==snapshot.epoch){reject('CONTEXT_MISMATCH');continue;}
+       r.inputRevision!==snapshot.inputRevision||r.epoch!==snapshot.epoch||r.permissionGeneration!==snapshot.permissionGeneration){reject('CONTEXT_MISMATCH');continue;}
     if(injections.get(r.injectionId)>1||(kind==='UK'&&meals.get(r.mealId)>1)){reject('DUPLICATE_EVIDENCE');continue;}
+    const available=iso(r.availableAtIso);
+    if(available===null||available>end){reject('EVIDENCE_NOT_AVAILABLE_AS_OF');continue;}
     const injection=iso(r.injectionIso);
-    if(!inScope(injection)){reject('INJECTION_OUTSIDE_SCOPE');continue;}
+    if(!inScope(injection)||available<injection){reject('INJECTION_OUTSIDE_SCOPE');continue;}
     let result;const stamp=local(injection),window=stamp.window;
     if(kind==='UK'){
       const meal=iso(r.mealIso);
-      if(!inScope(meal)){reject('MEAL_OUTSIDE_SCOPE');continue;}
+      if(!inScope(meal)||available<meal){reject('MEAL_OUTSIDE_SCOPE');continue;}
       // Cross-slot policy is still open; do not assign the pair to either window.
       const mealStamp=local(meal);
       if(mealStamp.window!==window||mealStamp.date!==stamp.date||mealStamp.day!==stamp.day){reject('CROSS_WINDOW_POLICY_PENDING');continue;}
       result=arithmetic.mealObservation(r);
     }else{
       const before=iso(r.beforeIso),after=iso(r.afterIso);
-      if(!inScope(before)||!inScope(after)||before>injection||after<=injection){reject('CORRECTION_ENDPOINTS_OUTSIDE_SCOPE');continue;}
+      if(!inScope(before)||!inScope(after)||before>injection||after<=injection||available<after){reject('CORRECTION_ENDPOINTS_OUTSIDE_SCOPE');continue;}
       result=arithmetic.correctionObservation(r);
     }
     if(result.status!=='ARITHMETIC_ONLY'){reject(result.reason);continue;}
@@ -86,7 +88,7 @@ function analyze(snapshot){
       estimate:null};
   }));
   return {status:'OBSERVATIONS_ONLY',version:VERSION,summary,
-    context:{profileId:snapshot.profileId,revision:snapshot.revision,inputRevision:snapshot.inputRevision,epoch:snapshot.epoch,timeZone:snapshot.timeZone,fromIso:snapshot.fromIso,asOfIso:snapshot.asOfIso},
+    context:{profileId:snapshot.profileId,revision:snapshot.revision,inputRevision:snapshot.inputRevision,epoch:snapshot.epoch,permissionGeneration:snapshot.permissionGeneration,timeZone:snapshot.timeZone,fromIso:snapshot.fromIso,asOfIso:snapshot.asOfIso},
     observations:obs,excluded,estimate:null,estimateReason:'HISTORICAL_ELIGIBILITY_AND_AGGREGATION_POLICY_PENDING'};
 }
 module.exports=Object.freeze({VERSION,SLOTS,analyze});
