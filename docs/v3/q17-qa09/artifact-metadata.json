@@ -1,0 +1,24 @@
+{
+  "run": 46914635438,
+  "sha": "cf67e2e1c15b5a7da4c343fea31a0f85b64f1d83",
+  "source_sha256": "501b7f6b901a15fe6a632dc64e81aed56c8be75fd74528041f307756bcbcc1b5",
+  "test_sha256": "96a658446f3bdb8c5e4b6983ce00385bf334600a3fd6a4b5ece69b9236a0bca6",
+  "artifacts": {
+    "31": {
+      "id": 15623989277,
+      "digest": "sha256:3fb0ea888ab8c60f62c241b9447dee2a96412346157ea380b22d56726af3d40a"
+    },
+    "34": {
+      "id": 15622329575,
+      "digest": "sha256:473375b1c2668d7450aeb7969d33a39e3678b249d90b4d91e767df62f4f01039"
+    },
+    "35": {
+      "id": 15624254632,
+      "digest": "sha256:b74eef344ebf16f3ca4fb54077bbbdea88a40bc5288e726785d9b02750fd0253"
+    },
+    "36": {
+      "id": 15626305082,
+      "digest": "sha256:48359765c7fe1b95f0a3156ad4fb356ec74f811c88fea0cdedc67b648907e085"
+    }
+  }
+}

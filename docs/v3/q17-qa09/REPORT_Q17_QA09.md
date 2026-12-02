@@ -6,12 +6,12 @@
 
 | Сценарий инструментария | API 31 | API 34 | API 35 | API 36 |
 | --- | --- | --- | --- | --- |
-| stableNativeKeyReturnsExistingReceiptWithoutNewFact | PASS | NOT_RUN | NOT_RUN | NOT_RUN |
-| changedPayloadUnderSameKeyFails | PASS | NOT_RUN | NOT_RUN | NOT_RUN |
-| revokedOwnerCannotReplayKnownKey | PASS | NOT_RUN | NOT_RUN | NOT_RUN |
-| receiptMatchesStoredFactInSameSnapshot | PASS | NOT_RUN | NOT_RUN | NOT_RUN |
-| backupBeforeFactRemovesEvidenceButDoesNotAuthorizeReplay | PASS | NOT_RUN | NOT_RUN | NOT_RUN |
-| backupAfterFactRetainsMatchingReceipt | PASS | NOT_RUN | NOT_RUN | NOT_RUN |
+| stableNativeKeyReturnsExistingReceiptWithoutNewFact | PASS | PASS | PASS | PASS |
+| changedPayloadUnderSameKeyFails | PASS | PASS | PASS | PASS |
+| revokedOwnerCannotReplayKnownKey | PASS | PASS | PASS | PASS |
+| receiptMatchesStoredFactInSameSnapshot | PASS | PASS | PASS | PASS |
+| backupBeforeFactRemovesEvidenceButDoesNotAuthorizeReplay | PASS | PASS | PASS | PASS |
+| backupAfterFactRetainsMatchingReceipt | PASS | PASS | PASS | PASS |
 
 API 31 запускается первым. Остальные три API запускаются после его успеха. Новый workflow готовит изолированное дерево из локального архива, вносит только инструментальный класс и проверяет точные ID исходных XML. Историческая ошибка Maven HTTP 429 в QA-08 относится к другому запуску. [CI QA-09](https://github.com/bmv2002qq-star/Glucopapa/actions/runs/46914635438)
 
@@ -33,3 +33,7 @@ python3 qa-transfer/q17/qa09/verify.py qa-android/app/build/outputs/androidTest-
 Первый QA-09 прервался до эмулятора с `sdkmanager: command not found` (код 127). Android не запускался. Удалён дополнительный вызов sdkmanager, возвращена конфигурация проверенного runner QA-08. Изменён только workflow, тест и исходники сохранили SHA. [Первый запуск](https://github.com/bmv2002qq-star/Glucopapa/actions/runs/46914338821)
 
 Независимый разбор N08. В ветке раннего ответа по квитанции `GfV3NativeWriter.kt` запрашивает профиль, домен, ID, отпечаток и ревизию. В этой ветке отсутствует явная сверка `source_module` до возврата, проверка владельца типа события расположена ниже. Это открытая гипотеза контроля доступа для отдельной нативной проверки, итог QA-09 её не закрывает.
+
+Итог 24/24 на четырёх API. Четыре оригинальных ZIP сверены с SHA-256 из GitHub, CRC прошёл. На каждом API в исходном XML ровно шесть разных тестов ожидаемого класса, без ошибок и пропусков. Подтверждены SHA источника и теста, а также один и тот же SHA коммита. [Машиночитаемые доказательства](android-results.json)
+
+Точного нативного потребителя связи еды и введения для Q13 в переданном восстановленном дереве нет. `GfV3Q13CgmEvidence.kt` и `GfV3Q13CgmHost.kt` обслуживают доказательства CGM. Место будущего подключения связи следует сверить в принятом дереве Q13 после согласования контракта.
