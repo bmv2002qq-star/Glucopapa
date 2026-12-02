@@ -1,6 +1,7 @@
 """Independent synthetic aggregation challenge for Q16-M07/M08."""
 from fractions import Fraction
 from itertools import product
+from dataclasses import dataclass, replace
 import json
 from random import Random
 from statistics import median
@@ -44,6 +45,55 @@ def metrics(errors):
     }
 
 
+
+@dataclass(frozen=True)
+class IntervalFixture:
+    stamp: tuple
+    source: str
+    eligible: bool
+    bounds: tuple | None
+
+
+def compare_fixture(left, right):
+    """Classify input and geometry in the fixture, without selecting a method."""
+    if left.stamp != right.stamp:
+        return "CONTEXT_MISMATCH"
+    if not left.eligible or not right.eligible:
+        return "INELIGIBLE"
+    if left.source == right.source:
+        return "SHARED_EVIDENCE"
+    if left.bounds is None or right.bounds is None:
+        return "MISSING_INTERVAL"
+    if any(low > high for low, high in (left.bounds, right.bounds)):
+        return "INVALID_INTERVAL"
+    low = max(left.bounds[0], right.bounds[0])
+    high = min(left.bounds[1], right.bounds[1])
+    if low > high:
+        return "DISJOINT"
+    return "BOUNDARY_TOUCH" if low == high else "OVERLAP"
+
+
+def structural_checks():
+    base = IntervalFixture(("profile", "snapshot", "night", "UK", "abstract-unit"), "a", True, (0, 1))
+    other = replace(base, source="b")
+    cases = {
+        "same_bounds": (other, "OVERLAP"),
+        "touch": (replace(other, bounds=(1, 2)), "BOUNDARY_TOUCH"),
+        "disjoint": (replace(other, bounds=(2, 3)), "DISJOINT"),
+        "wide": (replace(other, bounds=(-100, 100)), "OVERLAP"),
+        "shared": (base, "SHARED_EVIDENCE"),
+        "observational_only": (replace(other, eligible=False, bounds=None), "INELIGIBLE"),
+        "missing": (replace(other, bounds=None), "MISSING_INTERVAL"),
+        "reversed": (replace(other, bounds=(1, 0)), "INVALID_INTERVAL"),
+    }
+    for index, field in enumerate(("profile", "snapshot", "window", "kind", "unit")):
+        stamp = tuple("other" if i == index else value for i, value in enumerate(other.stamp))
+        cases[field] = (replace(other, stamp=stamp), "CONTEXT_MISMATCH")
+    for candidate, expected in cases.values():
+        assert compare_fixture(base, candidate) == expected
+        assert compare_fixture(candidate, base) == expected
+    return {case: expected for case, (_, expected) in cases.items()}
+
 def main():
     assert aggregate([[0], [0], [10, 10, 10]]) == {"per_event": 10, "per_day": 0}
     rng = Random(SEED)
@@ -84,6 +134,7 @@ def main():
                               for days, by_method in phase.items()}
                    for scenario, phase in errors.items()},
         "seven_day_paired": paired,
+        "structural_and_geometry_cases": structural_checks(),
         "geometric_interval_pairs": {"touching": touching, "disjoint": disjoint, "overlapping": overlapping},
     }, indent=2))
 

@@ -162,6 +162,21 @@
     "per_event_better": 41,
     "per_day_better": 155
   },
+  "structural_and_geometry_cases": {
+    "same_bounds": "OVERLAP",
+    "touch": "BOUNDARY_TOUCH",
+    "disjoint": "DISJOINT",
+    "wide": "OVERLAP",
+    "shared": "SHARED_EVIDENCE",
+    "observational_only": "INELIGIBLE",
+    "missing": "MISSING_INTERVAL",
+    "reversed": "INVALID_INTERVAL",
+    "profile": "CONTEXT_MISMATCH",
+    "snapshot": "CONTEXT_MISMATCH",
+    "window": "CONTEXT_MISMATCH",
+    "kind": "CONTEXT_MISMATCH",
+    "unit": "CONTEXT_MISMATCH"
+  },
   "geometric_interval_pairs": {
     "touching": 4,
     "disjoint": 8,
