@@ -1,0 +1,90 @@
+name: Q17 RET-017 affected consumer exact APK regression
+on:
+  push:
+    branches: [qa/v3-q17-route-integration]
+    paths: ['.github/workflows/q17-ret017-time-consumer-regression.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        api: [31]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: q17-ret017-time-guard-qa-apks
+          run-id: 47197793022
+          github-token: ${{ github.token }}
+          path: verified
+      - name: Verify pinned build identity and both APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          test "$(cat verified/evidence/commit.txt)" = 9c27948ee21809286efc74992282c2d6f0b63425
+          cd verified/qa-android
+          printf '%s\n' '9d025f1a1713b08eb89464a48ae6e590bb3f7e62bf73767275edf640094779da  app/build/outputs/apk/debug/app-debug.apk' '5a7b4e47b11097e7730588107f0acbd45fde49141590c3d6e9d354e61d800089  app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk' | sha256sum -c | tee ../../evidence/apk-check.txt
+          sha256sum -c ../evidence/apk-sha256.txt | tee -a ../../evidence/apk-check.txt
+          cp ../evidence/commit.txt ../../evidence/source-commit.txt
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Prepare exact sequence and strict result verifier
+        run: |
+          cat > /tmp/q17-exact.sh <<'SH'
+          set -euo pipefail
+          [[ "$(adb get-serialno)" == emulator-* ]]
+          [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
+          [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == "${{ matrix.api }}" ]]
+          adb shell getprop ro.build.version.sdk > evidence/api.txt
+          p=verified/qa-android/app/build/outputs/apk
+          adb install "$p/debug/app-debug.apk"
+          adb install "$p/androidTest/debug/app-debug-androidTest.apk"
+          selector="org.glukopapa.v3.m00.Q03AndroidReadOnlyTest#q03RoutesAreAllowlistedAndNetworkDisabled,org.glukopapa.v3.m00.Q03AndroidReadOnlyTest#q03WebViewReadsOneStorageRevisionWithoutWrites,org.glukopapa.v3.m00.Q03AndroidReadOnlyTest#q03MissingProfileFailsClosedNoDemoRecords,org.glukopapa.v3.m00.Q13CgmEvidenceInstrumentedTest#q13NativeReceiptProofPreservesActualQ09IdentityAndIsScoped,org.glukopapa.v3.m00.Q13CgmEvidenceInstrumentedTest#q13NativeMissingTamperedAndForeignReceiptsNeverVerify,org.glukopapa.v3.m00.Q13ContextEvidenceInstrumentedTest#q13HistoricalContextUsesActualSettingsAndPeriodsWithoutInferringPhysiology,org.glukopapa.v3.m00.Q13FactEvidenceInstrumentedTest#q13ActualQ04Q07FactsStayIndependentAndRejectAmbiguousRows,org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ReadsConfirmedActualOnce,org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ReadsLatestCorrectionWithOriginalReceipt,org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14DeniesWrongOwnerAndRevokedPermission,org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14RejectsTamperedReceiptAndHistory,org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14RejectsWrongProfileAndFutureAsOf,org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ArchiveEncryptedRestoreHistoricalOnly,org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14InputContextBindsActualNativeProducerReceipts,org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16HistoricalEvidenceReceiptsAndUnknownResiduals,org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16HistoricalEvidenceBindsExactStagedRows,org.glukopapa.v3.m00.Q16HistoryReadInstrumentedTest#q16ExplicitGrantAndNoGenericRoute,org.glukopapa.v3.m00.Q16HistoryReadInstrumentedTest#q16ScopedReadAndCompletion,org.glukopapa.v3.m00.Q16HistoryReadInstrumentedTest#q16RevocationRegrantAndRestoreFence,org.glukopapa.v3.m00.Q16HistoryReadInstrumentedTest#q16IncompleteAndChangedRevisionDenied"
+          adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee evidence/ordinary.log
+          python3 /tmp/q17-verify.py
+          SH
+          cat > /tmp/q17-verify.py <<'PY'
+          import re, json, collections
+          from pathlib import Path
+          log=Path("evidence/ordinary.log").read_text()
+          expected=set(["org.glukopapa.v3.m00.Q03AndroidReadOnlyTest#q03RoutesAreAllowlistedAndNetworkDisabled","org.glukopapa.v3.m00.Q03AndroidReadOnlyTest#q03WebViewReadsOneStorageRevisionWithoutWrites","org.glukopapa.v3.m00.Q03AndroidReadOnlyTest#q03MissingProfileFailsClosedNoDemoRecords","org.glukopapa.v3.m00.Q13CgmEvidenceInstrumentedTest#q13NativeReceiptProofPreservesActualQ09IdentityAndIsScoped","org.glukopapa.v3.m00.Q13CgmEvidenceInstrumentedTest#q13NativeMissingTamperedAndForeignReceiptsNeverVerify","org.glukopapa.v3.m00.Q13ContextEvidenceInstrumentedTest#q13HistoricalContextUsesActualSettingsAndPeriodsWithoutInferringPhysiology","org.glukopapa.v3.m00.Q13FactEvidenceInstrumentedTest#q13ActualQ04Q07FactsStayIndependentAndRejectAmbiguousRows","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ReadsConfirmedActualOnce","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ReadsLatestCorrectionWithOriginalReceipt","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14DeniesWrongOwnerAndRevokedPermission","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14RejectsTamperedReceiptAndHistory","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14RejectsWrongProfileAndFutureAsOf","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14ArchiveEncryptedRestoreHistoricalOnly","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q14InputContextBindsActualNativeProducerReceipts","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16HistoricalEvidenceReceiptsAndUnknownResiduals","org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest#q16HistoricalEvidenceBindsExactStagedRows","org.glukopapa.v3.m00.Q16HistoryReadInstrumentedTest#q16ExplicitGrantAndNoGenericRoute","org.glukopapa.v3.m00.Q16HistoryReadInstrumentedTest#q16ScopedReadAndCompletion","org.glukopapa.v3.m00.Q16HistoryReadInstrumentedTest#q16RevocationRegrantAndRestoreFence","org.glukopapa.v3.m00.Q16HistoryReadInstrumentedTest#q16IncompleteAndChangedRevisionDenied"])
+          blocks=re.split(r"^INSTRUMENTATION_STATUS_CODE: (-?\d+)\s*$",log,flags=re.M)
+          seen=collections.Counter()
+          starts=collections.Counter()
+          for i in range(1,len(blocks),2):
+              code=int(blocks[i])
+              fields=dict(re.findall(r"^INSTRUMENTATION_STATUS: (class|test)=(.+)$",blocks[i-1],re.M))
+              assert code in (0,1), (code,fields)
+              ident=fields.get("class","")+"#"+fields.get("test","")
+              assert ident in expected,fields
+              (seen if code==0 else starts)[ident]+=1
+          assert starts==seen==collections.Counter({x:1 for x in expected}),(starts,seen)
+          assert re.search(r"^OK \(20 tests\)$",log,re.M),log
+          assert re.search(r"^INSTRUMENTATION_CODE: -1\s*$",log,re.M)
+          assert not re.search(r"FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg=",log)
+          Path("evidence/verified.json").write_text(json.dumps({"passed":len(seen),"ids":sorted(seen)},indent=2))
+          PY
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: bash /tmp/q17-exact.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: q17-ret017-time-consumer-api${{ matrix.api }}
+          path: evidence/
+          if-no-files-found: error
