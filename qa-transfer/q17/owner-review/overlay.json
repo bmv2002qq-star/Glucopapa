@@ -1,5 +1,5 @@
 {
-  "patchSha256": "b4ecf2f75d9054820fe7a87e4bd782825b1bc56f4b0fa010699d0b1d2417d712",
+  "patchSha256": "f710e9eeff095e70cb138320e39e319c36142dc1ff2eb67db7e4ecdbc42e57e7",
   "files": {
     "app/src/androidTest/java/org/glukopapa/v3/m00/Q07OwnerReviewInstrumentedTest.kt": "ffe89d9999b1ce412024ec62e23a7f7d97cec35cc8be78c3f57a1e7a48d0db80",
     "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07Bridge.kt": "4d50953190d3009622606f72a895ee894a404cf924ec1bafd06e2a925968b5cd",
