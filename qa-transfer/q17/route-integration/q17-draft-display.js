@@ -54,7 +54,20 @@ function createQ17DraftDisplay(){
       rows,unresolvedCount:rows.filter(r=>r.resolution==="UNRESOLVED_REFERENCE").length,
       allowNumericAnalysis:false,allowWrite:false};
   }
-  return Object.freeze({project});
+  // Native envelope boundary: never promote an unverified draft or accept extra catalog records.
+  function projectInput(input){
+    if(!record(input)||input.schema!=="GFStorage.Q17DraftDisplayInput.v1"||
+        input.allowNumericAnalysis!==false||input.allowWrite!==false||
+        !record(input.draft)||!Array.isArray(input.draft.plate)||
+        !Array.isArray(input.baseCatalog)||input.baseCatalog.length>100)
+      throw Error("Q17_DISPLAY_INPUT_INVALID");
+    const referenced=new Set(input.draft.plate.filter(p=>record(p)&&p.kind==="catalog"&&
+      typeof p.foodId==="string"&&!p.foodId.startsWith("user:")).map(p=>p.foodId));
+    if(input.baseCatalog.some(f=>!record(f)||!referenced.has(f.id)))
+      throw Error("Q17_DISPLAY_INPUT_UNREFERENCED");
+    return project(input.draft,input.baseCatalog);
+  }
+  return Object.freeze({project,projectInput});
 }
 const api=createQ17DraftDisplay();
 if(typeof module==='object'&&module.exports)module.exports=api;else root.GFQ17DraftDisplay=api;
