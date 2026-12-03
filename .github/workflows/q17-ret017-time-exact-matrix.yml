@@ -1,0 +1,90 @@
+name: Q17 RET-017 chronology exact APK remaining API matrix
+on:
+  push:
+    branches: [qa/v3-q17-route-integration]
+    paths: ['.github/workflows/q17-ret017-time-exact-matrix.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        api: [34, 35, 36]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: q17-ret017-time-guard-qa-apks
+          run-id: 47197793022
+          github-token: ${{ github.token }}
+          path: verified
+      - name: Verify pinned build identity and both APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          test "$(cat verified/evidence/commit.txt)" = 9c27948ee21809286efc74992282c2d6f0b63425
+          cd verified/qa-android
+          printf '%s\n' '9d025f1a1713b08eb89464a48ae6e590bb3f7e62bf73767275edf640094779da  app/build/outputs/apk/debug/app-debug.apk' '5a7b4e47b11097e7730588107f0acbd45fde49141590c3d6e9d354e61d800089  app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk' | sha256sum -c | tee ../../evidence/apk-check.txt
+          sha256sum -c ../evidence/apk-sha256.txt | tee -a ../../evidence/apk-check.txt
+          cp ../evidence/commit.txt ../../evidence/source-commit.txt
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Prepare exact sequence and strict result verifier
+        run: |
+          cat > /tmp/q17-exact.sh <<'SH'
+          set -euo pipefail
+          [[ "$(adb get-serialno)" == emulator-* ]]
+          [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
+          [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == "${{ matrix.api }}" ]]
+          adb shell getprop ro.build.version.sdk > evidence/api.txt
+          p=verified/qa-android/app/build/outputs/apk
+          adb install "$p/debug/app-debug.apk"
+          adb install "$p/androidTest/debug/app-debug-androidTest.apk"
+          selector="org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#acceptedNativeActualMealPublishesOneJournalFactAndIdempotentReplay,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#actualMealRejectsUnsupportedVerificationClaim,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#actualMealRequiresNativeOwnerConfirmationAndAcceptedRegistry,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#confirmedActualMealSurvivesEncryptedBackupRestore,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#draftCommitsSingleRevisionNoMedicalFacts,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#idempotencyRejectsReplayAndStaleRevision,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#sameRevisionRestoreAndProfileSwitchRejectOldDraftCommands,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#q17NativeDraftHandoffPreservesSourceAndRejectsStaleContext,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017AcceptedWriterRejectsUnconfirmedActualFact,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017DraftCannotBePromotedBySourceRename,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017SameRevisionRestoreFreshOwnerActionControl,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017SameRevisionRestoreMustInvalidatePendingOldOwnerAction,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017GenericMealFlowCannotBypassContext,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017ChangedProfileCannotUseOldBinding,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017ReceiptCannotBeReplayedByDifferentOwner,org.glukopapa.v3.m00.Q04WebViewSmokeInstrumentedTest#approvedNutritionHtmlUsesOnlyNativeDraftBridge,org.glukopapa.v3.m00.Q04WebViewSmokeInstrumentedTest#openPlateIsReadOnlyAndRejectsSaveAfterSameRevisionEncryptedRestore,org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#q17ToGFStorageToQ13RequiresExplicitConfirmationAndKeepsOriginalFacts,org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#unfinishedMealCannotBindAndExistingInjectionIsIndependent,org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#lookupAndConfirmationFailClosedForImproperModuleScopeOrProfile,org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#encryptedRestoreKeepsLinkAndInvalidatesTheOldConfirmationAndReader,org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#correctionsOnEitherFactInvalidateOnlyAssociationUntilReconfirmation,org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#staleRestoreRevisionCannotDiscardNewlyConfirmedAssociation,org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#missingLinkAuditIsNotAcceptedByQ13OrReplayed,org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#wrongLinkAuditOwnerIsNotAcceptedByQ13,org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#twoDistinctInjectionsWithIdenticalMetadataAreNeverMerged,org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#q17NativeReadContextPreservesDraftAndAuthorizedJournal,org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#q17ActualPlatePauseResumeReadsFreshDraftAndClearsMissingProfile,org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#q17ActualPlateReadsRestoredDraftWithoutReplayingWrites,org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#q17ActualPlateWebViewDeniesExternalNavigationAndStorage,org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#q17ActualQ04RouteDisplaysAndRefreshesNativeDraft,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017TimeEndBeforeStartMustReject,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017TimeConfirmedStartCannotReplaceRecordedStart,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017TimeValidDistinctPlanStartAndEndReplay,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017TimeEqualStartEndAllowed,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017ZeroEmptyActualCurrentContractDiagnostic,org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017ZeroAmountCurrentContractDiagnostic"
+          adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee evidence/ordinary.log
+          python3 /tmp/q17-verify.py
+          SH
+          cat > /tmp/q17-verify.py <<'PY'
+          import re, json, collections
+          from pathlib import Path
+          log=Path("evidence/ordinary.log").read_text()
+          expected=set(["org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#acceptedNativeActualMealPublishesOneJournalFactAndIdempotentReplay","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#actualMealRejectsUnsupportedVerificationClaim","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#actualMealRequiresNativeOwnerConfirmationAndAcceptedRegistry","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#confirmedActualMealSurvivesEncryptedBackupRestore","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#draftCommitsSingleRevisionNoMedicalFacts","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#idempotencyRejectsReplayAndStaleRevision","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#sameRevisionRestoreAndProfileSwitchRejectOldDraftCommands","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#q17NativeDraftHandoffPreservesSourceAndRejectsStaleContext","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017AcceptedWriterRejectsUnconfirmedActualFact","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017DraftCannotBePromotedBySourceRename","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017SameRevisionRestoreFreshOwnerActionControl","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017SameRevisionRestoreMustInvalidatePendingOldOwnerAction","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017GenericMealFlowCannotBypassContext","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017ChangedProfileCannotUseOldBinding","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017ReceiptCannotBeReplayedByDifferentOwner","org.glukopapa.v3.m00.Q04WebViewSmokeInstrumentedTest#approvedNutritionHtmlUsesOnlyNativeDraftBridge","org.glukopapa.v3.m00.Q04WebViewSmokeInstrumentedTest#openPlateIsReadOnlyAndRejectsSaveAfterSameRevisionEncryptedRestore","org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#q17ToGFStorageToQ13RequiresExplicitConfirmationAndKeepsOriginalFacts","org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#unfinishedMealCannotBindAndExistingInjectionIsIndependent","org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#lookupAndConfirmationFailClosedForImproperModuleScopeOrProfile","org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#encryptedRestoreKeepsLinkAndInvalidatesTheOldConfirmationAndReader","org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#correctionsOnEitherFactInvalidateOnlyAssociationUntilReconfirmation","org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#staleRestoreRevisionCannotDiscardNewlyConfirmedAssociation","org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#missingLinkAuditIsNotAcceptedByQ13OrReplayed","org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#wrongLinkAuditOwnerIsNotAcceptedByQ13","org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#twoDistinctInjectionsWithIdenticalMetadataAreNeverMerged","org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#q17NativeReadContextPreservesDraftAndAuthorizedJournal","org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#q17ActualPlatePauseResumeReadsFreshDraftAndClearsMissingProfile","org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#q17ActualPlateReadsRestoredDraftWithoutReplayingWrites","org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#q17ActualPlateWebViewDeniesExternalNavigationAndStorage","org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#q17ActualQ04RouteDisplaysAndRefreshesNativeDraft","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017TimeEndBeforeStartMustReject","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017TimeConfirmedStartCannotReplaceRecordedStart","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017TimeValidDistinctPlanStartAndEndReplay","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017TimeEqualStartEndAllowed","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017ZeroEmptyActualCurrentContractDiagnostic","org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest#ret017ZeroAmountCurrentContractDiagnostic"])
+          blocks=re.split(r"^INSTRUMENTATION_STATUS_CODE: (-?\d+)\s*$",log,flags=re.M)
+          seen=collections.Counter()
+          starts=collections.Counter()
+          for i in range(1,len(blocks),2):
+              code=int(blocks[i])
+              fields=dict(re.findall(r"^INSTRUMENTATION_STATUS: (class|test)=(.+)$",blocks[i-1],re.M))
+              assert code in (0,1), (code,fields)
+              ident=fields.get("class","")+"#"+fields.get("test","")
+              assert ident in expected,fields
+              (seen if code==0 else starts)[ident]+=1
+          assert starts==seen==collections.Counter({x:1 for x in expected}),(starts,seen)
+          assert re.search(r"^OK \(37 tests\)$",log,re.M),log
+          assert re.search(r"^INSTRUMENTATION_CODE: -1\s*$",log,re.M)
+          assert not re.search(r"FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg=",log)
+          Path("evidence/verified.json").write_text(json.dumps({"passed":len(seen),"ids":sorted(seen)},indent=2))
+          PY
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: bash /tmp/q17-exact.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: q17-ret017-time-exact-api${{ matrix.api }}
+          path: evidence/
+          if-no-files-found: error
