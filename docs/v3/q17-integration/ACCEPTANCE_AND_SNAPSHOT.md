@@ -1,0 +1,5 @@
+# Q17 integration acceptance and completed snapshot candidate
+
+Accepted native page and precommit-rollback QA: commit 0220a706bb6a41f4c795f57c19e347f24d0c9274; run 47078017244. All four APIs passed 4 ordinary + 2 actual force-stop scenarios; 24/24 total. Independent checks of original archive SHA, ZIP CRC, instrumentation IDs/status codes, identical package manifest, precommit row deltas and different PIDs. Native tests assert all 11 table hashes after restart and SQLite integrity/foreign-key checks; no independent raw DB dump. Scope is technical only; no application route, clinical analysis or publication acceptance.
+
+New candidate: existing native Q13 host consumes exact events/mealSessions history session, validates completion and joins explicit association metadata to both endpoint versions. Missing endpoint remains unresolved, not no-meal evidence. No numerical analysis, clinical recommendations, writer, new grants, activation, production UI, schema or medical formula changes. Three new tests per API (12 total), one ordinary APK build. Do not repeat accepted force-stop, Q07, or old full regressions. Final Q17 acceptance remains open.

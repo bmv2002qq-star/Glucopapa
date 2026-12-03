@@ -1,43 +1,47 @@
-name: Q17 integration and atomicity targeted QA
+name: Q17 Q13 completed verified association snapshot
 on:
   push:
-    branches: [qa/v3-q17-integration-page-atomicity]
+    branches: [qa/v3-q17-q13-completed-association-snapshot]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Reconstruct and verify accepted source and exact deltas
+        with:
+          persist-credentials: false
+      - name: Reconstruct accepted ordinary tree and verify exact snapshot delta
         run: |
           set -euo pipefail
           mkdir -p evidence packages/runner
           python3 qa-transfer/q17/owner-review/prepare.py prepare 31
-          cd qa-transfer/q17/integration
           python3 - <<'PY'
-          import hashlib,gzip,json,pathlib
-          p=pathlib.Path('payload.json.gz').read_bytes()
-          assert hashlib.sha256(p).hexdigest()=='b31f5fb3dddbd166c9bdb97b5a67ed8b5dd23d6b2fd0c32d96bbd528d89cb804'
-          files=json.loads(gzip.decompress(p))
-          assert set(files)=={'GfV3Q13AssociationPage.kt','Q17InTransactionStopTest.kt','Q17QaTransactionBarrier.kt','history-tests.kt.txt','prepare.py','prepare_fault.py','run.sh','tests.json','verify_instrument.py'}
-          for n,v in files.items():
-              pathlib.Path(n).write_text(v)
+          import gzip,json,hashlib,pathlib
+          for name,expected in [('integration','b31f5fb3dddbd166c9bdb97b5a67ed8b5dd23d6b2fd0c32d96bbd528d89cb804'),('completed-snapshot','1d7110da3c0b102cc8478ebfabf7c0b203a33038bbd9a816dd94cd31801a2636')]:
+              root=pathlib.Path('qa-transfer/q17')/name
+              raw=(root/'payload.json.gz').read_bytes()
+              assert hashlib.sha256(raw).hexdigest()==expected
+              files=json.loads(gzip.decompress(raw))
+              if name=='completed-snapshot':
+                  assert set(files)=={'GfV3Q13ConfirmedLinkHost.kt','snapshot-tests.kt.txt','prepare.py','tests.json'}
+              else:
+                  assert set(files)=={'GfV3Q13AssociationPage.kt','Q17InTransactionStopTest.kt','Q17QaTransactionBarrier.kt','history-tests.kt.txt','prepare.py','prepare_fault.py','run.sh','tests.json','verify_instrument.py'}
+              for n,v in files.items():
+                  assert pathlib.Path(n).name==n
+                  (root/n).write_text(v,encoding='utf-8')
           PY
-          cd ../../..
-          python3 qa-transfer/q17/integration/prepare.py qa-android > evidence/ordinary-manifest.json
-          cp -a qa-android qa-fault
-          python3 qa-transfer/q17/integration/prepare_fault.py qa-fault > evidence/fault-manifest.json
+          python3 qa-transfer/q17/integration/prepare.py qa-android > evidence/accepted-manifest.json
+          python3 qa-transfer/q17/completed-snapshot/prepare.py qa-android > evidence/candidate-manifest.json
           python3 - <<'PY'
           import json
-          a=json.load(open('evidence/ordinary-manifest.json'))
-          b=json.load(open('evidence/fault-manifest.json'))
-          assert a['canonicalManifest']=='987bd21024027db279f284e53d7fed2ccbee369bd4cc3fd31a71a0e602f04889'
-          assert b['after']=='5c54abffd7fbc5c3e5f52384495eef23e09c6db2533da73795144eee806deb44'
+          assert json.load(open('evidence/accepted-manifest.json'))['canonicalManifest']=='987bd21024027db279f284e53d7fed2ccbee369bd4cc3fd31a71a0e602f04889'
+          assert json.load(open('evidence/candidate-manifest.json'))['candidate']=='c85679bc287fb58dd65b05f3cb2b7be6673ff3bd88e55650f245ab0d83e6149c'
           PY
-          cp qa-transfer/q17/integration/{run.sh,tests.json,verify_instrument.py} packages/runner/
+          cp qa-transfer/q17/completed-snapshot/tests.json packages/runner/
+          cp qa-transfer/q17/integration/verify_instrument.py packages/runner/
           git rev-parse HEAD > evidence/commit.txt
       - uses: actions/setup-java@v4
         with:
@@ -46,35 +50,32 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Build ordinary and disposable fault-only APK sets once
+      - name: Build one ordinary candidate only
         run: |
           set -euo pipefail
-          for entry in ordinary:qa-android fault:qa-fault; do
-            name=${entry%:*}
-            dir=${entry#*:}
-            (cd "$dir"; gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest) 2>&1 | tee "evidence/$name-build.log"
-            cp "$dir/app/build/outputs/apk/debug/app-debug.apk" "packages/$name-app.apk"
-            cp "$dir/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk" "packages/$name-test.apk"
-          done
-          cp evidence/{commit.txt,ordinary-manifest.json,fault-manifest.json} packages/
+          (cd qa-android; gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest) 2>&1 | tee evidence/build.log
+          cp qa-android/app/build/outputs/apk/debug/app-debug.apk packages/app.apk
+          cp qa-android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk packages/test.apk
+          cp evidence/{commit.txt,accepted-manifest.json,candidate-manifest.json} packages/
           (cd packages; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: q17-integration-apks
+          name: q17-completed-snapshot-apks
           path: packages/
+          if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-integration-build-evidence
+          name: q17-completed-snapshot-build
           path: evidence/
-  baseline:
+  first:
     needs: build
     uses: ./.github/workflows/q17-qa10-api.yml
     with:
       api: 31
   matrix:
-    needs: [build, baseline]
+    needs: [build, first]
     strategy:
       fail-fast: false
       max-parallel: 2

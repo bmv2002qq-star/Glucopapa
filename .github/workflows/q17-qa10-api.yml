@@ -1,20 +1,20 @@
-name: Q17 targeted integration API
+name: Q17 completed snapshot API regression
 on:
   workflow_call:
     inputs:
       api:
-        required: true
         type: number
+        required: true
 permissions:
   contents: read
 jobs:
   emulator:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: q17-integration-apks
+          name: q17-completed-snapshot-apks
           path: packages
       - name: Enable KVM
         run: |
@@ -28,9 +28,21 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-boot-timeout: 600
-          script: bash packages/runner/run.sh
+          script: |
+            set -euo pipefail
+            [[ "$(adb get-serialno)" == emulator-* ]]
+            [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
+            mkdir -p evidence
+            (cd packages; sha256sum -c SHA256SUMS)
+            cp packages/SHA256SUMS evidence/apk-sha256.txt
+            adb shell getprop ro.build.version.sdk | tr -d '\r' > evidence/api.txt
+            selector=$(python3 -c 'import json; d=json.load(open("packages/runner/tests.json")); print(",".join(c+"#"+m for c,ms in d.items() for m in ms))')
+            adb install packages/app.apk
+            adb install packages/test.apk
+            adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee evidence/ordinary.log
+            python3 packages/runner/verify_instrument.py evidence/ordinary.log ordinary | tee evidence/ordinary-verified.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-integration-api-${{ inputs.api }}-attempt-${{ github.run_attempt }}
+          name: q17-completed-snapshot-api-${{ inputs.api }}-attempt-${{ github.run_attempt }}
           path: evidence/
