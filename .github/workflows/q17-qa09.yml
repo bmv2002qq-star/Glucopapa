@@ -1,21 +1,42 @@
-name: Q07 native owner journal review
+name: Q17 exact accepted tree export for integration audit
 on:
+  push:
+    branches: [qa/v3-q17-integration-audit-20261203]
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 jobs:
-  first:
-    uses: ./.github/workflows/q17-qa10-api.yml
-    with:
-      api: 31
-  matrix:
-    needs: first
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        api: [34, 35, 36]
-    uses: ./.github/workflows/q17-qa10-api.yml
-    with:
-      api: ${{ matrix.api }}
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'cf8a27a41f47911e2a82839acd3e79e9a4d93149'
+          persist-credentials: false
+      - name: Verify accepted source without rebuilding Android
+        run: |
+          set -euo pipefail
+          python3 qa-transfer/q17/owner-review/prepare.py prepare 31
+          mkdir -p evidence
+          python3 - <<'PY'
+          import hashlib,json,pathlib,zipfile
+          r=pathlib.Path('qa-android')
+          o=pathlib.Path('evidence')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          expected=json.loads(pathlib.Path('qa-transfer/q17/qa12-13/source.json').read_text())|json.loads(pathlib.Path('qa-transfer/q17/owner-review/overlay.json').read_text())['files']
+          actual={p.relative_to(r).as_posix():sha(p.read_bytes()) for p in r.rglob('*') if p.is_file()}
+          assert actual==expected
+          with zipfile.ZipFile(o/'android.zip','w',zipfile.ZIP_DEFLATED) as z:
+              for name in sorted(actual):
+                  z.writestr(name,(r/name).read_bytes())
+          (o/'source-manifest.json').write_text(json.dumps(actual,sort_keys=True,indent=2)+'\n')
+          (o/'provenance.json').write_text(json.dumps({'ref':'cf8a27a41f47911e2a82839acd3e79e9a4d93149','acceptedOwnerReviewRun':47071030765,'files':len(actual),'scope':'source export only; no compilation or Android tests'},indent=2)+'\n')
+          print('Verified',len(actual),'accepted source files')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: q17-owner-review-exact-source
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
