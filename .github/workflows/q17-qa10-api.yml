@@ -22,7 +22,7 @@ jobs:
       - name: Verify pinned source and owner review overlay
         run: |
           mkdir -p evidence
-          python3 qa-transfer/q17/owner-review/prepare.py prepare > evidence/selector.txt
+          python3 qa-transfer/q17/owner-review/prepare.py prepare ${{ inputs.api }} > evidence/selector.txt
           sha256sum qa-transfer/q17/qa12-13/{candidate.zip,source.json,tests.json} > evidence/input-sha256.txt
           sha256sum qa-transfer/q17/owner-review/{candidate.patch,overlay.json,tests.json} >> evidence/input-sha256.txt
           git rev-parse HEAD > evidence/commit.txt
@@ -52,7 +52,7 @@ jobs:
           emulator-boot-timeout: 900
           script: bash qa-transfer/q17/unified/run.sh
       - name: Verify exact XML
-        run: python3 qa-transfer/q17/owner-review/prepare.py verify | tee evidence/verified.json
+        run: python3 qa-transfer/q17/owner-review/prepare.py verify ${{ inputs.api }} | tee evidence/verified.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

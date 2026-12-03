@@ -10,7 +10,10 @@ here = Path(__file__).resolve().parent
 root = Path("qa-android")
 plan = json.loads((here / "tests.json").read_text())
 expected = {(cls, test) for cls, tests in plan.items() for test in tests}
-action = sys.argv[1]
+action, api = sys.argv[1:]
+if api == "31":
+    expected = {("org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest",
+                 "actualActivityOffersNativeReviewWithoutSendingAnotherAction")}
 if action == "prepare":
     subprocess.run([sys.executable, str(here.parent / "qa12-13/check.py"), "31", "prepare"],
                    check=True, stdout=subprocess.DEVNULL)

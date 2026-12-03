@@ -120,22 +120,22 @@
 +                assertTrue(done.await(25,java.util.concurrent.TimeUnit.SECONDS))
 +                return result.get()
 +            }
-+            fun until(condition:()->Boolean) {
++            fun until(stage:String,condition:()->Boolean) {
 +                val deadline=android.os.SystemClock.elapsedRealtime()+15_000
 +                while (!condition()) {
-+                    check(android.os.SystemClock.elapsedRealtime()<deadline) { "Q07_NATIVE_REVIEW_TIMEOUT" }
++                    check(android.os.SystemClock.elapsedRealtime()<deadline) { "Q07_NATIVE_REVIEW_TIMEOUT: $stage" }
 +                    Thread.sleep(100)
 +                }
 +            }
-+            until { js("location.pathname==='/' && !!document.querySelector('[data-module=GFRinFast]')")=="true" }
++            until("home ready"){ js("location.origin==='https://appassets.androidplatform.net' && location.pathname==='/' && document.readyState==='complete' && !!document.querySelector('[data-module=GFRinFast]')")=="true" }
 +            js("document.querySelector('[data-module=GFRinFast]').click(); true")
-+            until { js("location.pathname==='/q07/rinfast.html' && document.readyState==='complete'")=="true" }
++            until("Q07 route"){ js("location.pathname==='/q07/rinfast.html' && document.readyState==='complete'")=="true" }
 +            js("window.q07QaOldDocument = true; true")
 +            val response=org.json.JSONTokener(js("GPV3Q07Native.requestOwnerAction("+JSONObject.quote(request())+")")).nextValue()
 +            assertEquals("Q07_REVIEW_UNRESOLVED",JSONObject(response as String).getJSONObject("error").getString("code"))
 +            val field=MainActivity::class.java.getDeclaredField("scopedOwnerDialog").apply { isAccessible=true }
 +            val accepted=java.util.concurrent.atomic.AtomicBoolean(false)
-+            until {
++            until("native review dialog") {
 +                instr.runOnMainSync {
 +                    val dialog=field.get(activity) as? android.app.AlertDialog
 +                    if (dialog?.window?.decorView?.hasWindowFocus()==true) {
@@ -147,8 +147,8 @@
 +                }
 +                accepted.get()
 +            }
-+            until { storage.revision()==before+1 && productionReview.inspect().state=="EMPTY" }
-+            until { js("location.pathname==='/q07/rinfast.html' && document.readyState==='complete' && typeof q07QaOldDocument==='undefined'")=="true" }
++            until("audit persisted"){ storage.revision()==before+1 && productionReview.inspect().state=="EMPTY" }
++            until("Q07 refreshed"){ js("location.pathname==='/q07/rinfast.html' && document.readyState==='complete' && typeof q07QaOldDocument==='undefined'")=="true" }
 +            assertEquals("UNKNOWN_OUTCOME",facts.readOperation(operation).getString("state"))
 +            assertEquals(0,count("v3_events"))
 +            assertEquals(0,count("v3_write_receipts"))
