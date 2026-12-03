@@ -1,0 +1,21 @@
+name: Q17 package guard self-test
+on:
+  push:
+    branches: [qa/v3-q17-route-integration]
+    paths:
+      - '.github/workflows/q17-package-guard-selftest.yml'
+      - 'qa-transfer/q17/route-integration/verify_package.py'
+      - 'qa-transfer/q17/route-integration/reference/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static-guard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify package guard fixtures and approved reference checksum
+        run: python3 qa-transfer/q17/route-integration/verify_package.py --self-test
