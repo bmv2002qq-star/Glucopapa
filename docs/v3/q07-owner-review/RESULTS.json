@@ -1,0 +1,354 @@
+{
+  "apis": {
+    "34": {
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#activityPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#journalPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#rapidPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#settingsPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#actualActivityOffersNativeReviewWithoutSendingAnotherAction": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#secondQueueCannotReviewLiveOperation": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#staleReviewRejectedAfterProfileRevisionOrRestoreChanges": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#unknownReviewCreatesOnlyOneAuditAndRequiresSeparateNewConsent": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#anotherAcceptedActionWriterCannotCreateRinFastEvent": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#confirmedRinFastCreatesSingleAuditedJournalEventAndUnknownIob": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#directLowLevelRinFastWriterWithoutAndroidOwnerSourceMustFail": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#encryptedRestoreKeepsActualInjectionAndDiscardsLaterCorrection": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#invalidPenOrStaleRevisionAndDuplicateIdNeverCreateMoreEvents": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#nativeConsentAndRegistryBothRequiredBeforeAnyWrite": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#ownerCorrectionPreservesAuditAndEnforcesStepVersionAndOwner": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#wrongOwnerCannotAmendRinFastEvenIfOtherModuleIsEnabled": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastWebViewInstrumentedTest#actualApprovedHtmlReadsOneNativeSnapshotButCannotWriteBeforeIntegrationAcceptance": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      }
+    },
+    "35": {
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#activityPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#journalPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#rapidPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#settingsPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#actualActivityOffersNativeReviewWithoutSendingAnotherAction": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#secondQueueCannotReviewLiveOperation": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#staleReviewRejectedAfterProfileRevisionOrRestoreChanges": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#unknownReviewCreatesOnlyOneAuditAndRequiresSeparateNewConsent": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#anotherAcceptedActionWriterCannotCreateRinFastEvent": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#confirmedRinFastCreatesSingleAuditedJournalEventAndUnknownIob": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#directLowLevelRinFastWriterWithoutAndroidOwnerSourceMustFail": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#encryptedRestoreKeepsActualInjectionAndDiscardsLaterCorrection": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#invalidPenOrStaleRevisionAndDuplicateIdNeverCreateMoreEvents": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#nativeConsentAndRegistryBothRequiredBeforeAnyWrite": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#ownerCorrectionPreservesAuditAndEnforcesStepVersionAndOwner": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#wrongOwnerCannotAmendRinFastEvenIfOtherModuleIsEnabled": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastWebViewInstrumentedTest#actualApprovedHtmlReadsOneNativeSnapshotButCannotWriteBeforeIntegrationAcceptance": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      }
+    },
+    "36": {
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#activityPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#journalPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#rapidPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#settingsPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#actualActivityOffersNativeReviewWithoutSendingAnotherAction": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#secondQueueCannotReviewLiveOperation": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#staleReviewRejectedAfterProfileRevisionOrRestoreChanges": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#unknownReviewCreatesOnlyOneAuditAndRequiresSeparateNewConsent": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#anotherAcceptedActionWriterCannotCreateRinFastEvent": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#confirmedRinFastCreatesSingleAuditedJournalEventAndUnknownIob": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#directLowLevelRinFastWriterWithoutAndroidOwnerSourceMustFail": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#encryptedRestoreKeepsActualInjectionAndDiscardsLaterCorrection": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#invalidPenOrStaleRevisionAndDuplicateIdNeverCreateMoreEvents": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#nativeConsentAndRegistryBothRequiredBeforeAnyWrite": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#ownerCorrectionPreservesAuditAndEnforcesStepVersionAndOwner": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#wrongOwnerCannotAmendRinFastEvenIfOtherModuleIsEnabled": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07RinFastWebViewInstrumentedTest#actualApprovedHtmlReadsOneNativeSnapshotButCannotWriteBeforeIntegrationAcceptance": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      }
+    },
+    "31": {
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#activityPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      },
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#journalPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      },
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#rapidPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      },
+      "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest#settingsPendingOwnerConsentCannotCrossRestore": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#actualActivityOffersNativeReviewWithoutSendingAnotherAction": {
+        "status": "PASS",
+        "sha": "ed87f1721c12545278199b6e7462ae793a01ac74",
+        "run": 47071030765
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#secondQueueCannotReviewLiveOperation": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#staleReviewRejectedAfterProfileRevisionOrRestoreChanges": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      },
+      "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest#unknownReviewCreatesOnlyOneAuditAndRequiresSeparateNewConsent": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#anotherAcceptedActionWriterCannotCreateRinFastEvent": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#confirmedRinFastCreatesSingleAuditedJournalEventAndUnknownIob": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#directLowLevelRinFastWriterWithoutAndroidOwnerSourceMustFail": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#encryptedRestoreKeepsActualInjectionAndDiscardsLaterCorrection": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#invalidPenOrStaleRevisionAndDuplicateIdNeverCreateMoreEvents": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#nativeConsentAndRegistryBothRequiredBeforeAnyWrite": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#ownerCorrectionPreservesAuditAndEnforcesStepVersionAndOwner": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      },
+      "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest#wrongOwnerCannotAmendRinFastEvenIfOtherModuleIsEnabled": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      },
+      "org.glukopapa.v3.m00.Q07RinFastWebViewInstrumentedTest#actualApprovedHtmlReadsOneNativeSnapshotButCannotWriteBeforeIntegrationAcceptance": {
+        "status": "PASS",
+        "sha": "868d3351d8cd69063b3d1c44e9b369b88af3975a",
+        "run": 47069948233
+      }
+    }
+  },
+  "passed": 68,
+  "total": 68
+}
