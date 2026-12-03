@@ -556,12 +556,23 @@
      private lateinit var levemirQueue:GfV3Q08OwnerQueue
      private lateinit var cgmController:GfV3Q09Controller
      private lateinit var evidenceController:GfV3Q10Controller
-@@ -46,6 +51,31 @@
+@@ -46,6 +51,42 @@
              try{dialog.show()}catch(_:Exception){clear();resolve(false);dialog.dismiss()}
          }
      }
-+    private fun offerInjectionReview() {
-+        val reviewed = injectionReview.inspect()
++    private fun offerInjectionReview() = runOnUiThread {
++        if (!canReviewInjection()) return@runOnUiThread
++        injectionReviewWorker.execute {
++            val reviewed = injectionReview.inspect()
++            runOnUiThread { showInjectionReview(reviewed) }
++        }
++    }
++
++    private fun canReviewInjection(): Boolean =
++        activityResumed && !isFinishing && !isDestroyed && web.url == "$origin/q07/rinfast.html"
++
++    private fun showInjectionReview(reviewed:GfV3Q07OwnerReview.Review) {
++        if (!canReviewInjection()) return
 +        val message = when (reviewed.state) {
 +            "UNKNOWN" -> "Исход предыдущей операции неизвестен. Сверьте журнал и фактически выполненное действие. " +
 +                "Кнопка фиксирует сверку и разрешает начать отдельное новое подтверждение. Прежняя операция останется с неизвестным исходом."
@@ -570,14 +581,14 @@
 +            else -> return
 +        }
 +        confirmScopedOwner("Сверка журнала РинФаст",message,{ approved ->
-+            if (approved && !injectionReviewWorker.isShutdown) {
++            if (approved && canReviewInjection()) {
 +                injectionReviewWorker.execute {
 +                    val saved = injectionReview.acknowledge(reviewed,true)
 +                    runOnUiThread {
-+                        if (activityResumed && !isFinishing && !isDestroyed) {
++                        if (canReviewInjection()) {
 +                            val detail = if (saved) "Сверка сохранена. Откройте новое подтверждение вручную."
 +                                else "Сверку не удалось сохранить. Проверьте журнал ещё раз."
-+                            if (saved && web.url == "$origin/q07/rinfast.html") web.reload()
++                            if (saved) web.reload()
 +                            Toast.makeText(this,detail,Toast.LENGTH_LONG).show()
 +                        }
 +                    }
@@ -588,7 +599,7 @@
      private fun dismissScopedOwner(){
          val dialog=scopedOwnerDialog;val cancel=scopedOwnerCancel
          scopedOwnerDialog=null;scopedOwnerCancel=null
-@@ -117,9 +147,10 @@
+@@ -117,9 +158,10 @@
                      .setOnCancelListener{finish(false)}.show()
              }
          }
@@ -600,7 +611,7 @@
          ){msg,finish->
              confirmScopedOwner("РинФаст — подтверждение владельца",msg,finish,"Подтвердить факт")
          }
-@@ -193,7 +224,7 @@
+@@ -193,7 +235,7 @@
              addJavascriptInterface(GfV3Q04Bridge(nutritionDrafts),"GPV3Q04Drafts")
              addJavascriptInterface(GfV3Q05Bridge(activityQueue),"GPV3Q05Native")
              addJavascriptInterface(GfV3Q06Bridge(GfV3Q06ContextAdapter(v3)),"GPV3Q06Native")
@@ -609,11 +620,15 @@
              addJavascriptInterface(GfV3Q08Bridge(levemirQueue),"GPV3Q08Native")
              addJavascriptInterface(GfV3Q09Bridge(cgmController),"GPV3Q09Native")
              addJavascriptInterface(GfV3Q10Bridge(evidenceController),"GPV3Q10Native")
-@@ -215,6 +246,7 @@
-         settingsQueue.cancelPendingOnDestroy()
-         activityQueue.close()
-         injectionQueue.close()
-+        injectionReviewWorker.shutdown()
-         levemirQueue.beginClose()
-         cgmController.close()
-         evidenceController.close()
+@@ -231,7 +273,10 @@
+         web.stopLoading()
+         (web.parent as? android.view.ViewGroup)?.removeView(web)
+         web.destroy()
+-        levemirQueue.closeAfterDrain { helper.close() }
++        levemirQueue.closeAfterDrain {
++            injectionReviewWorker.execute { helper.close() }
++            injectionReviewWorker.shutdown()
++        }
+         super.onDestroy()
+     }
+ }
