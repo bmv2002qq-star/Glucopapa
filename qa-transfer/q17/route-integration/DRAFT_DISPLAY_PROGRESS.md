@@ -1,0 +1,8 @@
+# Q17 draft display integration — 2026-12-03
+
+- Existing Q04 catalog source: owner-review exact source export (272/272 source hashes checked locally), www/q04/nutrition.html SHA-256 72dfb13418e6af928c596960d050d916fec94628e4d9caad6981ee3dbd71c075. One foodsData block, 1958 unique entries: 1801 grams, 157 millilitres. No duplicate or malformed identifiers or missing display metadata found in that source.
+- q17-draft-display.js: 15 targeted V8 assertions passed on initial commit 013ae685b3d208b8fd3d80c3a692869c7982a739. Two boundary checks passed after aligning ID syntax with native Q04 contract (minimum 3 characters, allowed leading punctuation).
+- Final JS blob fa9557a2dc64c6ff9f81a61c0030e86512e9dcb3 was reproduced byte-for-byte locally (git hash-object) and verified via Node against all 1958 real catalog references in batches of at most 100. All names, units, bases, identity, order, original portion amount and provenance retained. No numerical treatment output or storage writes. Script verify_draft_display.js is committed; no new catalog copies in APK.
+- Native candidate: GfV3Q17CatalogReader.kt streams existing packaged Q04 JSON, caches only static display metadata; GfV3Q17DraftDisplayInput.kt rechecks full native draft after catalog read. Native code not compiled or accepted as of this report.
+- prepare_display_input.py stages both classes and one new focused Android instrumentation scenario, without adding UI assets or grants. New workflow commit a230069b11e4bb99731b216e260cf727913b50b8. Await actual CI status; no repeat of previously accepted regressions.
+- No working Q17 screen/navigation binding yet; no synthetic HTML in APK; no clinical deployment, no calculated doses, no main merge. Q17 official technical acceptance remains 5/10.
