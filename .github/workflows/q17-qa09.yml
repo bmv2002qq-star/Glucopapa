@@ -1,4 +1,4 @@
-name: Q17 process recovery
+name: Q07 native owner journal review
 on:
   workflow_dispatch:
 permissions:

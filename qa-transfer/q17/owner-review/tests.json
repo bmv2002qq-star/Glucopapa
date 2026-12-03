@@ -1,0 +1,27 @@
+{
+  "org.glukopapa.v3.m00.Q07OwnerReviewInstrumentedTest": [
+    "unknownReviewCreatesOnlyOneAuditAndRequiresSeparateNewConsent",
+    "secondQueueCannotReviewLiveOperation",
+    "actualActivityOffersNativeReviewWithoutSendingAnotherAction",
+    "staleReviewRejectedAfterProfileRevisionOrRestoreChanges"
+  ],
+  "org.glukopapa.v3.m00.Q07RinFastNativeIntegrationInstrumentedTest": [
+    "nativeConsentAndRegistryBothRequiredBeforeAnyWrite",
+    "confirmedRinFastCreatesSingleAuditedJournalEventAndUnknownIob",
+    "invalidPenOrStaleRevisionAndDuplicateIdNeverCreateMoreEvents",
+    "ownerCorrectionPreservesAuditAndEnforcesStepVersionAndOwner",
+    "wrongOwnerCannotAmendRinFastEvenIfOtherModuleIsEnabled",
+    "encryptedRestoreKeepsActualInjectionAndDiscardsLaterCorrection",
+    "anotherAcceptedActionWriterCannotCreateRinFastEvent",
+    "directLowLevelRinFastWriterWithoutAndroidOwnerSourceMustFail"
+  ],
+  "org.glukopapa.v3.m00.Q07RinFastWebViewInstrumentedTest": [
+    "actualApprovedHtmlReadsOneNativeSnapshotButCannotWriteBeforeIntegrationAcceptance"
+  ],
+  "org.glukopapa.v3.m00.GfV3LegacyOwnerEpochInstrumentedTest": [
+    "settingsPendingOwnerConsentCannotCrossRestore",
+    "activityPendingOwnerConsentCannotCrossRestore",
+    "rapidPendingOwnerConsentCannotCrossRestore",
+    "journalPendingOwnerConsentCannotCrossRestore"
+  ]
+}
