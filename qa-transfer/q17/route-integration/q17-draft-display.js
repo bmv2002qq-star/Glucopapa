@@ -6,7 +6,7 @@ function createQ17DraftDisplay(){
   const own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
   const text=x=>typeof x==="string"&&x.trim().length>0;
   const number=(x,max)=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=max;
-  const id=x=>typeof x==="string"&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(x);
+  const id=x=>typeof x==="string"&&/^[A-Za-z0-9:_.-]{3,128}$/.test(x);
   function index(items,custom){
     if(!Array.isArray(items))throw Error("Q17_CATALOG_INVALID");
     const result=new Map();
