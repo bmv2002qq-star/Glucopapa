@@ -1,0 +1,67 @@
+name: Q17 exact final APK route matrix
+on:
+  push:
+    branches: [qa/v3-q17-route-integration]
+    paths:
+      - '.github/workflows/q17-final-route-matrix.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: true
+      max-parallel: 1
+      matrix:
+        api: [31, 34, 35, 36]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download exact verified APK artifact from successful API31 restore run
+        uses: actions/download-artifact@v4
+        with:
+          name: q17-restore-active-view-verified-apks
+          run-id: 47180378733
+          github-token: ${{ github.token }}
+          path: accepted-apks
+      - name: Verify pinned commit and actual APK hashes
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          root=Path('accepted-apks')
+          assert (root/'evidence/commit.txt').read_text().strip()=='ef12b31c749b424157ca9a21c01286b842b1a5f8'
+          expected={
+              'qa-android/app/build/outputs/apk/debug/app-debug.apk':'6ee28a3c4f6e14e4cfe41c853ea99c7b45a50e9d0c1df6caddc4a34a16f3b21a',
+              'qa-android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk':'e09d2355c11d807e6e4ed600536c1338fc3ecf6fdbf709985acab2c1cbbe5e97'
+          }
+          assert {p.relative_to(root).as_posix() for p in root.rglob('*.apk')}==set(expected)
+          for path,digest in expected.items():
+              assert hashlib.sha256((root/path).read_bytes()).hexdigest()==digest, path
+          PY
+          python3 qa-transfer/q17/route-integration/run_lifecycle_matrix.py accepted-apks ef12b31c749b424157ca9a21c01286b842b1a5f8 ${{ matrix.api }} evidence --verify-only
+          python3 qa-transfer/q17/route-integration/verify_package.py accepted-apks/qa-android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: python3 qa-transfer/q17/route-integration/run_lifecycle_matrix.py accepted-apks ef12b31c749b424157ca9a21c01286b842b1a5f8 ${{ matrix.api }} evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: q17-final-route-api-${{ matrix.api }}
+          path: evidence/
+          if-no-files-found: warn
