@@ -50,10 +50,11 @@ class Q17ProcessRecoveryTest {
                 SystemClock.sleep(20)
             }
         }
-        assertEquals(id, review.inspect().operation)
-        assertEquals(if (committed) "CONFIRMED" else "UNKNOWN", review.inspect().state)
+        val proof = review.inspect()
+        assertEquals(id, proof.operation)
+        assertEquals(if (committed) "CONFIRMED" else "UNKNOWN", proof.state)
         val stamp = JSONObject().put("id", id).put("pid", Process.myPid())
-            .put("revision", revision).put("mode", mode)
+            .put("revision", revision).put("mode", mode).put("record", proof.record ?: JSONObject.NULL)
         val tmp = File(dir, "state.tmp")
         tmp.outputStream().use { it.write(stamp.toString().toByteArray(Charsets.UTF_8)); it.fd.sync() }
         assertTrue(tmp.renameTo(state))
@@ -71,10 +72,12 @@ class Q17ProcessRecoveryTest {
         val proof = review.inspect()
         assertEquals(id, proof.operation)
         assertEquals(if (committed) "CONFIRMED" else "UNKNOWN", proof.state)
+        if (committed) assertEquals(prior.getString("record"), proof.record)
         val revision = prior.getLong("revision")
         val expectedCount = if (committed) 1 else 0
         assertEquals(revision + expectedCount, storage.revision())
-        queue { _, _ -> fail("Readback or unresolved reservation reached consent") }.useQueue { q ->
+        var dialogs = 0
+        queue { _, _ -> dialogs++ }.useQueue { q ->
             repeat(2) {
                 val result = q.poll(id)
                 assertEquals(if (committed) "FINISHED" else "UNKNOWN_OUTCOME", result.getString("state"))
@@ -84,6 +87,7 @@ class Q17ProcessRecoveryTest {
             }
             assertTrue(runCatching { q.enqueue(request()) }.isFailure)
         }
+        assertEquals("Readback or unresolved reservation reached consent", 0, dialogs)
         assertEquals(expectedCount, count("v3_events"))
         assertEquals(expectedCount, count("v3_write_receipts"))
         assertEquals(revision + expectedCount, storage.revision())
