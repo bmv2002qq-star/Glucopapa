@@ -6,3 +6,20 @@
 - Native candidate: GfV3Q17CatalogReader.kt streams existing packaged Q04 JSON, caches only static display metadata; GfV3Q17DraftDisplayInput.kt rechecks full native draft after catalog read. Native code not compiled or accepted as of this report.
 - prepare_display_input.py stages both classes and one new focused Android instrumentation scenario, without adding UI assets or grants. New workflow commit a230069b11e4bb99731b216e260cf727913b50b8. Await actual CI status; no repeat of previously accepted regressions.
 - No working Q17 screen/navigation binding yet; no synthetic HTML in APK; no clinical deployment, no calculated doses, no main merge. Q17 official technical acceptance remains 5/10.
+
+## Evidence update and parallel work, 2026-12-03
+
+- Run [47108541809](https://github.com/bmv2002qq-star/Glucopapa/actions/runs/47108541809), job 144260749587: build successful, Android API 31 focused native display input scenario passed 1/1; known-marker packaging check passed. This supersedes the pending native status above for that exact candidate.
+- Commits 6b78ed8d6a60302e29e18cd57fa86f319c3c2da1 and 342f151f369a77adccebd23fda257d8ecd9a3a5c: native envelope boundary validation and retained 12 assertions. Run [47111197664](https://github.com/bmv2002qq-star/Glucopapa/actions/runs/47111197664) first attempt: all 1958 catalog rows and 12 envelope assertions passed; Gradle dependency resolution blocked by HTTP 429 before compilation. Retry job 144276048189 in progress at observation; no new Android result yet.
+- Official technical acceptance remains 5/10. Stage-level percentage not yet established by an approved weighted rubric.
+
+## Proposed acceptance inventory for the next read-only UI integration slice
+
+1. Existing Q04 navigation reaches the intended Q17 route; no diagnostic or duplicate screen.
+2. Native draft envelope is read on entry and refresh, using the existing profile/restore/revision context; stale or failed reads clear displayed facts and do not permit actions.
+3. Actual catalog identity, amount, units and manual totals appear in approved plate layout; missing reference or quantity remains unknown, not zero; empty plate is explicit.
+4. No demonstration chart, test timer, synthetic event, localStorage persistence, invented glucose value or clinical calculation is shipped. Unconnected data and actions remain unavailable.
+5. Q17 performs no new writes, creates no duplicate events or meals, adds no writer grants; history coverage remains NOT_PROVEN.
+6. Android instrumentation verifies actual route, reload and failure behavior, not just detached input; package checks and final regressions remain separate gates.
+
+These six checks are a proposed slice-level acceptance inventory, not a replacement for the existing official ten-stage plan or an assertion of six completed tests. Preserve approved layout and source reference; do not merge to main or claim clinical readiness.
