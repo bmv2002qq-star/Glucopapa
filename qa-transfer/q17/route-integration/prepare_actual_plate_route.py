@@ -86,6 +86,10 @@ import java.util.concurrent.Executors
 class GfV3Q17PlateActivity:Activity(){
     private val ui=Handler(Looper.getMainLooper())
     private val worker=Executors.newSingleThreadExecutor()
+    // Immutable packaged metadata only; no cache of drafts, profiles or DB handles.
+    private val catalog by lazy { GfV3Q17CatalogReader(assets) }
+    private val catalogJson by lazy { assets.open("db/module_catalog_v1.json").bufferedReader().use{it.readText()} }
+    private val grantsJson by lazy { assets.open("db/writer_grants_v0.12.json").bufferedReader().use{it.readText()} }
     private var view:WebView?=null
     private var generation=0L
     private var ready=false
@@ -106,10 +110,9 @@ class GfV3Q17PlateActivity:Activity(){
             val raw=try{
                 val h=GfDbHelper(applicationContext)
                 try{
-                    fun asset(n:String)=assets.open("db/"+n).bufferedReader().use{it.readText()}
-                    val s=GfV3Storage(h,asset("module_catalog_v1.json"),asset("writer_grants_v0.12.json"),false)
+                    val s=GfV3Storage(h,catalogJson,grantsJson,false)
                     GfV3Q17DraftDisplayInput(GfV3Q17ReadContext(s,GfV3Q04NutritionDrafts(h)),
-                        GfV3Q17CatalogReader(assets)).read().toString()
+                        catalog).read().toString()
                 }finally{h.close()}
             }catch(_:Exception){null}
             ui.post{
@@ -178,7 +181,7 @@ class GfV3Q17PlateActivity:Activity(){
 replace_exact(kt/"MainActivity.kt","b789bc62bc6bd013f77bcea0beb69416f933d123131124089df95ff64a5897dd",
 '''                    val q12=GfV3Q12RoutePolicy.target''',
 '''                    if(request?.isForMainFrame==true&&request.method=="GET"&&request.url.toString()=="https://appassets.androidplatform.net/q17/plate.html"){
-                        if(activityResumed&&!isFinishing&&!isDestroyed&&scopedOwnerDialog==null)
+                        if(view?.url=="https://appassets.androidplatform.net/q04/nutrition.html"&&activityResumed&&!isFinishing&&!isDestroyed&&scopedOwnerDialog==null)
                             startActivity(android.content.Intent(this@MainActivity,GfV3Q17PlateActivity::class.java))
                         return true
                     }
@@ -233,15 +236,19 @@ addition=r'''
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
             shell=a
             val sw=web(a)
-            instr.runOnMainSync{sw.loadUrl("https://appassets.androidplatform.net/q04/nutrition.html")}
-            waitFor(sw,"document.readyState==='complete' && !!document.getElementById('openQ17Plate')")
+            waitFor(sw,"document.readyState==='complete' && !!document.querySelector('a[href=\"/q04/nutrition.html\"]')")
+            eval(sw,"document.querySelector('[data-screen=food]').click();document.querySelector('a[href=\"/q04/nutrition.html\"]').click();true")
+            waitFor(sw,"location.pathname==='/q04/nutrition.html' && document.readyState==='complete' && typeof document.getElementById('goPlate')?.onclick==='function' && !!document.getElementById('openQ17Plate')")
+            assertEquals("true",eval(sw,"document.getElementById('goPlate').click();true"))
+            waitFor(sw,"document.getElementById('openQ17Plate').getClientRects().length>0")
             val before=storage.revision()
             val monitor=instr.addMonitor(GfV3Q17PlateActivity::class.java.name,null,false)
             val b=try{
-                eval(sw,"openPlate();document.getElementById('openQ17Plate').click();true")
+                eval(sw,"document.getElementById('openQ17Plate').click();true")
                 instr.waitForMonitorWithTimeout(monitor,20000)?:error("Q17 route not opened")
             }finally{instr.removeMonitor(monitor)}
             route=b
+            instr.waitForIdleSync()
             assertFalse(ctx.packageManager.getActivityInfo(android.content.ComponentName(ctx,GfV3Q17PlateActivity::class.java),0).exported)
             val w=web(b)
             waitFor(w,"location.origin==='https://gpv3-q17.local' && document.getElementById('plannedFoods').textContent.includes('120 мл') && document.getElementById('plannedFoods').textContent.includes('У 0 г, Б 3 г, Ж 4 г, 48 ккал')")
