@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reuse exact accepted lifecycle APKs on remaining Android versions, no build.
+"""Reuse exact accepted lifecycle APKs on the exact four Android versions, no build.
 Run only after the API31 source run and all its tests succeed.
 """
 import argparse, hashlib, json, re, subprocess, sys
@@ -43,7 +43,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("artifact",type=Path)
     p.add_argument("commit")
-    p.add_argument("api",type=int,choices=[34,35,36])
+    p.add_argument("api",type=int,choices=[31,34,35,36])
     p.add_argument("evidence",type=Path)
     p.add_argument("--verify-only",action="store_true")
     a=p.parse_args()
