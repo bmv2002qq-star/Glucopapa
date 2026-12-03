@@ -1,0 +1,15 @@
+# Q17 RET-017 checkpoint — 03.12.2026
+Status 5/10 NOT_FINAL_ACCEPTED; shared base not issued. No main, grant, schema or other Q changes.
+
+## Actual evidence
+- 47197793022 job 144580646951 SUCCESS, source 9c27948ee21809286efc74992282c2d6f0b63425. 37/37 Android12. Exact artifacts 15769819446 SHA256 d50b906eb05de6614fe8a09ccfb4426e59570d414a458101214103176584ce92 and 15771791818 SHA256 1df966ce1a3450f9a3c85790fae381a44363e8dbc15b945afef48e867a01e0ea verified. App 9d025f1a1713b08eb89464a48ae6e590bb3f7e62bf73767275edf640094779da, test 5a7b4e47b11097e7730588107f0acbd45fde49141590c3d6e9d354e61d800089. Exact log IDs/CRC/terminal checked. TIME-004 both formerly failing scenarios now pass; zero diagnostics still show limitation.
+- 47200309345 workflow 3438093a9678bb432a479223cf49035eff04f410 exact matrix API34/35/36 sequential. API34 job 144589791837 SUCCESS 37/37 artifact 15772221296 SHA256 a7ad28c6bb94981d10766f61b5de20071c41b8ac9c4c53307b471b098ad31993, locally verified SHA/CRC/APK checks and all 37 starts/ends. Current cumulative 74/148. API35/36 not yet verified. Previous 124/124 belongs to earlier APK.
+
+## Audit register and next gates
+- Q17-RET017-TIME-004 FIXED/VERIFIED_API31_API34_FOCUSED_QA; verify API35/36 and affected regressions.
+- Q17-RET017-ZERO-005 OPEN. Review-only local proposal distinct schema GFPlate.NoConsumption.v1, actual-only confirmed absence, strict zero totals and empty items; no invented food, no calculations/clinical eligibility. 90/90 local Node review/compatibility assertions (85 draft shape + 5 old-adapter diagnostics). 47/47 source hashes checked. Candidate ZIP SHA256 6e2753e7a99a944f9db87a3bcaa2777eab5451cfab17cf19cfe2f24ed7bd2d8f. Old Q03 and journal projection fail closed on new schema. No native writer or new approved schema. Must verify owner/profile/revision/epoch and immutable confirmation, Q03/journal/Q10/Q13/Q14/Q16/Q17, corrections, backup/restore, dedup; no automatic clinical effects.
+- Q17-RET017-READCONFIRM-006 OPEN. Synthetic completed/false userConfirmed with valid ordinary plate is accepted by old Q03 and journal projection (journal spy, not full donor engine). Additional defense gap; no demonstrated production bypass. Verify real producers, correction/backup, historical compatibility before change.
+- DRAFT-FACT-002, per-action token, alternate GFMealFlow, RET-011/014/015/016/017/018, full regression, Q29 remain OPEN. OWNER-CONTEXT-001 and RECEIPT-OWNER-003 prior focused tests passed, repeated on current executed scope.
+
+## Persistence blocker
+Library upload failed for all nine new artifacts (throttled). LIBRARY-CAS-01 remains. Canonical records not overwritten. This GitHub checkpoint is a recovery pointer, not proof of library save. Local files REPORT_Q17_TIME_GUARD_ZERO_REVIEW_20261203.md, Q17_TIME_GUARD_74OF148_VERIFICATION_20261203.json, JR-20261203-V3-Q17-TIME-GUARD-ZERO-REVIEW.md, CHK_Q17_TIME_GUARD_ZERO_REVIEW_20261203.md, STATUS_Q17_TIME_GUARD_ZERO_REVIEW_DELTA_20261203.md, Q17_ZERO005_CONTRACT_REVIEW_20261203.zip, three CI archives. Reconcile library when available. No clinical data used.
