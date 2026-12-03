@@ -1,6 +1,6 @@
 --- /dev/null
 +++ b/app/src/androidTest/java/org/glukopapa/v3/m00/Q07OwnerReviewInstrumentedTest.kt
-@@ -0,0 +1,178 @@
+@@ -0,0 +1,185 @@
 +package org.glukopapa.v3.m00
 +
 +import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -164,6 +164,13 @@
 +        val old = review.inspect()
 +        helper.writableDatabase.execSQL("UPDATE v3_meta SET profile_id='qa-unrelated' WHERE id=1")
 +        assertFalse(review.acknowledge(old,true))
++        assertEquals("EMPTY",review.inspect().state)
++        val (_, currentRevision) = GfV3RestoreFence.capture { storage.revision() }
++        val otherEpoch = GfV3RestoreFence.capture { Unit }.first
++        val otherId = GfV3Q07ReceiptPort.newOperationId()
++        review.reserve(otherId,"qa-unrelated",currentRevision,otherEpoch)
++        review.settled(otherId)
++        assertEquals(otherId,review.inspect().operation)
 +        helper.writableDatabase.execSQL("UPDATE v3_meta SET profile_id=?,revision=revision+1 WHERE id=1",arrayOf(profile))
 +        assertFalse(review.acknowledge(old,true))
 +        val fresh = review.inspect()
@@ -265,7 +272,7 @@
  }
 --- /dev/null
 +++ b/app/src/main/java/org/glukopapa/v3/m00/GfV3Q07OwnerReview.kt
-@@ -0,0 +1,235 @@
+@@ -0,0 +1,239 @@
 +package org.glukopapa.v3.m00
 +
 +import android.content.ContentValues
@@ -317,7 +324,10 @@
 +    }
 +
 +    private val root = dir.toPath().toAbsolutePath().normalize()
-+    private val marker = root.resolve("marker")
++    private fun marker(scope: String): java.nio.file.Path {
++        require(digestPattern.matches(scope))
++        return root.resolve("marker-$scope")
++    }
 +    private val markerLock = synchronized(locks) { locks.getOrPut(root) { MarkerLock() } }
 +    private val database = helper
 +    private val writer = GfV3NativeWriter(helper)
@@ -351,7 +361,8 @@
 +        }
 +    }
 +
-+    private fun readMarker(): Marker? {
++    private fun readMarker(scope: String): Marker? {
++        val marker = marker(scope)
 +        if (Files.notExists(marker,LinkOption.NOFOLLOW_LINKS)) return null
 +        check(Files.isRegularFile(marker,LinkOption.NOFOLLOW_LINKS) && Files.size(marker)<=512) {
 +            "Q07_REVIEW_MARKER_INVALID"
@@ -379,14 +390,14 @@
 +                while (bytes.hasRemaining()) channel.write(bytes)
 +                channel.force(true)
 +            }
-+            Files.move(temp,marker,StandardCopyOption.ATOMIC_MOVE)
++            Files.move(temp,marker(value.scope),StandardCopyOption.ATOMIC_MOVE)
 +            syncDir(root)
 +            syncDir(root.parent)
 +        } finally { Files.deleteIfExists(temp) }
 +    }
 +
-+    private fun removeMarker() {
-+        Files.delete(marker)
++    private fun removeMarker(scope: String) {
++        Files.delete(marker(scope))
 +        syncDir(root)
 +    }
 +
@@ -396,7 +407,7 @@
 +            transaction { db ->
 +                val current = checkNotNull(scope(db)) { "Q07_REVIEW_SCOPE_UNAVAILABLE" }
 +                check(currentEpoch==epoch && current==Scope(profileScope(profile),revision)) { "Q07_REVIEW_SCOPE_CHANGED" }
-+                check(readMarker()==null && markerLock.liveOperation==null) { "Q07_REVIEW_UNRESOLVED" }
++                check(readMarker(current.profileScope)==null && markerLock.liveOperation==null) { "Q07_REVIEW_UNRESOLVED" }
 +                writeMarker(Marker(current.profileScope,id))
 +            }
 +            markerLock.liveOperation = id
@@ -414,20 +425,20 @@
 +            transaction { db ->
 +                val current = checkNotNull(scope(db)) { "Q07_REVIEW_SCOPE_UNAVAILABLE" }
 +                check(currentEpoch==epoch && current==Scope(profileScope(profile),revision)) { "Q07_REVIEW_SCOPE_CHANGED" }
-+                check(markerLock.liveOperation==id && readMarker()==Marker(current.profileScope,id)) {
++                check(markerLock.liveOperation==id && readMarker(current.profileScope)==Marker(current.profileScope,id)) {
 +                    "Q07_REVIEW_MARKER_MISMATCH"
 +                }
 +                // The trusted queue already established PENDING -> CANCELLED before application.
 +                check(receipts.lookup(id).getString("state")!="FINISHED") { "Q07_REVIEW_COMMITTED" }
 +            }
-+            removeMarker()
++            removeMarker(profileScope(profile))
 +            markerLock.liveOperation = null
 +        }
 +    }
 +
 +    private fun evaluate(db: SQLiteDatabase, epoch: Long): Review {
 +        val current = scope(db) ?: return Review("UNAVAILABLE")
-+        val pending = readMarker() ?: return Review("EMPTY")
++        val pending = readMarker(current.profileScope) ?: return Review("EMPTY")
 +        if (pending.scope!=current.profileScope) return Review("SCOPE_MISMATCH")
 +        if (pending.operation==markerLock.liveOperation) return Review("ACTIVE")
 +        val unknown = Review("UNKNOWN",pending.operation,epoch,current.revision,profileScope=current.profileScope)
