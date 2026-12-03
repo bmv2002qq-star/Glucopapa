@@ -1,4 +1,4 @@
-name: QA12 and QA13 combined Android QA
+name: Q17 process recovery Android QA
 on:
   workflow_call:
     inputs:
@@ -24,6 +24,8 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/qa12-13/check.py ${{ inputs.api }} prepare > evidence/selector.txt
           sha256sum qa-transfer/q17/qa12-13/{candidate.zip,source.json,tests.json} > evidence/input-sha256.txt
+          cp qa-transfer/q17/process/Q17ProcessRecoveryTest.kt qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/
+          sha256sum qa-transfer/q17/process/{Q17ProcessRecoveryTest.kt,run.sh} >> evidence/input-sha256.txt
           git rev-parse HEAD > evidence/commit.txt
       - uses: actions/setup-java@v4
         with:
@@ -49,14 +51,11 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-boot-timeout: 900
-          script: bash qa-transfer/q17/unified/run.sh
-      - name: Verify exact XML
-        run: python3 qa-transfer/q17/qa12-13/check.py ${{ inputs.api }} verify | tee evidence/verified.json
+          script: bash qa-transfer/q17/process/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-qa12-13-api-${{ inputs.api }}-attempt-${{ github.run_attempt }}
+          name: q17-process-api-${{ inputs.api }}-attempt-${{ github.run_attempt }}
           path: |
             evidence/
-            qa-android/app/build/outputs/androidTest-results/
           if-no-files-found: error
