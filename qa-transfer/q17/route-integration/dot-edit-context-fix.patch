@@ -1,0 +1,24 @@
+--- a/qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3TrustedJournalEdit.kt
++++ b/qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3TrustedJournalEdit.kt
+@@ -160,6 +160,9 @@
+             "sport","illness_start","illness_end"->"conditionPeriods"
+             else->throw SecurityException("UNSUPPORTED_OWNER_EDIT_KIND")
+         }
++        // A restored database can carry the same numeric revision. Bind this native
++        // preview to the current restore generation, without locking the owner recalculator.
++        val (epoch, _)=GfV3RestoreFence.capture { Unit }
+         // This read is only a preview; the writer performs the authoritative CAS in a transaction.
+         val db=helper.readableDatabase
+         val profile=db.rawQuery("SELECT profile_id,timezone FROM v3_meta WHERE id=1",null).use{c->
+@@ -173,7 +176,9 @@
+             ?:throw IllegalStateException("OWNED_RECORD_NOT_FOUND")
+         if(source.second!=moduleId)throw SecurityException("EDIT_OWNER_MISMATCH")
+         val prepared=GfV3TrustedJournalEdit.prepare(intent,JSONObject(source.first),moduleId,profile.first,profile.second,mealRecalculator)
+-        return writer.apply(moduleId,prepared.domain,prepared.recordId,prepared.correctionId,prepared.idempotencyKey,
+-            prepared.expectedRevision,prepared.expectedVersion,prepared.changes,prepared.reason,"OWNER_MANUAL")
++        return GfV3RestoreFence.requireCurrent(epoch) {
++            writer.apply(moduleId,prepared.domain,prepared.recordId,prepared.correctionId,prepared.idempotencyKey,
++                prepared.expectedRevision,prepared.expectedVersion,prepared.changes,prepared.reason,"OWNER_MANUAL")
++        }
+     }
+ }
