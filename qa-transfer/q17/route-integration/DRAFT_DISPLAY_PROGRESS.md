@@ -23,3 +23,10 @@
 6. Android instrumentation verifies actual route, reload and failure behavior, not just detached input; package checks and final regressions remain separate gates.
 
 These six checks are a proposed slice-level acceptance inventory, not a replacement for the existing official ten-stage plan or an assertion of six completed tests. Preserve approved layout and source reference; do not merge to main or claim clinical readiness.
+
+## Native-to-WebView QA checkpoint
+
+- Retry 47111197664 / job 144276048189 completed successfully, including ordinary APK and test APK build, focused emulator test and known-marker package check; applies to the tested commit, not all Q17.
+- Added prepare_plate_webview.py (84b71192985a2ae598f86f7f8f72d7a2005b3611) and dedicated workflow (e0e3352f7bd2b7ed68be71f8e25db15f5447bc44). Test reads actual native Q04 draft envelope, loads two packaged scripts in an isolated Android WebView, checks the millilitre quantity, unresolved references, text-only rendering, rejection/clearing on invalid permission flags, and unchanged revision/event counts. The test HTML exists in instrumentation only; no route registration, no new grants or treatment calculations. Run 47118806492 observed IN_PROGRESS, no PASS claimed.
+- Proposed stage 7 technical working rubric (equal evidence gates, separate from official module score): Q04 handoff, authorized Q13 read, composed context, native catalog metadata, envelope validation = five evidenced gates; native-to-WebView rendering and actual production route/context binding remain open. 5/7 = 71.4% by this working rubric only; official Q17 score remains 5/10. Stage 8 full UI/Android matrix remains distinct.
+- Independent next task: inspect restored exact MainActivity/GfV3Bridge and existing Q04 navigation, identify safe route-scoped transport and lifecycle hooks before production binding. Preserve approved design, prevent stale presentation, no global new JS writer, no synthetic screen in application. No accepted shared baseline issued for Q18–Q22.
