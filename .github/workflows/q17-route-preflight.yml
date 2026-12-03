@@ -1,0 +1,29 @@
+name: Q17 accepted source recovery preflight
+on:
+  push:
+    branches: [qa/v3-q17-route-integration]
+    paths:
+      - 'qa-transfer/q17/route-integration/restore.py'
+      - '.github/workflows/q17-route-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Restore and verify accepted source only
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
+          git rev-parse HEAD > evidence/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: q17-route-preflight
+          path: evidence/
+          if-no-files-found: error
