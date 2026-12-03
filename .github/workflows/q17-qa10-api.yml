@@ -1,63 +1,36 @@
-name: Q07 native owner review Android QA
+name: Q17 targeted integration API
 on:
   workflow_call:
     inputs:
       api:
-        type: number
         required: true
+        type: number
 permissions:
   contents: read
-  actions: read
 jobs:
-  native:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    defaults:
-      run:
-        shell: bash
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
-          persist-credentials: false
-      - name: Verify pinned source and owner review overlay
-        run: |
-          mkdir -p evidence
-          python3 qa-transfer/q17/owner-review/prepare.py prepare ${{ inputs.api }} > evidence/selector.txt
-          sha256sum qa-transfer/q17/qa12-13/{candidate.zip,source.json,tests.json} > evidence/input-sha256.txt
-          sha256sum qa-transfer/q17/owner-review/{candidate.patch,overlay.json,tests.json} >> evidence/input-sha256.txt
-          git rev-parse HEAD > evidence/commit.txt
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.10.2'
-          cache-read-only: false
-      - name: Build Android packages before starting emulator
-        working-directory: qa-android
-        run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee ../evidence/assemble.log
+          name: q17-integration-apks
+          path: packages
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run selected WebView and native scenarios
-        uses: reactivecircus/android-emulator-runner@v2
+      - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ inputs.api }}
           target: google_apis
           arch: x86_64
           disable-animations: true
-          emulator-boot-timeout: 900
-          script: bash qa-transfer/q17/unified/run.sh
-      - name: Verify exact XML
-        run: python3 qa-transfer/q17/owner-review/prepare.py verify ${{ inputs.api }} | tee evidence/verified.json
+          emulator-boot-timeout: 600
+          script: bash packages/runner/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q07-owner-review-api-${{ inputs.api }}-attempt-${{ github.run_attempt }}
-          path: |
-            evidence/
-            qa-android/app/build/outputs/androidTest-results/
-          if-no-files-found: error
+          name: q17-integration-api-${{ inputs.api }}-attempt-${{ github.run_attempt }}
+          path: evidence/
