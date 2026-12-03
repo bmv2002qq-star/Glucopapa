@@ -1,4 +1,4 @@
-name: Q17 isolated native edit restore fix
+name: Q17 isolated Android regression 65 x 4
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -8,9 +8,9 @@ on:
 permissions:
   contents: read
 jobs:
-  focused-api31:
+  serial-api-matrix:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,12 +22,33 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "28b5e78b7fb593318b0d83a305ee8be3e71fe460"
+          test "$(git rev-parse HEAD^)" = "7dfa0dbe4857e8dbb988c20f1d77b19540cdd613"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           echo 'e3b30de801dd24ec389cb0aa9c49bc8cc404b3bed5b02516e94fda1aa05796a8  qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3TrustedJournalEdit.kt' | sha256sum -c | tee evidence/patch-verification.txt
           git rev-parse HEAD > evidence/commit.txt
+          python3 - <<'PY'
+          import json,re
+          from pathlib import Path
+          selector=Path("qa-transfer/q17/integration/tests.json")
+          focus=json.loads(selector.read_text())
+          q03="org.glukopapa.v3.m00.Q03AndroidReadOnlyTest"
+          q04="org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest"
+          workflows=Path(".github/workflows")
+          def ids(name):
+              return re.search(r'selector="([^"]+)"',(workflows/name).read_text()).group(1).split(",")
+          timeline=ids("q17-ret017-time-exact-matrix.yml")
+          consumer=ids("q17-ret017-time-consumer-regression.yml")
+          assert len(timeline)==37 and len(consumer)==20 and list(focus)==[q04] and len(focus[q04])==3
+          tests=timeline+consumer+[q03+"#"+x for x in ["ret017Q03ContradictoryMealIsNotCounted","ret017ActualJournalContradictionHasNoConfirmedLabelOrTotals"]]+[q04+"#"+x for x in ["ret017StringConfirmationMustNotCreateMealFact","ret017StringConfirmationCannotAuthorizeCorrection","ret017StringConfirmationCannotAuthorizeJournalEditPreparation"]+focus[q04]]
+          assert len(tests)==len(set(tests))==65
+          grouped={}
+          for t in tests:
+              c,m=t.split("#"); grouped.setdefault(c,[]).append(m)
+          selector.write_text(json.dumps(grouped))
+          Path("evidence/selector.json").write_text(json.dumps(tests,indent=2))
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -53,7 +74,10 @@ jobs:
           set -euo pipefail
           [[ "$(adb get-serialno)" == emulator-* ]]
           [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
-          [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == 31 ]]
+          api="${1:?API required}"
+          [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == "$api" ]]
+          mkdir -p "evidence/api-$api"
+          rm -f "evidence/api-$api/verified.tmp"
           runner=qa-transfer/q17/integration
           selector=$(python3 -c 'import json; d=json.load(open("qa-transfer/q17/integration/tests.json")); print(",".join(c+"#"+m for c,ms in d.items() for m in ms))')
           mapfile -t apps < <(find qa-android/app/build/outputs/apk/debug -name '*.apk' -type f)
@@ -61,25 +85,75 @@ jobs:
           [[ ${#apps[@]} == 1 && ${#tests[@]} == 1 ]]
           adb install "${apps[0]}"
           adb install "${tests[0]}"
-          adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee evidence/ordinary.log
-          python3 "$runner/verify_instrument.py" evidence/ordinary.log ordinary | tee evidence/verified.json
+          adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "evidence/api-$api/ordinary.log"
+          python3 "$runner/verify_instrument.py" "evidence/api-$api/ordinary.log" ordinary | tee "evidence/api-$api/verified.tmp"
+          mv "evidence/api-$api/verified.tmp" "evidence/api-$api/verified.json"
           SH
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
+      - name: Android API 31 regression
+        id: api31
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 31
           target: google_apis
           arch: x86_64
           disable-animations: true
           emulator-boot-timeout: 600
-          script: bash /tmp/q17-ret017-edit-context-audit.sh
+          script: bash /tmp/q17-ret017-edit-context-audit.sh 31
+      - name: Android API 34 regression
+        id: api34
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: bash /tmp/q17-ret017-edit-context-audit.sh 34
+      - name: Android API 35 regression
+        id: api35
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: bash /tmp/q17-ret017-edit-context-audit.sh 35
+      - name: Android API 36 regression
+        id: api36
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: bash /tmp/q17-ret017-edit-context-audit.sh 36
+      - name: Require all Android runs to pass
+        env:
+          API31: ${{ steps.api31.outcome }}
+          API34: ${{ steps.api34.outcome }}
+          API35: ${{ steps.api35.outcome }}
+          API36: ${{ steps.api36.outcome }}
+        run: |
+          set -euo pipefail
+          for api in 31 34 35 36; do
+            outcome="API$api"
+            [[ "${!outcome}" == success ]]
+            test -s "evidence/api-$api/verified.json"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-edit-context-fixed-api31
+          name: q17-android-regression-65x4
           path: evidence/
           if-no-files-found: error
