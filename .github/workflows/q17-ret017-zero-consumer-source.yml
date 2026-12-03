@@ -1,0 +1,87 @@
+name: Q17 RET-017 zero consumption contract source audit
+on:
+  push:
+    branches: [qa/v3-q17-route-integration]
+    paths: ['.github/workflows/q17-ret017-zero-consumer-source.yml']
+permissions:
+  contents: read
+jobs:
+  source-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 99b19996a2c3daf934645fcbe690ac428d8adb74
+          persist-credentials: false
+      - name: Reconstruct exact tested source, no build or device
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/commit.txt
+          python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restore.json
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          root=pathlib.Path("qa-android")
+          files={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob("*") if p.is_file()}
+          pathlib.Path("evidence/baseline-manifest.json").write_text(json.dumps(files,sort_keys=True,indent=2))
+          PY
+          python3 qa-transfer/q17/route-integration/prepare_ret017_context_guard_candidate.py | tee evidence/overlay.json
+      - name: Export native contracts and exact regression sources
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib,hashlib,json,shutil
+          root=pathlib.Path("qa-android")
+          out=pathlib.Path("evidence/source")
+          main=root/"app/src/main/java/org/glukopapa/v3/m00"
+          test=root/"app/src/androidTest/java/org/glukopapa/v3/m00"
+          required=["GfV3Q04MealFacts.kt","GfV3Q04NutritionDrafts.kt","GfV3Q17FactLinks.kt","GfV3Q17ReadContext.kt","GfV3Q17DraftDisplayInput.kt","GfV3Q17PlateActivity.kt","GfV3Storage.kt","GfV3NativeModuleGateway.kt","GfV3PlateContract.kt","MainActivity.kt"]
+          selected=[main/n for n in required]
+          selected += [main/n for n in ["GfV3DomainWriter.kt","GfV3NativeWriter.kt","GfV3RestoreFence.kt","GfV3EncryptedSnapshot.kt","GfV3DbHelper.kt"] if (main/n).is_file()]
+          selected += [test/n for n in ["Q04NativeDraftsInstrumentedTest.kt","Q17FactLinkInstrumentedTest.kt","Q04WebViewSmokeInstrumentedTest.kt"]]
+          required_extra={"GfV3DomainWriter.kt","GfV3NativeWriter.kt","GfV3RestoreFence.kt","GfV3EncryptedSnapshot.kt"}
+          assert required_extra <= {p.name for p in selected}
+          needles=["actualPlate","GfV3PlateContract.validate","mealSessions","MEAL_LINK","CONFIRMED_ACTUAL"]
+          for p in main.glob("*.kt"):
+              if any(n in p.name for n in ["Q13","Q14Meal","Q16CanonicalMeal","Q16RecordedCob","CorrectionWriter","Q07RecordedContext","Q08History","Q10Evidence","Q17FactLinks","BackupCodec","TrustedJournalEdit"]) and p not in selected:
+                  selected.append(p)
+          for p in (root/"app/src/main/assets").rglob("*.js"):
+              if "actualPlate" in p.read_text() or "normalized_facts" in p.name:
+                  selected.append(p)
+          selected += list(test.glob("Q03*Test.kt"))
+          selected += list(test.glob("Q13*Test.kt"))
+          selected += list(test.glob("Q14Meal*Test.kt"))
+          selected += list(test.glob("Q16History*Test.kt"))
+          selected=list(dict.fromkeys(selected))
+          hits=[]
+          for p in root.rglob("*.kt"):
+              for i,line in enumerate(p.read_text().splitlines(),1):
+                  if any(n in line for n in needles):
+                      hits.append({"file":p.relative_to(root).as_posix(),"line":i,"text":line.strip()})
+          pathlib.Path("evidence/call-sites.json").write_text(json.dumps(hits,ensure_ascii=False,indent=2))
+          selected += list((root/"app/src/main/assets/db").glob("*grant*.json"))
+          selected += list((root/"app/src/main/assets/db").glob("*catalog*.json"))
+          assert all(p.is_file() for p in selected),[str(p) for p in selected if not p.is_file()]
+          hashes={}
+          for p in selected:
+              name=p.relative_to(root).as_posix()
+              dest=out/name
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(p,dest)
+              hashes[name]=hashlib.sha256(dest.read_bytes()).hexdigest()
+          activity=main/"GfV3Q17PlateActivity.kt"
+          assert hashes[activity.relative_to(root).as_posix()]=="bf8e0a99c45b42866beec0dae35e9b9fc7e125ddbaa1565b03356102aac3f322"
+          old=json.loads(pathlib.Path("evidence/baseline-manifest.json").read_text())
+          current={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob("*") if p.is_file()}
+          changes={k:{"before":old.get(k),"after":current.get(k)} for k in sorted(set(old)|set(current)) if old.get(k)!=current.get(k)}
+          pathlib.Path("evidence/source-sha256.json").write_text(json.dumps(hashes,sort_keys=True,indent=2))
+          pathlib.Path("evidence/overlay-diff.json").write_text(json.dumps(changes,sort_keys=True,indent=2))
+          print(json.dumps({"sourceFiles":len(hashes),"changedPaths":len(changes),"androidTestsRun":0,"status":"SOURCE_EXPORT_ONLY"},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: q17-ret017-zero-consumer-source
+          path: evidence/
+          if-no-files-found: error
