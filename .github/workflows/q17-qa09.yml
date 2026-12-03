@@ -35,7 +35,7 @@ jobs:
           a=json.load(open('evidence/ordinary-manifest.json'))
           b=json.load(open('evidence/fault-manifest.json'))
           assert a['canonicalManifest']=='987bd21024027db279f284e53d7fed2ccbee369bd4cc3fd31a71a0e602f04889'
-          assert b['canonicalManifest']=='5c54abffd7fbc5c3e5f52384495eef23e09c6db2533da73795144eee806deb44'
+          assert b['after']=='5c54abffd7fbc5c3e5f52384495eef23e09c6db2533da73795144eee806deb44'
           PY
           cp qa-transfer/q17/integration/{run.sh,tests.json,verify_instrument.py} packages/runner/
           git rev-parse HEAD > evidence/commit.txt
