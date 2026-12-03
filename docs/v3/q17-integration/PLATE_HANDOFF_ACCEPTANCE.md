@@ -1,0 +1,11 @@
+# Q17 — приёмка нативной передачи черновика Q04
+- Overlay: 56a7ac56c136be4a5fdfcf60a3062b8fa9cae204.
+- CI: https://github.com/bmv2002qq-star/Glucopapa/actions/runs/47096809149, job 144219845750.
+- API31: 1/1, q17NativeDraftHandoffPreservesSourceAndRejectsStaleContext; BUILD SUCCESSFUL, OK (1 test), verifier passed 1.
+- Main SHA-256: dacacd8ee1a08ebae4d37b701e0fc9556bbf4fa19df9e7d149835d3cb1eb0c69.
+- Test SHA-256: 99a732c7e44895c57a0dd0381961bfccbd8f9184eb7b023a06cc89a3984a3d69.
+- Package check: 74 entries, 3 dex files, knownQaLeakFindings=[], PASS_KNOWN_MARKERS_ONLY. Not evidence of complete production cleanup.
+- Artifact 15713483730, upload archive SHA-256 dcaa270db3f0077aac4f803d045283a5123c5135b43c52de1d3530a2d23f8673.
+- Scope: native read-only source handoff preserves draft, rejects stale revision, no meal events or writes from read. No browser route, numerical analysis, real CGM or production activation.
+- Retain original UI reference. Do not add diagnostic UI. Next technical boundary: a single ordinary navigation entry to existing approved interface, with unverified draft remaining a draft. No simulated medical values. Existing permissions and native owner checks must remain intact.
+- No repeated regression in this step. API34/35/36 and end-to-end route not accepted. Official Q17 5/10.
