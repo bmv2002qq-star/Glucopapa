@@ -91,6 +91,6 @@ internal class GfV3Q17CatalogReader(private val assets: AssetManager) {
     private companion object {
         const val MARKER="<script id=\"foodsData\" type=\"application/json\">"
         val FIELDS=setOf("id","name","unit","basis","nutritionStatus")
-        val ID=Regex("[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}")
+        val ID=Regex("[A-Za-z0-9:_.-]{3,128}")
     }
 }
