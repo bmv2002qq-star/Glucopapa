@@ -70,6 +70,6 @@ new='''            assertTrue("Native profile must actually be absent",storage.r
             assertTrue(storage.readShellStamp().isNull("profileId"))'''
 assert old.count(anchor)==1
 test.write_text(old.replace(anchor,new,1))
-method="q17ActualPlatePauseResumeReadsFreshDraftAndClearsMissingProfile"
-(repo/"qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest":[method]}))
-print(json.dumps({"scope":"current attached native cover with authoritative missing-profile evidence and sustained concealment","appActivitySha256":digest(activity),"testSha256":digest(test),"selected":[method]}))
+methods=["q17ActualQ04RouteDisplaysAndRefreshesNativeDraft","q17ActualPlatePauseResumeReadsFreshDraftAndClearsMissingProfile","q17ActualPlateReadsRestoredDraftWithoutReplayingWrites","q17ActualPlateWebViewDeniesExternalNavigationAndStorage"]
+(repo/"qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest":methods}))
+print(json.dumps({"scope":"current attached native cover with authoritative missing-profile evidence and sustained concealment","appActivitySha256":digest(activity),"testSha256":digest(test),"selected":methods}))
