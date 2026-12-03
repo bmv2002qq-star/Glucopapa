@@ -7,15 +7,21 @@ on:
         required: true
 permissions:
   contents: read
+  actions: read
 jobs:
   emulator:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: q17-completed-snapshot-apks
           path: packages
+          run-id: 47081784197
+          github-token: ${{ github.token }}
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -28,19 +34,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-boot-timeout: 600
-          script: |
-            set -euo pipefail
-            [[ "$(adb get-serialno)" == emulator-* ]]
-            [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
-            mkdir -p evidence
-            (cd packages; sha256sum -c SHA256SUMS)
-            cp packages/SHA256SUMS evidence/apk-sha256.txt
-            adb shell getprop ro.build.version.sdk | tr -d '\r' > evidence/api.txt
-            selector=$(python3 -c 'import json; d=json.load(open("packages/runner/tests.json")); print(",".join(c+"#"+m for c,ms in d.items() for m in ms))')
-            adb install packages/app.apk
-            adb install packages/test.apk
-            adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee evidence/ordinary.log
-            python3 packages/runner/verify_instrument.py evidence/ordinary.log ordinary | tee evidence/ordinary-verified.json
+          script: bash qa-transfer/q17/completed-snapshot/run-reuse.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
