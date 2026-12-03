@@ -2,6 +2,8 @@
 """Packaging check for the ordinary application APK, run on the next necessary build.
 Do not pass the separate instrumentation APK. This is not a clinical release gate.
 """
+import hashlib
+import tempfile
 import json
 import re
 import sys
@@ -31,7 +33,53 @@ FORBIDDEN_DEX = (
     b"Lorg/glukopapa/v3/m00/Q17FactLinkInstrumentedTest;",
 )
 
+REFERENCE_SHA256 = "87f07c0df2e6e7a4c17c80cadaa61385b39df5950ec27a2cc90d493c5e557174"
+REFERENCE_MARKERS = (
+    b"localStorage.setItem(KEY+'_quarantine',raw)",
+    b"localStorage.setItem(KEY,JSON.stringify(s))",
+    b'id="testControls"',
+)
+
+def reference_findings(archive):
+    """Catch a renamed exact reference and the known synthetic script fingerprint."""
+    findings = []
+    for name in archive.namelist():
+        if not name.startswith("assets/") or name.endswith("/"):
+            continue
+        data = archive.read(name)
+        if hashlib.sha256(data).hexdigest() == REFERENCE_SHA256:
+            findings.append(name + ":Q17_REFERENCE_SHA256")
+        elif all(marker in data for marker in REFERENCE_MARKERS):
+            findings.append(name + ":Q17_SYNTHETIC_FINGERPRINT")
+    return findings
+
+def self_test():
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "fixture.zip"
+        with ZipFile(path, "w") as archive:
+            archive.writestr("assets/renamed.bin", b"\n".join(REFERENCE_MARKERS))
+            archive.writestr("assets/ordinary.html", REFERENCE_MARKERS[0])
+            archive.writestr("test-only/source.html", b"\n".join(REFERENCE_MARKERS))
+        with ZipFile(path) as archive:
+            actual = reference_findings(archive)
+        if actual != ["assets/renamed.bin:Q17_SYNTHETIC_FINGERPRINT"]:
+            raise RuntimeError("unexpected self-test result: " + repr(actual))
+        reference = Path(__file__).resolve().parent / "reference/Q17-GFMealCalc-v0.3.8.html"
+        raw = reference.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != REFERENCE_SHA256:
+            raise RuntimeError("approved reference checksum mismatch")
+        with ZipFile(path, "w") as archive:
+            archive.writestr("assets/renamed-reference.dat", raw)
+        with ZipFile(path) as archive:
+            actual = reference_findings(archive)
+        if actual != ["assets/renamed-reference.dat:Q17_REFERENCE_SHA256"]:
+            raise RuntimeError("reference self-test failed: " + repr(actual))
+    print(json.dumps({"status": "PASS", "scenarios": 4}))
+
 def main():
+    if sys.argv[1:] == ["--self-test"]:
+        self_test()
+        return
     if len(sys.argv) != 2:
         raise SystemExit("usage: verify_package.py ordinary-app.apk")
     apk = Path(sys.argv[1])
@@ -45,6 +93,7 @@ def main():
                     or Path(n).name.lower() in FORBIDDEN_NAMES
                     or n.endswith((".orig", ".bak"))
                     or n.startswith(("assets/qa-transfer/", "assets/androidTest/"))]
+        findings.extend(reference_findings(archive))
         dex_files = [n for n in names if re.fullmatch(r"classes(?:[0-9]+)?\.dex", n)]
         for dex in dex_files:
             data = archive.read(dex)
