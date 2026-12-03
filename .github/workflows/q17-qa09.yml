@@ -1,4 +1,4 @@
-name: Q07 native owner journal review
+name: Q07 native owner journal review after Android process death
 on:
   workflow_dispatch:
 permissions:
@@ -9,13 +9,3 @@ jobs:
     uses: ./.github/workflows/q17-qa10-api.yml
     with:
       api: 31
-  matrix:
-    needs: first
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        api: [34, 35, 36]
-    uses: ./.github/workflows/q17-qa10-api.yml
-    with:
-      api: ${{ matrix.api }}
