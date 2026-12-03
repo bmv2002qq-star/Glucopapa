@@ -1,10 +1,10 @@
 {
-  "patchSha256": "f710e9eeff095e70cb138320e39e319c36142dc1ff2eb67db7e4ecdbc42e57e7",
+  "patchSha256": "09b820ad2eec7a42c47ffab2156321cb27442e305f4d8d84cbac5f0991d6d6ba",
   "files": {
     "app/src/androidTest/java/org/glukopapa/v3/m00/Q07OwnerReviewInstrumentedTest.kt": "ffe89d9999b1ce412024ec62e23a7f7d97cec35cc8be78c3f57a1e7a48d0db80",
     "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07Bridge.kt": "4d50953190d3009622606f72a895ee894a404cf924ec1bafd06e2a925968b5cd",
     "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07OwnerQueue.kt": "bff0e142cf5570424d3d0bfa08c3469f27645a3c9bbc54292f49a529b72b4670",
-    "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07OwnerReview.kt": "8e687114eee8a236d6e070ddbe82ab2fd9b78812bad5c75b31f64fa863e54f05",
+    "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07OwnerReview.kt": "75d558e9901fb26996792bdd64e2f58af557219f239ae7fbb33eaa1b39498213",
     "app/src/main/java/org/glukopapa/v3/m00/GfV3Q07RecoveryReservation.kt": "0dafe3ca1297469929d5020dba6b586b9233616afef7b6f46e18f00db1c584cf",
     "app/src/main/java/org/glukopapa/v3/m00/GfV3Storage.kt": "a12110ad9622ec07ba903442d6c8f2a8d90aaeae706d34bd97ecf6f149ea8591",
     "app/src/main/java/org/glukopapa/v3/m00/MainActivity.kt": "b789bc62bc6bd013f77bcea0beb69416f933d123131124089df95ff64a5897dd"

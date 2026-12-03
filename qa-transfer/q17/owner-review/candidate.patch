@@ -471,7 +471,7 @@
 +                // If removal fails, the committed audit lets the next review resume without another audit row.
 +                if (approved) {
 +                    if (review.state=="UNKNOWN") checkpointAudit()
-+                    removeMarker()
++                    removeMarker(checkNotNull(review.profileScope))
 +                }
 +                approved
 +            }
