@@ -1,0 +1,90 @@
+name: Q17 RET-017 native confirmation type audit
+on:
+  push:
+    branches: [qa/v3-q17-route-integration]
+    paths:
+      - '.github/workflows/q17-ret017-strict-confirmation-audit.yml'
+      - 'qa-transfer/q17/route-integration/prepare_ret017_strict_confirmation_audit.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused-api31:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact native boundaries and five Boolean controls
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
+          python3 qa-transfer/q17/route-integration/prepare_ret017_strict_confirmation_audit.py | tee evidence/overlay.json
+          git rev-parse HEAD > evidence/commit.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Build ordinary QA APK and test APK once
+        working-directory: qa-android
+        run: |
+          set -euo pipefail
+          gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee ../evidence/assemble.log
+          find app/build/outputs/apk -name '*.apk' -type f -exec sha256sum {} + > ../evidence/apk-sha256.txt
+      - name: Check application APK for known test-only contamination
+        run: |
+          set -euo pipefail
+          mapfile -t apps < <(find qa-android/app/build/outputs/apk/debug -name '*.apk' -type f)
+          [[ ${#apps[@]} == 1 ]]
+          python3 qa-transfer/q17/route-integration/verify_package.py "${apps[0]}" | tee evidence/package.json
+      - name: Prepare exact test selector
+        run: |
+          cat > /tmp/q17-ret017-strict-confirmation-audit.sh <<'SH'
+          set -euo pipefail
+          [[ "$(adb get-serialno)" == emulator-* ]]
+          [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
+          [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == 31 ]]
+          runner=qa-transfer/q17/integration
+          selector=$(python3 -c 'import json; d=json.load(open("qa-transfer/q17/integration/tests.json")); print(",".join(c+"#"+m for c,ms in d.items() for m in ms))')
+          mapfile -t apps < <(find qa-android/app/build/outputs/apk/debug -name '*.apk' -type f)
+          mapfile -t tests < <(find qa-android/app/build/outputs/apk/androidTest/debug -name '*.apk' -type f)
+          [[ ${#apps[@]} == 1 && ${#tests[@]} == 1 ]]
+          adb install "${apps[0]}"
+          adb install "${tests[0]}"
+          adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee evidence/ordinary.log
+          python3 "$runner/verify_instrument.py" evidence/ordinary.log ordinary | tee evidence/verified.json
+          SH
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: bash /tmp/q17-ret017-strict-confirmation-audit.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: q17-ret017-strict-confirmation-api31
+          path: evidence/
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: q17-ret017-strict-confirmation-qa-apks
+          path: |
+            qa-android/app/build/outputs/apk/**/*.apk
+            evidence/apk-sha256.txt
+            evidence/commit.txt
+          if-no-files-found: error
