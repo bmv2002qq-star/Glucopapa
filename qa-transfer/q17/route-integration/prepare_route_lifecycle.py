@@ -45,7 +45,13 @@ addition=r'''
         val latch=java.util.concurrent.CountDownLatch(1)
         val out=java.util.concurrent.atomic.AtomicReference<String>()
         instr.runOnMainSync{w.evaluateJavascript(js){v->out.set(v);latch.countDown()}}
-        assertTrue("Q17 JS timeout",latch.await(10,java.util.concurrent.TimeUnit.SECONDS))
+        if(!latch.await(10,java.util.concurrent.TimeUnit.SECONDS)){
+            val main=android.os.Looper.getMainLooper().thread
+            val trace=main.stackTrace.joinToString("\n")
+            val dump=runCatching{instr.uiAutomation.executeShellCommand("logcat -d -t 300").use{fd->java.io.FileInputStream(fd.fileDescriptor).bufferedReader().use{it.readText()}}}.getOrDefault("unavailable")
+            android.util.Log.e("Q17_ROUTE_QA","JS callback timeout; main="+main.state+"\n"+trace+"\n"+dump.takeLast(12000))
+            fail("Q17 JS timeout; main="+main.state+"; "+trace.take(1500))
+        }
         return out.get()
     }
     private fun q17RouteWait(w:android.webkit.WebView,condition:String){
@@ -75,7 +81,7 @@ addition=r'''
             assertEquals(changed,storage.revision())
             // Test-only loss of profile; not an application profile mutation API.
             GfV3RestoreFence.restore{
-                helper.writableDatabase.execSQL("UPDATE v3_meta SET profile_id=NULL WHERE id=1")
+                helper.writableDatabase.execSQL("UPDATE v3_meta SET profile_id=NULL, timezone=NULL WHERE id=1")
             }
             q17RouteWait(second,"document.getElementById('readStatus').textContent==='Данные недоступны' && document.getElementById('plannedFoods').textContent.trim()===''")
             assertEquals(changed,storage.revision())
@@ -100,6 +106,10 @@ addition=r'''
                 val restored=snapshot.restoreEncrypted(envelope,pass,current)
                 assertEquals(savedRevision,restored.revision)
                 assertTrue(storage.readShellStamp().getLong("restoreEpoch")>epoch)
+                assertEquals(androidx.lifecycle.Lifecycle.State.RESUMED,s.state)
+                assertSame("Restoration must not silently replace the active WebView",w,q17RouteWeb(s))
+                val restoredDraft=GfV3Q17ReadContext(storage,GfV3Q04NutritionDrafts(helper)).readDraft()
+                assertEquals("QA backup plate",restoredDraft.getJSONArray("plate").getJSONObject(0).getString("name"))
                 q17RouteHas(w,"QA backup plate")
                 assertEquals("false",q17RouteEval(w,"document.getElementById('plannedFoods').textContent.includes('QA changed plate')"))
                 assertEquals(savedRevision,storage.revision())
@@ -138,5 +148,5 @@ methods=["q17ActualPlatePauseResumeReadsFreshDraftAndClearsMissingProfile",
 assert old.rstrip().endswith("}") and all(m not in old for m in methods)
 test.write_text(old.rstrip()[:-1]+addition+"\n}\n")
 (repo/"qa-transfer/q17/integration/tests.json").write_text(json.dumps({
-"org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest":methods}))
-print(json.dumps({"scope":"new lifecycle/restore/isolation tests only","verifiedBaseline":expected,"newTests":methods,"testSha256":digest(test),"productionFilesChanged":0}))
+"org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest":methods[:2]}))
+print(json.dumps({"scope":"new lifecycle/restore/isolation tests only","verifiedBaseline":expected,"newTests":methods,"selectedRetryTests":methods[:2],"testSha256":digest(test),"productionFilesChanged":0}))
