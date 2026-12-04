@@ -1,4 +1,4 @@
-name: Q17 SQLite-008 Android 12 diagnostic
+name: Q17 SQLite-008 Android 12 fixture isolation
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -8,9 +8,9 @@ on:
 permissions:
   contents: read
 jobs:
-  api31-diagnostic:
+  api31-isolation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "f5b945c85815c4ad5c7cca145ba2350dd6f08555"
+          test "$(git rev-parse HEAD^)" = "0d2ae549dc205446d055b9d33f63df5485af7ff8"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -68,7 +68,80 @@ jobs:
           mapfile -t apps < <(find qa-android/app/build/outputs/apk/debug -name '*.apk' -type f)
           [[ ${#apps[@]} == 1 ]]
           python3 qa-transfer/q17/route-integration/verify_package.py "${apps[0]}" | tee evidence/package.json
-      - name: Prepare one-APK-pair batch vs clean-process comparator
+      - name: Build isolated androidTest variant only
+        run: |
+          set -euo pipefail
+          mkdir -p variant-apks
+          mapfile -t apps < <(find qa-android/app/build/outputs/apk/debug -name '*.apk' -type f)
+          mapfile -t tests < <(find qa-android/app/build/outputs/apk/androidTest/debug -name '*.apk' -type f)
+          [[ ${#apps[@]} == 1 && ${#tests[@]} == 1 ]]
+          cp "${apps[0]}" variant-apks/app.apk
+          cp "${tests[0]}" variant-apks/original-test.apk
+          echo '1e69d66a8a58e3f266fbcdbcb3f9eef477ff2b358668be407b1fddc771fec11c  qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q13CgmEvidenceInstrumentedTest.kt' | sha256sum -c
+          echo '3dc89e09aa3847098fe1f48de2d0eb4503752680042f44b3a0ca01fe5db23130  qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q17FactLinkInstrumentedTest.kt' | sha256sum -c
+          python3 - <<'PY' | tee evidence/fixture-source.txt
+          from pathlib import Path
+          from hashlib import sha256
+          root=Path('qa-android/app/src/androidTest/java/org/glukopapa/v3/m00')
+          def one(s,a,b):
+              assert s.count(a)==1,a
+              return s.replace(a,b,1)
+          wrapper='''
+          internal class Q17Sqlite008FixtureContext(base: android.content.Context) : android.content.ContextWrapper(base) {
+              private val isolated = "qa-sqlite008-${java.util.UUID.randomUUID()}.db"
+              private fun mapped(name: String) = if (name == "glukopapa_v3.db") isolated else name
+              override fun getDatabasePath(name: String): java.io.File = super.getDatabasePath(mapped(name))
+              override fun deleteDatabase(name: String): Boolean = super.deleteDatabase(mapped(name))
+              fun verify(helper: GfDbHelper, caseName: String) {
+                  val actual = java.io.File(helper.writableDatabase.path).canonicalFile
+                  val expected = getDatabasePath("glukopapa_v3.db").canonicalFile
+                  check(actual == expected && actual.name == isolated) { "SQLITE008 fixture path mismatch: ${actual.name}" }
+                  android.util.Log.i("Q17_SQLITE008", "$caseName fixture=${actual.name}")
+              }
+          }
+          '''
+          for k in ('Q13CgmEvidenceInstrumentedTest','Q17FactLinkInstrumentedTest'):
+              p=root/(k+'.kt')
+              o=p.read_text()
+              header='class '+k+' {\n'
+              s=one(o,header,header+'    @get:org.junit.Rule val sqliteCase = org.junit.rules.TestName()\n    private var sqliteContext: Q17Sqlite008FixtureContext? = null\n')
+              if k.startswith('Q13'):
+                  s=one(s,'        ctx.deleteDatabase("glukopapa_v3.db");helper=GfDbHelper(ctx)','''        sqliteContext = if (sqliteCase.methodName == "q13NativeMissingTamperedAndForeignReceiptsNeverVerify") Q17Sqlite008FixtureContext(ctx) else null
+                  if (sqliteContext == null) ctx.deleteDatabase("glukopapa_v3.db")
+                  helper=GfDbHelper(sqliteContext ?: ctx)''')
+                  q='        storage.initializeProfile(profile,"UTC",storage.revision());accept(C.OWNER)'
+                  s=one(s,q,q+'\n        sqliteContext?.verify(helper, sqliteCase.methodName)')
+                  s=one(s,'    @After fun after(){helper.close();ctx.deleteDatabase("glukopapa_v3.db")}','''    @After fun after(){
+                  try { if (::helper.isInitialized) helper.close() }
+                  finally { (sqliteContext ?: ctx).deleteDatabase("glukopapa_v3.db") }
+              }''')
+                  s+=wrapper
+              else:
+                  s=one(s,'''    @Before fun prepare() {
+                  ctx.deleteDatabase("glukopapa_v3.db")
+                  openStorage()
+                  storage.initializeProfile("qa17-link-profile", "UTC", storage.revision())''','''    @Before fun prepare() {
+                  sqliteContext = if (sqliteCase.methodName == "wrongLinkAuditOwnerIsNotAcceptedByQ13") Q17Sqlite008FixtureContext(ctx) else null
+                  if (sqliteContext == null) ctx.deleteDatabase("glukopapa_v3.db")
+                  openStorage()
+                  storage.initializeProfile("qa17-link-profile", "UTC", storage.revision())
+                  sqliteContext?.verify(helper, sqliteCase.methodName)''')
+                  s=one(s,'    @After fun cleanup() {\n        helper.close()\n        ctx.deleteDatabase("glukopapa_v3.db")\n    }','''    @After fun cleanup() {
+                  try { if (::helper.isInitialized) helper.close() }
+                  finally { (sqliteContext ?: ctx).deleteDatabase("glukopapa_v3.db") }
+              }''')
+                  s=one(s,'    private fun openStorage() {\n        helper = GfDbHelper(ctx)','    private fun openStorage() {\n        helper = GfDbHelper(sqliteContext ?: ctx)')
+              p.write_text(s)
+              print(p,sha256(o.encode()).hexdigest(),sha256(s.encode()).hexdigest())
+          PY
+          echo '6ba0e23496958f30525f13d57e84412e27c94a1e6e83455ed7548ef2bb573dad  qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q13CgmEvidenceInstrumentedTest.kt' | sha256sum -c
+          echo '2acdb255ea59205b8de887091d728a89b26a2fd57c740e251c7f7290f9412847  qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q17FactLinkInstrumentedTest.kt' | sha256sum -c
+          (cd qa-android && gradle --no-daemon :app:assembleDebugAndroidTest 2>&1 | tee ../evidence/assemble-isolated-test.log)
+          cmp variant-apks/app.apk "${apps[0]}"
+          cp "${tests[0]}" variant-apks/isolated-test.apk
+          if cmp -s variant-apks/original-test.apk variant-apks/isolated-test.apk; then exit 1; fi
+          sha256sum variant-apks/*.apk > evidence/variant-sha256.txt
+      - name: Compare the two test APKs against one unchanged application APK
         run: |
           cat > /tmp/q17-sqlite008-diagnostic.sh <<'SH'
           set -euo pipefail
@@ -76,12 +149,9 @@ jobs:
           [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
           [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == 31 ]]
           mkdir -p evidence/sqlite008
-          mapfile -t apps < <(find qa-android/app/build/outputs/apk/debug -name '*.apk' -type f)
-          mapfile -t tests < <(find qa-android/app/build/outputs/apk/androidTest/debug -name '*.apk' -type f)
-          [[ ${#apps[@]} == 1 && ${#tests[@]} == 1 ]]
-          (cd qa-android && sha256sum -c ../evidence/apk-sha256.txt)
-          adb install "${apps[0]}"
-          adb install "${tests[0]}"
+          sha256sum -c evidence/variant-sha256.txt
+          adb install variant-apks/app.apk
+          adb install variant-apks/original-test.apk
           app=org.glukopapa.v3.m00.q06qa
           runner="$app.test/androidx.test.runner.AndroidJUnitRunner"
           a=org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest#wrongLinkAuditOwnerIsNotAcceptedByQ13
@@ -100,22 +170,23 @@ jobs:
             local pipe=("${PIPESTATUS[@]}")
             set -e
             printf '%s\n' "${pipe[0]}" > "evidence/sqlite008/$name.adb-exit.txt"
-            adb logcat -d -v threadtime SQLiteConnection:E SQLiteConnectionPool:E SQLiteDatabase:E TestRunner:I '*:S' > "evidence/sqlite008/$name.sqlite-filtered.log"
+            adb logcat -d -v threadtime SQLiteConnection:E SQLiteConnectionPool:E SQLiteDatabase:E TestRunner:I Q17_SQLITE008:I '*:S' > "evidence/sqlite008/$name.sqlite-filtered.log"
             date -u +%FT%TZ > "evidence/sqlite008/$name.completed.txt"
           }
-          run clean-q17 "$a"
-          run clean-q13 "$b"
-          run clean-both "$a,$b"
           p17=org.glukopapa.v3.m00.Q04WebViewSmokeInstrumentedTest#approvedNutritionHtmlUsesOnlyNativeDraftBridge
           p13=org.glukopapa.v3.m00.Q03AndroidReadOnlyTest#q03MissingProfileFailsClosedNoDemoRecords
-          run predecessor-q17 "$p17,$a"
-          run predecessor-q13 "$p13,$b"
-          run batch-65 "$all"
+          run original-predecessor-q17 "$p17,$a"
+          run original-predecessor-q13 "$p13,$b"
+          run original-batch-65 "$all"
+          adb install -r variant-apks/isolated-test.apk
+          run isolated-predecessor-q17 "$p17,$a"
+          run isolated-predecessor-q13 "$p13,$b"
+          run isolated-batch-65 "$all"
           python3 - <<'PY'
           import json,re
           from pathlib import Path
           root=Path("evidence/sqlite008")
-          scopes={"clean-q17":1,"clean-q13":1,"clean-both":2,"predecessor-q17":2,"predecessor-q13":2,"batch-65":65}
+          scopes={f"{variant}-{scope}":n for variant in ("original","isolated") for scope,n in (("predecessor-q17",2),("predecessor-q13",2),("batch-65",65))}
           out={}
           for name,wanted in scopes.items():
               body=(root/f"{name}.log").read_text()
@@ -134,9 +205,9 @@ jobs:
                       started.append(current)
                   if line.startswith("INSTRUMENTATION_STATUS_CODE: "): current=None
               assert len(started)==count,(name,"unexpected test starts",len(started))
-              out[name]={"tests":count,"failures":failures,"sqliteShortRead":bool(re.search(r"SQLITE_IOERR_SHORT_READ|code 522",body)),"orderedTestStarts":started}
+              out[name]={"tests":count,"failures":failures,"sqliteShortRead":bool(re.search(r"SQLITE_IOERR_SHORT_READ|code 522",body)),"orderedTestStarts":started,"fixtureMarkers":(root/f"{name}.sqlite-filtered.log").read_text().count("fixture=qa-sqlite008-")}
 
-          summary={"diagnosticOnly":True,"fullAcceptance":False,"oneApkPair":True,"runs":out}
+          summary={"diagnosticOnly":True,"fullAcceptance":False,"sameAppApk":True,"separateTestApks":True,"runs":out}
           (root/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
           print(json.dumps(summary,sort_keys=True))
           PY
@@ -158,6 +229,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-sqlite008-diagnostic-api31
+          name: q17-sqlite008-fixture-isolation-api31
           path: evidence/
           if-no-files-found: error
