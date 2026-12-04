@@ -1,4 +1,4 @@
-name: Q17 RET-017 native finish dialog instrumentation
+name: Q17 RET-017 disposable native record proof
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "bde3cd0ab90b9b979476d8a837aa47fda7ce7a55"
+          test "$(git rev-parse HEAD^)" = "2fac647b3770a4207d73b4c7bcb8cd06f3b4e005"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -412,6 +412,178 @@ jobs:
           Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
           print(json.dumps({"scope":"ANDROID_TEST_ONLY_DIALOG_NO_WRITE_OR_WEBVIEW_BINDING","dialogSourceSHA256":sha(g.encode()),"testSourceSHA256":sha(app.encode()),"selected":cases}))
           PY
+          python3 - <<'PY' | tee evidence/ret017-explicit-record-source.txt
+          import hashlib,json
+          from pathlib import Path
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          d=Path("qa-android/app/src/androidTest/java/org/glukopapa/v3/m00")
+          p=d/"Q17FinishRecordQaDialog.kt"
+          assert not p.exists()
+          g=r'''
+          package org.glukopapa.v3.m00
+
+          import android.app.Activity
+          import android.app.AlertDialog
+          import android.os.Looper
+          import java.time.Instant
+          import java.util.concurrent.Executor
+          import java.util.concurrent.atomic.AtomicBoolean
+          import org.json.JSONObject
+
+          /** Disposable AndroidTest harness only. It has no reference from the installed app. */
+          internal class Q17FinishRecordQaDialog(
+              private val storage:GfV3Storage,
+              private val gateway:GfV3NativeModuleGateway,
+              private val worker:Executor
+          ) {
+              data class Result(val status:String,val revision:Long?=null,val reason:String?=null)
+              class Prepared internal constructor(
+                  val draft:GfV3Storage.Q17AteAllDraft,val end:String,val eventId:String,val key:String,val display:String
+              ) { internal val shown=AtomicBoolean(false) }
+
+              private fun current(d:GfV3Storage.Q17AteAllDraft)=storage.prepareQ17AteAll(
+                  "GFNutrition",d.profileId,d.revision,d.inputRevision,d.restoreEpoch,d.sessionId)
+
+              fun stage(d:GfV3Storage.Q17AteAllDraft,end:String,cutoff:Instant,eventId:String,key:String):Prepared {
+                  require(GfV3WriteContract.validId(eventId)&&GfV3WriteContract.validId(key)){"QA_INVALID_ACTION_ID"}
+                  GfV3MealTimeContract.requireCompletion(d.startedAtUtc,d.startedAtUtc,end)
+                  require(!GfV3WriteContract.requireUtc(end).isAfter(cutoff)){"QA_FUTURE_END"}
+                  GfV3RestoreFence.requireCurrent(d.restoreEpoch){check(current(d)==d){"QA_STAGED_FACT_CHANGED"}}
+                  val items=JSONObject(d.canonicalActualPlateJson).getJSONArray("items")
+                  val rows=(0 until items.length()).joinToString("\n"){i->
+                      val item=items.getJSONObject(i)
+                      "${item.getString("name")} · ${item.get("amount")} ${item.getString("unit")}"
+                  }
+                  return Prepared(d,end,eventId,key,"Синтетическая запись в тестовую базу.\nВремя: $end\n\n$rows")
+              }
+
+              private fun submitFromPositiveButton(q:Prepared):Result=try {
+                  GfV3RestoreFence.requireCurrent(q.draft.restoreEpoch){
+                      val d=current(q.draft)
+                      check(d==q.draft){"QA_STAGED_FACT_CHANGED"}
+                      val facts=GfV3Q04MealFacts(gateway.bindInstalledAdapter("GFNutrition"))
+                      val saved=facts.confirmActual(d.sessionId,JSONObject(d.canonicalActualPlateJson),
+                          JSONObject(d.canonicalActualPlateJson),q.eventId,q.key,d.revision,true,d.startedAtUtc,q.end)
+                      Result(if(saved.getBoolean("created"))"CREATED" else "REPLAY",saved.getLong("revision"))
+                  }
+              } catch(e:Exception){Result("REJECTED",reason=e.message)}
+
+              fun show(activity:Activity,q:Prepared,onOutcome:(Result)->Unit):AlertDialog {
+                  check(Looper.myLooper()==Looper.getMainLooper()&&!activity.isFinishing&&!activity.isDestroyed)
+                  check(q.shown.compareAndSet(false,true)){"QA_ACTION_ALREADY_SHOWN"}
+                  val closed=AtomicBoolean(false)
+                  fun complete(write:Boolean) {
+                      if(!closed.compareAndSet(false,true))return
+                      worker.execute{onOutcome(if(write)submitFromPositiveButton(q) else Result("CANCELLED"))}
+                  }
+                  return AlertDialog.Builder(activity).setTitle("Завершить приём пищи").setMessage(q.display)
+                      .setPositiveButton("Подтвердить тестовую запись"){_,_->complete(true)}
+                      .setNegativeButton(android.R.string.cancel){_,_->complete(false)}
+                      .setOnCancelListener{complete(false)}.create().also{ d->
+                          d.setOnDismissListener{complete(false)}
+                          try {d.show()} catch(e:RuntimeException){complete(false);throw e}
+                      }
+              }
+          }
+          '''.lstrip("\n")
+          assert sha(g.encode())=="1ab6bb3a7cae3f2e558e7ceb6f85b7716de68393bd4de892dceb29f9df6982a5"
+          assert "JavascriptInterface" not in g and g.count("facts.confirmActual(")==1
+          assert g.count('gateway.bindInstalledAdapter("GFNutrition")')==1
+          p.write_text(g)
+          t=d/"Q04NativeDraftsInstrumentedTest.kt"
+          assert sha(t.read_bytes())=="69a50787fccd2dfd6ce763e1e8dd08755e32665ea1c12bb6ca1d44dfb0e5cef0"
+          base=t.read_text().rstrip()
+          m=r'''
+              @Test fun q17FinishExplicitNativeRecordCreatesExactlyOneSyntheticFact() {
+                  val storage=nativeStorage()
+                  val owner=acceptedMealFacts(storage)
+                  val gateway=GfV3NativeModuleGateway(storage,GfV3NativeWriter(helper),GfV3CorrectionWriter(helper),helper)
+                  val planned=confirmedMealPlate()
+                  val sid="qa-q17-record-native"
+                  val eventId="qa-q17-record-event"
+                  val key="qa-q17-record-action"
+                  helper.writableDatabase.execSQL("UPDATE v3_module_registry SET read_roles_json='[\"food\"]' WHERE module_id='GFNutrition'")
+                  val a=owner.plan(sid,planned,"qa-q17-record-plan",currentRevision(),mealTime).getLong("revision")
+                  val started=owner.start(sid,planned,"qa-q17-record-start",a,mealTime).getLong("revision")
+                  fun draft():GfV3Storage.Q17AteAllDraft {
+                      val m=helper.readableDatabase.rawQuery("SELECT profile_id,revision,input_revision FROM v3_meta WHERE id=1",null).use{
+                          check(it.moveToFirst());Triple(it.getString(0),it.getLong(1),it.getLong(2))
+                      }
+                      return storage.prepareQ17AteAll("GFNutrition",m.first,m.second,m.third,GfV3RestoreFence.capture{Unit}.first,sid)
+                  }
+                  fun snapshot()=listOf(currentRevision(),count("v3_events"),count("v3_extended_receipts"),
+                      count("v3_meal_history"),count("v3_audit"),count("v3_extended_change_feed"),count("v3_meal_absorption"))
+                  val worker=java.util.concurrent.Executors.newSingleThreadExecutor()
+                  val results=java.util.concurrent.LinkedBlockingQueue<Q17FinishRecordQaDialog.Result>()
+                  val qa=Q17FinishRecordQaDialog(storage,gateway,worker)
+                  val end=java.time.Instant.parse(mealTime).plusSeconds(30)
+                  fun stage()=qa.stage(draft(),end.toString(),end.plusSeconds(1),eventId,key)
+                  val instr=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+                  try {
+                      androidx.test.core.app.ActivityScenario.launch(GfV3Q17PlateActivity::class.java).use{ scene->
+                          fun run(q:Q17FinishRecordQaDialog.Prepared,act:(android.app.AlertDialog)->Unit):Q17FinishRecordQaDialog.Result {
+                              scene.onActivity{a->val dialog=qa.show(a,q){results.add(it)};assertTrue(dialog.isShowing);act(dialog)}
+                              instr.waitForIdleSync()
+                              val result=checkNotNull(results.poll(10,java.util.concurrent.TimeUnit.SECONDS)){"Missing QA callback"}
+                              worker.submit(Runnable{}).get(10,java.util.concurrent.TimeUnit.SECONDS)
+                              assertTrue(results.isEmpty())
+                              return result
+                          }
+                          val noWrite=snapshot()
+                          assertEquals("CANCELLED",run(stage()){assertTrue(it.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick())}.status)
+                          assertEquals(noWrite,snapshot())
+                          assertEquals("CANCELLED",run(stage()){it.dismiss()}.status)
+                          assertEquals(noWrite,snapshot())
+                          val stale=stage()
+                          val keeper=GfV3EncryptedSnapshot(ctx,helper)
+                          val password="qa-q17-record-restore".toCharArray()
+                          val bytes=keeper.createEncrypted(password)
+                          try{keeper.restoreEncrypted(bytes,password,started)}finally{bytes.fill(0);password.fill(' ')}
+                          assertEquals(started,currentRevision())
+                          val afterRestore=snapshot()
+                          val denied=run(stale){assertTrue(it.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick())}
+                          assertEquals("REJECTED",denied.status);assertEquals("RESTORE_EPOCH_CHANGED",denied.reason)
+                          assertEquals(afterRestore,snapshot())
+
+                          val q=stage()
+                          val result=run(q){
+                              val positive=it.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+                              assertTrue(positive.performClick())
+                              positive.performClick()
+                          }
+                          assertEquals(result.reason,"CREATED",result.status)
+                          assertEquals(started+1,checkNotNull(result.revision))
+                          assertEquals(afterRestore.mapIndexed{i,v->if(i<=5)v+1 else v},snapshot())
+                          val m=ret017StoredSession(sid)
+                          assertEquals("completed",m.getString("status"));assertEquals(end.toString(),m.getString("confirmedAtUtc"))
+                          assertEquals(planned.toString(),m.getJSONObject("actualPlate").toString())
+                          val event=storage.readShellPort("journal").getJSONObject("data").getJSONArray("events")
+                          assertEquals(1,event.length())
+                          assertEquals(eventId,event.getJSONObject(0).getString("eventId"))
+                          assertEquals("CONFIRMED_ACTUAL",event.getJSONObject(0).getString("provenance"))
+                          helper.readableDatabase.rawQuery("SELECT source_module,domain,record_id,revision FROM v3_extended_receipts WHERE idempotency_key=?",arrayOf(key)).use{
+                              assertTrue(it.moveToFirst())
+                              assertEquals("GFNutrition",it.getString(0));assertEquals("mealSessions",it.getString(1))
+                              assertEquals(sid,it.getString(2));assertEquals(started+1,it.getLong(3));assertFalse(it.moveToNext())
+                          }
+                          val after=snapshot()
+                          scene.onActivity{a->
+                              assertEquals("QA_ACTION_ALREADY_SHOWN",runCatching{qa.show(a,q){results.add(it)}}.exceptionOrNull()?.message)
+                          }
+                          assertEquals(after,snapshot())
+                          android.util.Log.i("Q17_FINISH_RECORD_QA","one synthetic meal event and owner receipt; cancel/dismiss/stale/repeated callback checked")
+                      }
+                  }finally{worker.shutdownNow()}
+              }
+          '''.lstrip("\n").rstrip()
+          assert base.endswith("}") and "fun q17FinishExplicitNativeRecordCreatesExactlyOneSyntheticFact" not in base
+          app=base[:-1]+m+"\n}\n"
+          assert sha(app.encode())=="f4aae51cf11905233ce092a3004cfae22314a99443add61d2590b803134f439c"
+          t.write_text(app)
+          cases=["q17FinishExplicitNativeRecordCreatesExactlyOneSyntheticFact"]
+          Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
+          print(json.dumps({"scope":"DISPOSABLE_ANDROIDTEST_NATIVE_FACT_ONLY","recordDialogSourceSHA256":sha(g.encode()),"testSourceSHA256":sha(app.encode()),"selected":cases}))
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -464,6 +636,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-ret017-native-finish-dialog-api31
+          name: q17-ret017-native-record-qa-api31
           path: evidence/
           if-no-files-found: error
