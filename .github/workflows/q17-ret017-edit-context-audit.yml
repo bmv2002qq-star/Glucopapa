@@ -1,4 +1,4 @@
-name: Q17 RET-017 one-shot native review QA
+name: Q17 RET-017 native finish dialog instrumentation
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "b09048091cee6543c60621375a4b4781011bca9c"
+          test "$(git rev-parse HEAD^)" = "bde3cd0ab90b9b979476d8a837aa47fda7ce7a55"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -285,6 +285,133 @@ jobs:
           Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
           print(json.dumps({"scope":"REVIEW_GATE_ONLY_NO_UI_WRITER_OR_ROLE","gateSourceSHA256":sha(g.encode()),"testSourceSHA256":sha(app.encode()),"selected":cases}))
           PY
+          python3 - <<'PY' | tee evidence/ret017-finish-dialog-source.txt
+          import hashlib,json
+          from pathlib import Path
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          d=Path("qa-android/app/src/androidTest/java/org/glukopapa/v3/m00")
+          p=d/"Q17FinishReviewQaDialog.kt"
+          assert not p.exists()
+          g=r'''
+          package org.glukopapa.v3.m00
+
+          import android.app.Activity
+          import android.app.AlertDialog
+          import android.os.Looper
+          import java.time.Instant
+          import java.util.concurrent.Executor
+          import java.util.concurrent.atomic.AtomicBoolean
+          import org.json.JSONObject
+
+          /** This presenter is compiled into androidTest only, never shipped in the application APK. */
+          internal class Q17FinishReviewQaDialog(private val gate:GfV3Q17AteAllReviewGate,private val worker:Executor) {
+              companion object { const val FINISH_LABEL="Завершить приём пищи" }
+              data class Result(val outcome:GfV3Q17AteAllReviewGate.Outcome,val startedRowSha256:String,val proposedEndUtc:String)
+              class Staged internal constructor(val ticket:GfV3Q17AteAllReviewGate.Ticket,val marker:String,val end:String,val message:String) {
+                  internal val shown=AtomicBoolean(false)
+              }
+              fun stage(draft:GfV3Storage.Q17AteAllDraft,endUtc:String,syntheticCutoff:Instant):Staged {
+                  GfV3MealTimeContract.requireCompletion(draft.startedAtUtc,draft.startedAtUtc,endUtc)
+                  require(!GfV3WriteContract.requireUtc(endUtc).isAfter(syntheticCutoff)){"Q17_QA_FUTURE_END"}
+                  val items=JSONObject(draft.canonicalActualPlateJson).getJSONArray("items")
+                  val rows=(0 until items.length()).joinToString("\n"){ i ->
+                      val item=items.getJSONObject(i)
+                      "${item.getString("name")} · ${item.get("amount")} ${item.getString("unit")}"
+                  }
+                  val message="QA · просмотр, запись в журнал не выполняется.\nВремя завершения: $endUtc\n\n$rows"
+                  return Staged(gate.stage(draft),draft.startedRowSha256,endUtc,message)
+              }
+              fun show(activity:Activity,proposal:Staged,onResult:(Result)->Unit):AlertDialog {
+                  check(Looper.myLooper()==Looper.getMainLooper());check(!activity.isFinishing&&!activity.isDestroyed)
+                  check(proposal.shown.compareAndSet(false,true)){"Q17_QA_DIALOG_ALREADY_SHOWN"}
+                  val resolved=AtomicBoolean(false)
+                  fun finish(decision:GfV3Q17AteAllReviewGate.Decision) {
+                      if(!resolved.compareAndSet(false,true))return
+                      worker.execute { onResult(Result(gate.resolve(proposal.ticket,decision),proposal.marker,proposal.end)) }
+                  }
+                  val cancel=GfV3Q17AteAllReviewGate.Decision.CANCEL
+                  return AlertDialog.Builder(activity).setTitle(FINISH_LABEL).setMessage(proposal.message)
+                      .setPositiveButton("Подтвердить просмотр"){_,_->finish(GfV3Q17AteAllReviewGate.Decision.REVIEW_FINISHED)}
+                      .setNegativeButton(android.R.string.cancel){_,_->finish(cancel)}
+                      .setOnCancelListener{finish(cancel)}.create().also { dialog ->
+                          dialog.setOnDismissListener{finish(cancel)}
+                          try { dialog.show() } catch(e:RuntimeException){finish(cancel);throw e}
+                      }
+              }
+          }
+          '''.lstrip("\n")
+          assert sha(g.encode())=="4f1d53f405b4f7c013d43ccec861cc4fbd12307ae69577920a23ed61f6ef0bd9"
+          assert all(x not in g for x in ("JavascriptInterface","confirmActual(","writableDatabase","execSQL"))
+          p.write_text(g)
+          t=d/"Q04NativeDraftsInstrumentedTest.kt"
+          assert sha(t.read_bytes())=="a6f6bb446e455ecdaca97db25ab28c5895e51713b16bd85d8a6fcf64c860e4d0"
+          base=t.read_text().rstrip()
+          m=r'''
+              @Test fun q17FinishAffordanceNativeReviewDialogIsReadOnly() {
+                  val s=nativeStorage();val f=acceptedMealFacts(s);val p=confirmedMealPlate();val sid="qa-q17-native-finish-dialog"
+                  helper.writableDatabase.execSQL("UPDATE v3_module_registry SET read_roles_json='[\"food\"]' WHERE module_id='GFNutrition'")
+                  val r=f.plan(sid,p,"qa-q17-dialog-plan",currentRevision(),mealTime).getLong("revision")
+                  f.start(sid,p,"qa-q17-dialog-start",r,mealTime)
+                  val m=helper.readableDatabase.rawQuery("SELECT profile_id,revision,input_revision FROM v3_meta WHERE id=1",null).use{check(it.moveToFirst());Triple(it.getString(0),it.getLong(1),it.getLong(2))}
+                  val draft=s.prepareQ17AteAll("GFNutrition",m.first,m.second,m.third,GfV3RestoreFence.capture{Unit}.first,sid)
+                  fun mark()=listOf(currentRevision(),count("v3_events"),count("v3_extended_receipts"),count("v3_meal_history"),count("v3_audit"),count("v3_extended_change_feed"),count("v3_meal_absorption"))
+                  val storedBefore=ret017StoredSession(sid).toString()
+                  val gate=GfV3Q17AteAllReviewGate(s,60_000L)
+                  val worker=java.util.concurrent.Executors.newSingleThreadExecutor()
+                  val results=java.util.concurrent.LinkedBlockingQueue<Q17FinishReviewQaDialog.Result>()
+                  val presenter=Q17FinishReviewQaDialog(gate,worker)
+                  val end=java.time.Instant.parse(mealTime).plusSeconds(30)
+                  val fixedCutoff=end.plusSeconds(1)
+                  val instr=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+                  try {
+                      androidx.test.core.app.ActivityScenario.launch(GfV3Q17PlateActivity::class.java).use{ scenario->
+                          val before=mark()
+                          assertEquals("MEAL_END_BEFORE_START",runCatching{presenter.stage(draft,java.time.Instant.parse(mealTime).minusSeconds(1).toString(),fixedCutoff)}.exceptionOrNull()?.message)
+                          assertEquals("Q17_QA_FUTURE_END",runCatching{presenter.stage(draft,fixedCutoff.plusSeconds(1).toString(),fixedCutoff)}.exceptionOrNull()?.message)
+                          fun round(action:(android.app.AlertDialog)->Unit,want:GfV3Q17AteAllReviewGate.Outcome) {
+                              val proposed=presenter.stage(draft,end.toString(),fixedCutoff)
+                              scenario.onActivity{activity->
+                                  lateinit var dialog:android.app.AlertDialog
+                                  val finish=android.widget.Button(activity).apply {
+                                      text=Q17FinishReviewQaDialog.FINISH_LABEL
+                                      setOnClickListener{dialog=presenter.show(activity,proposed){results.add(it)}}
+                                  }
+                                  assertEquals("Завершить приём пищи",finish.text.toString())
+                                  assertTrue(finish.performClick())
+                                  assertTrue(dialog.isShowing)
+                                  val message=checkNotNull(dialog.findViewById<android.widget.TextView>(android.R.id.message)).text.toString()
+                                  assertTrue(message.contains(end.toString()))
+                                  assertTrue(message.contains(p.getJSONArray("items").getJSONObject(0).getString("name")))
+                                  action(dialog)
+                              }
+                              instr.waitForIdleSync()
+                              val observed=checkNotNull(results.poll(10,java.util.concurrent.TimeUnit.SECONDS)){"No native review callback"}
+                              assertEquals(want,observed.outcome)
+                              assertEquals(draft.startedRowSha256,observed.startedRowSha256)
+                              assertEquals(end.toString(),observed.proposedEndUtc)
+                              worker.submit(Runnable{}).get(10,java.util.concurrent.TimeUnit.SECONDS)
+                              assertTrue(results.isEmpty())
+                              assertEquals(before,mark())
+                              assertEquals(storedBefore,ret017StoredSession(sid).toString())
+                          }
+                          round({assertTrue(it.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick())},GfV3Q17AteAllReviewGate.Outcome.REVIEWED_ONLY)
+                          round({assertTrue(it.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick())},GfV3Q17AteAllReviewGate.Outcome.CANCELLED)
+                          round({it.dismiss()},GfV3Q17AteAllReviewGate.Outcome.CANCELLED)
+                          round({it.cancel()},GfV3Q17AteAllReviewGate.Outcome.CANCELLED)
+                          round({assertTrue(it.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick())},GfV3Q17AteAllReviewGate.Outcome.REVIEWED_ONLY)
+                          android.util.Log.i("Q17_FINISH_DIALOG_QA","confirm,cancel,dismiss,system-cancel,fresh; read-only; row=${draft.startedRowSha256}; end=$end")
+                      }
+                  } finally {gate.close();worker.shutdownNow()}
+              }
+          '''.lstrip("\n").rstrip()
+          assert base.endswith("}") and "fun q17FinishAffordanceNativeReviewDialogIsReadOnly" not in base
+          app=base[:-1]+m+"\n}\n"
+          assert sha(app.encode())=="69a50787fccd2dfd6ce763e1e8dd08755e32665ea1c12bb6ca1d44dfb0e5cef0"
+          t.write_text(app)
+          cases=["q17FinishAffordanceNativeReviewDialogIsReadOnly"]
+          Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
+          print(json.dumps({"scope":"ANDROID_TEST_ONLY_DIALOG_NO_WRITE_OR_WEBVIEW_BINDING","dialogSourceSHA256":sha(g.encode()),"testSourceSHA256":sha(app.encode()),"selected":cases}))
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -337,6 +464,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-ret017-review-gate-api31
+          name: q17-ret017-native-finish-dialog-api31
           path: evidence/
           if-no-files-found: error
