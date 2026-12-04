@@ -1,4 +1,4 @@
-name: Q17 matrix with exact Q03 and journal timestamp compatibility
+name: Q17 API31 timestamp compatibility and affected Q13 RET017 controls
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "cc7f957780f643cc0211cc50371605ed905c6939"
+          test "$(git rev-parse HEAD^)" = "e48d3c9019a83aa8d6d152c84c5aed7b9096a657"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -519,7 +519,7 @@ jobs:
           cat > /tmp/q17-ret017-edit-context-audit.sh <<'SH'
           set -euo pipefail
           sdk=$1
-          [[ "$sdk" =~ ^(34|35|36)$ ]]
+          [[ "$sdk" == 31 ]]
           proofdir="evidence/api${sdk}"
           mkdir -p "$proofdir"
           [[ "$(adb get-serialno)" == emulator-* ]]
@@ -555,63 +555,34 @@ jobs:
           assert d["journalFacts"]==1 and d["receipts"]==3 and d["sameOwnedSession"] is True and d["noReplay"] is True
           print(json.dumps(d))
           PY
+          mkdir -p "$localverify/affected"
+          cp "$runner/verify_instrument.py" "$localverify/affected/"
+          cat > "$localverify/affected/tests.json" <<'SELECT'
+          {"org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest": ["q17ToGFStorageToQ13RequiresExplicitConfirmationAndKeepsOriginalFacts", "correctionsOnEitherFactInvalidateOnlyAssociationUntilReconfirmation", "lookupAndConfirmationFailClosedForImproperModuleScopeOrProfile", "encryptedRestoreKeepsLinkAndInvalidatesTheOldConfirmationAndReader", "q17Q13HistoryPagesExposeVerifiedLinksOnly", "q17Q13HistoryPagesRejectStaleOrInvalidatedAssociations", "q17Q13CompletedSnapshotRetainsAllVerifiedIdentities", "q17Q13CompletedSnapshotRejectsPartialOrChangedSession", "q17Q13CompletedSnapshotDoesNotTurnMissingEndpointIntoNoMeal", "q17ActualPlateReadsRestoredDraftWithoutReplayingWrites", "q17ActualPlateWebViewDeniesExternalNavigationAndStorage"], "org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest": ["ret017EditSameRevisionRestoreMustInvalidatePendingCorrection", "ret017EditFreshAfterSameRevisionRestoreControl", "ret017EditRestoredDifferentPayloadSameRevisionMustReject", "ret017TimeEndBeforeStartMustReject", "ret017TimeConfirmedStartCannotReplaceRecordedStart", "ret017ReceiptCannotBeReplayedByDifferentOwner"], "org.glukopapa.v3.m00.Q03AndroidReadOnlyTest": ["ret017Q03ContradictoryMealIsNotCounted", "ret017ActualJournalContradictionHasNoConfirmedLabelOrTotals"]}
+          SELECT
+          affected=$(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(",".join(c+"#"+m for c,ms in d.items() for m in ms))' "$localverify/affected/tests.json")
+          adb shell am force-stop "$appid"
+          adb shell am force-stop "$appid.test"
+          adb shell am instrument -w -r -e class "$affected" "$appid.test/androidx.test.runner.AndroidJUnitRunner" | tr -d '\r' | tee "$proofdir/q17-affected-q13-ret017.log"
+          python3 "$localverify/affected/verify_instrument.py" "$proofdir/q17-affected-q13-ret017.log" ordinary | tee "$proofdir/q17-affected-q13-ret017.verified.json"
           SH
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Native path on Android API 34
+      - name: Native path on Android API 31
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 31
           target: google_apis
           arch: x86_64
           disable-animations: true
           emulator-boot-timeout: 600
-          script: bash /tmp/q17-ret017-edit-context-audit.sh 34
-      - name: Native path on Android API 35
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          disable-animations: true
-          emulator-boot-timeout: 600
-          script: bash /tmp/q17-ret017-edit-context-audit.sh 35
-      - name: Native path on Android API 36
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 36
-          target: google_apis
-          arch: x86_64
-          disable-animations: true
-          emulator-boot-timeout: 600
-          script: bash /tmp/q17-ret017-edit-context-audit.sh 36
-      - name: Verify matrix and identical APK pair across all three systems
-        run: |
-          set -euo pipefail
-          python3 - <<'PY' | tee evidence/q17-restart-matrix.json
-          import json
-          from pathlib import Path
-          evidence=Path("evidence")
-          pins=[(evidence/f"api{api}"/"package.sha256").read_text() for api in (34,35,36)]
-          assert len(set(pins))==1
-          matrix=[]
-          for api in (34,35,36):
-              p=evidence/f"api{api}"
-              d=json.loads((p/"q17-process-proof.json").read_text())
-              assert len({d["phase1Pid"],d["phase2Pid"],d["phase3Pid"]})==3
-              assert d["sameOwnedSession"] is True and d["noReplay"] is True and d["journalFacts"]==1 and d["receipts"]==3
-              counts=[json.loads(f.read_text())["passed"] for f in p.glob("*.verified.json")]
-              assert sorted(counts)==[1,1,1]
-              assert json.loads((p/"verified.json").read_text())["passed"]==10
-              matrix.append({"api":api,"checks":13,"threeProcesses":True,"journalFacts":1,"receipts":3})
-          print(json.dumps({"scope":"Q17_RESTART_MATRIX_EXACT_SHARED_APK_PAIR","matrix":matrix,"total":39,"apkPair":pins[0].splitlines()}))
-          PY
+          script: bash /tmp/q17-ret017-edit-context-audit.sh 31
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-q03-m02-native-fraction-api34-35-36
+          name: q17-q03-m02-native-fraction-api31-and-q13-ret017
           path: evidence/
           if-no-files-found: error
