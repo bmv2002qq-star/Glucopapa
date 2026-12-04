@@ -1,4 +1,4 @@
-name: Q17 real Q04 to journal across Android process restarts
+name: Q17 real Q04 to journal Android 14 to 16 process matrix
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -10,7 +10,7 @@ permissions:
 jobs:
   focused-api31:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "9c87c2b4651f4019446ce2737296a6f7df89a244"
+          test "$(git rev-parse HEAD^)" = "9c36af74c6102ba39b62c898b78e26cbce58d304"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -451,18 +451,23 @@ jobs:
         run: |
           cat > /tmp/q17-ret017-edit-context-audit.sh <<'SH'
           set -euo pipefail
+          sdk=$1
+          [[ "$sdk" =~ ^(34|35|36)$ ]]
+          proofdir="evidence/api${sdk}"
+          mkdir -p "$proofdir"
           [[ "$(adb get-serialno)" == emulator-* ]]
           [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
-          [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == 31 ]]
+          [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == "$sdk" ]]
           runner=qa-transfer/q17/integration
           selector=$(python3 -c 'import json; d=json.load(open("qa-transfer/q17/integration/tests.json")); print(",".join(c+"#"+m for c,ms in d.items() for m in ms))')
           mapfile -t apps < <(find qa-android/app/build/outputs/apk/debug -name '*.apk' -type f)
           mapfile -t tests < <(find qa-android/app/build/outputs/apk/androidTest/debug -name '*.apk' -type f)
           [[ ${#apps[@]} == 1 && ${#tests[@]} == 1 ]]
+          sha256sum "${apps[0]}" "${tests[0]}" > "$proofdir/package.sha256"
           adb install "${apps[0]}"
           adb install "${tests[0]}"
-          adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee evidence/ordinary.log
-          python3 "$runner/verify_instrument.py" evidence/ordinary.log ordinary | tee evidence/verified.json
+          adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$proofdir/ordinary.log"
+          python3 "$runner/verify_instrument.py" "$proofdir/ordinary.log" ordinary | tee "$proofdir/verified.json"
           appid=org.glukopapa.v3.m00.q06qa
           restartclass=org.glukopapa.v3.m00.Q17OwnerLifecycleInstrumentedTest
           localverify=$(mktemp -d)
@@ -470,14 +475,14 @@ jobs:
           for name in q17Lifecycle01PlanAndStartFromRealQ04Screen q17Lifecycle02ResumeAfterProcessRestartAndConfirm q17Lifecycle03ReopenCompletedFactWithoutReplay; do
             adb shell am force-stop "$appid"
             adb shell am force-stop "$appid.test"
-            adb shell am instrument -w -r -e class "$restartclass#$name" "$appid.test/androidx.test.runner.AndroidJUnitRunner" | tr -d '\r' | tee "evidence/$name.log"
+            adb shell am instrument -w -r -e class "$restartclass#$name" "$appid.test/androidx.test.runner.AndroidJUnitRunner" | tr -d '\r' | tee "$proofdir/$name.log"
             printf '{"%s":["%s"]}\n' "$restartclass" "$name" > "$localverify/tests.json"
-            python3 "$localverify/verify_instrument.py" "evidence/$name.log" ordinary | tee "evidence/$name.verified.json"
+            python3 "$localverify/verify_instrument.py" "$proofdir/$name.log" ordinary | tee "$proofdir/$name.verified.json"
           done
-          adb shell run-as "$appid" cat files/q17-lifecycle-test-handoff.json | tr -d '\r' | tee evidence/q17-process-proof.json
-          python3 - <<'PY'
-          import json
-          d=json.load(open('evidence/q17-process-proof.json'))
+          adb shell run-as "$appid" cat files/q17-lifecycle-test-handoff.json | tr -d '\r' | tee "$proofdir/q17-process-proof.json"
+          python3 - "$proofdir/q17-process-proof.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]))
           assert d["scope"]=="Q17_PROCESS_RESTART_ONE_FACT"
           assert len({d["phase1Pid"],d["phase2Pid"],d["phase3Pid"]})==3
           assert d["journalFacts"]==1 and d["receipts"]==3 and d["sameOwnedSession"] is True and d["noReplay"] is True
@@ -489,17 +494,57 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
+      - name: Native path on Android API 34
+        uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 31
+          api-level: 34
           target: google_apis
           arch: x86_64
           disable-animations: true
           emulator-boot-timeout: 600
-          script: bash /tmp/q17-ret017-edit-context-audit.sh
+          script: bash /tmp/q17-ret017-edit-context-audit.sh 34
+      - name: Native path on Android API 35
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: bash /tmp/q17-ret017-edit-context-audit.sh 35
+      - name: Native path on Android API 36
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: bash /tmp/q17-ret017-edit-context-audit.sh 36
+      - name: Verify matrix and identical APK pair across all three systems
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee evidence/q17-restart-matrix.json
+          import json
+          from pathlib import Path
+          evidence=Path("evidence")
+          pins=[(evidence/f"api{api}"/"package.sha256").read_text() for api in (34,35,36)]
+          assert len(set(pins))==1
+          matrix=[]
+          for api in (34,35,36):
+              p=evidence/f"api{api}"
+              d=json.loads((p/"q17-process-proof.json").read_text())
+              assert len({d["phase1Pid"],d["phase2Pid"],d["phase3Pid"]})==3
+              assert d["sameOwnedSession"] is True and d["noReplay"] is True and d["journalFacts"]==1 and d["receipts"]==3
+              counts=[json.loads(f.read_text())["passed"] for f in p.glob("*.verified.json")]
+              assert sorted(counts)==[1,1,1]
+              assert json.loads((p/"verified.json").read_text())["passed"]==10
+              matrix.append({"api":api,"checks":13,"threeProcesses":True,"journalFacts":1,"receipts":3})
+          print(json.dumps({"scope":"Q17_RESTART_MATRIX_EXACT_SHARED_APK_PAIR","matrix":matrix,"total":39,"apkPair":pins[0].splitlines()}))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-real-q04-to-journal-process-restart-api31
+          name: q17-real-q04-to-journal-process-restart-api34-35-36
           path: evidence/
           if-no-files-found: error
