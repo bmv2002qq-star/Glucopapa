@@ -1,4 +1,4 @@
-name: Q17 real Q04 to journal Android 14 to 16 process matrix
+name: Q17 matrix with exact Q03 and journal timestamp compatibility
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "9c36af74c6102ba39b62c898b78e26cbce58d304"
+          test "$(git rev-parse HEAD^)" = "cc7f957780f643cc0211cc50371605ed905c6939"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -401,6 +401,71 @@ jobs:
           p.write_text(s)
           print('Q17_RESTART_TEST_ONLY',hashlib.sha256(s.encode()).hexdigest())
           PY
+      - name: Align Q03 and journal read adapters with native timestamp precision
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee evidence/q03-m02-native-submillisecond.json
+          import hashlib,json
+          from pathlib import Path
+          sha=lambda s:hashlib.sha256(s.encode()).hexdigest()
+          path=Path('qa-android/app/src/main/assets/www/q03/gf_normalized_facts_v3.js'); data=path.read_text(); assert sha(data)=='d7437ae22100237543dbc0e606894d8b84b8658e67a583909f5de0ef5afea06d',path
+          assert data.count('\\d{1,3}')==1; data=data.replace('\\d{1,3}','\\d{1,9}')
+          assert data.count("ms=+(m[7]||'0').padEnd(3,'0')")==1; data=data.replace("ms=+(m[7]||'0').padEnd(3,'0')","ms=+(m[7]||'0').slice(0,3).padEnd(3,'0')")
+          assert sha(data)=='77e3ef9511b12e3bf3ecf8be20077c37a4ebb021a2f73215dde609a16c6b8586'; path.write_text(data)
+          path=Path('qa-android/app/src/main/assets/www/m02/gf_journal_readonly_shared.js'); data=path.read_text(); assert sha(data)=='30b7d3b55f388b750691ed2c1a6349e180d993716cac6ba05169ad3c7b418cb9',path
+          assert data.count('\\d{1,3}')==1; data=data.replace('\\d{1,3}','\\d{1,9}')
+          assert data.count('const timestamp=x=>{')==1; data=data.replace('const timestamp=x=>{',"const millisecondView=x=>x.replace(/(\\.\\d{3})\\d+(?=Z|[+-])/,'$1');\nconst timestamp=x=>{")
+          assert data.count(' const t=Date.parse(x);')==1; data=data.replace(' const t=Date.parse(x);',' const t=Date.parse(millisecondView(x));')
+          assert data.count('const firstTime=(...xs)=>xs.find(x=>timestamp(x)!==null)||null;')==1; data=data.replace('const firstTime=(...xs)=>xs.find(x=>timestamp(x)!==null)||null;','const firstTime=(...xs)=>{const value=xs.find(x=>timestamp(x)!==null);return value===undefined?null:millisecondView(value);};')
+          assert data.count('kind:p.kind,start:at,end,note:')==1; data=data.replace('kind:p.kind,start:at,end,note:','kind:p.kind,start:at,end:end===null?null:millisecondView(end),note:')
+          assert sha(data)=='bbc2e46d07f6156efe064fbac315c2082905fb63b130bc62d19c327733978d2c'; path.write_text(data)
+          path=Path('qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt'); data=path.read_text(); assert sha(data)=='1bd288fae477ecb1b5125e995111e3479e30767f48879b343fc7b5397afe838a',path
+          assert data.count('        val start=planned.plusSeconds(20)\n')==1; data=data.replace('        val start=planned.plusSeconds(20)\n','        val start=Instant.ofEpochSecond(planned.epochSecond+20,123456789L)\n')
+          assert sha(data)=='47a47981913000356013576e81bb7bb446987b9ffc32d7a863907e3617a897ca'; path.write_text(data)
+          print(json.dumps({'scope': 'Q03_M02_COMPATIBLE_NATIVE_SUBMILLISECOND_TIMESTAMPS_READ_ONLY', 'pins': {'qa-android/app/src/main/assets/www/q03/gf_normalized_facts_v3.js': '77e3ef9511b12e3bf3ecf8be20077c37a4ebb021a2f73215dde609a16c6b8586', 'qa-android/app/src/main/assets/www/m02/gf_journal_readonly_shared.js': 'bbc2e46d07f6156efe064fbac315c2082905fb63b130bc62d19c327733978d2c', 'qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt': '47a47981913000356013576e81bb7bb446987b9ffc32d7a863907e3617a897ca'}}))
+          PY
+          cat > /tmp/q03-m02-native-fraction.cjs <<'JS'
+          'use strict';
+          const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+          const base=process.argv[2]||'qa-android/app/src/main/assets/www',mode=process.argv[3]||'fixed';
+          const ctx=vm.createContext({});
+          for(const f of ['q03/gf_normalized_facts_v3.js','m02/gf_normalized_facts_shared.js','m02/gf_journal_core_shared.js','m02/gf_journal_readonly_shared.js']){
+           vm.runInContext(fs.readFileSync(base+'/'+f,'utf8'),ctx,{filename:f});
+          }
+          const profile={profileId:'fixture',timeZone:'UTC'};
+          const wrap=data=>({schemaVersion:3,revision:5,inputRevision:5,profileId:profile.profileId,profileConfigured:true,data});
+          const graph=wrap({cgm:[]});
+          const started='2026-12-04T13:00:00.123456789Z', ended='2026-12-04T13:01:00.567891234Z', confirm='2026-12-04T13:01:14.789123456Z';
+          const values={carbs:15,protein:3,fat:1,kcal:81};
+          const plate={schema:'GFPlate.v1',items:[{name:'fixture item',amount:100,unit:'g',nutritionStatus:'estimate',...values}],totals:{...values},containsEstimatedValues:true};
+          const journal=wrap({profile,events:[{eventId:'meal-event',eventType:'meal',status:'recorded',sessionId:'session',occurredAtUtc:confirm}],mealSessions:[{sessionId:'session',status:'completed',userConfirmed:true,actualPlate:plate,startedAtUtc:started,completedAtUtc:ended,confirmedAtUtc:confirm}]});
+          const before=JSON.stringify(journal);
+          const normalized=ctx.GFNormalizedFactsV3.normalize(journal,graph);
+          const adapter=ctx.GFJournalReadOnlyV3.create({getSchemaVersion:()=>3,connect:role=>({getRevision:()=>5,getSnapshot:()=>role==='journal'?journal:graph})});
+          const visible=adapter.read();
+          if(mode==='before'){
+           assert.equal(normalized.summary.confirmedMealCount,0);
+           assert.equal(visible.rows.filter(r=>r.kind==='meal').length,0);
+           console.log('Q03_M02_SUBMS_MISSING_REPRODUCED');process.exit(0);
+          }
+          assert.equal(normalized.summary.confirmedMealCount,1);
+          assert.equal(normalized.summary.totalCarbsGrams,15);
+          assert.equal(normalized.rows.find(r=>r.id==='session').utc,'2026-12-04T13:00:00.123Z');
+          assert.equal(normalized.rows.find(r=>r.id==='meal-event').counted,false);
+          assert.equal(normalized.rows.find(r=>r.id==='meal-event').link,'session');
+          assert.equal(visible.rows.filter(r=>r.kind==='meal'&&r.id==='session').length,1);
+          assert.equal(visible.rows.filter(r=>r.kind==='meal').length,1);
+          assert.equal(JSON.stringify(journal),before);
+          const utc=ctx.GFNormalizedFactsV3.canonicalUtc;
+          assert.equal(utc('2026-12-04T14:00:00.123456+01:00'),'2026-12-04T13:00:00.123Z');
+          assert.equal(utc('2026-12-04T13:00:00.1Z'),'2026-12-04T13:00:00.100Z');
+          assert.equal(utc('2026-12-04T13:00:00Z'),'2026-12-04T13:00:00.000Z');
+          for(const x of ['2026-02-30T13:00:00.123456789Z','2026-12-04T13:00:00.1234567890Z','2026-12-04T13:00:00.123456789+14:01','2026-12-04T13:00:00.123456789']){
+           assert.equal(utc(x),null);
+          }
+          console.log('Q03_M02_NATIVE_FRACTION_READ_ONLY_PASS');
+          JS
+          node /tmp/q03-m02-native-fraction.cjs | tee evidence/q03-m02-native-submillisecond-host.txt
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -445,6 +510,8 @@ jobs:
               assert hashlib.sha256(q04.encode()).hexdigest()=="e800c460c202c640962cef114a9dd68bca526e5b3c959b51743e8cdda27c65b9"
               assert not any(x in q04 for x in ("gf:00643","GFFoodDemo","demoTargetsOn","demoTargetsOff"))
               assert b"q04:removed-demo-restore-fixture" not in data
+              assert hashlib.sha256(z.read('assets/www/q03/gf_normalized_facts_v3.js')).hexdigest()=='77e3ef9511b12e3bf3ecf8be20077c37a4ebb021a2f73215dde609a16c6b8586'
+              assert hashlib.sha256(z.read('assets/www/m02/gf_journal_readonly_shared.js')).hexdigest()=='bbc2e46d07f6156efe064fbac315c2082905fb63b130bc62d19c327733978d2c'
               print(json.dumps({"scope":"Q01_Q02_Q03_Q04_Q07_Q08_Q14_Q17_KNOWN_DEMO_MARKERS","status":"PASS"}))
           PY
       - name: Prepare exact test selector
@@ -545,6 +612,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-real-q04-to-journal-process-restart-api34-35-36
+          name: q17-q03-m02-native-fraction-api34-35-36
           path: evidence/
           if-no-files-found: error
