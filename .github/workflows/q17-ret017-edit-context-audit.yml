@@ -1,4 +1,4 @@
-name: Q17 RET-017 prepare Ate All read-only candidate
+name: Q17 RET-017 one-shot native review QA
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "8f9175538642046acb4be402bb1df2f8bc7fe41e"
+          test "$(git rev-parse HEAD^)" = "b09048091cee6543c60621375a4b4781011bca9c"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -142,6 +142,149 @@ jobs:
           Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
           print(json.dumps({"scope":"READ_ONLY_PREVIEW_UNWIRED_QA_NO_OWNER_CONFIRMATION","appSourceSHA256":sha(updated.encode()),"testSourceSHA256":sha(added.encode()),"selected":cases}))
           PY
+          python3 - <<'PY' | tee evidence/ret017-review-gate-source.txt
+          import hashlib,json
+          from pathlib import Path
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          p=Path("qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3Q17AteAllReviewGate.kt")
+          assert not p.exists()
+          g=r'''
+          package org.glukopapa.v3.m00
+
+          /** Transient native review bookkeeping. It cannot persist or authorize a fact. */
+          internal class GfV3Q17AteAllReviewGate(
+              private val storage:GfV3Storage,
+              private val maxReviewAgeMs:Long,
+              private val nowMs:()->Long={android.os.SystemClock.elapsedRealtime()}
+          ) {
+              init { require(maxReviewAgeMs>0){"Q17_REVIEW_AGE_INVALID"} }
+              class Ticket internal constructor()
+              enum class Decision { REVIEW_FINISHED, CANCEL }
+              enum class Outcome { REVIEWED_ONLY, CANCELLED, EXPIRED, STALE, UNKNOWN_TICKET }
+              private data class Pending(val ticket:Ticket,val draft:GfV3Storage.Q17AteAllDraft,val issued:Long,val generation:Long)
+              private val lock=Any()
+              private var pending:Pending?=null
+              private var generation=0L
+              private var closed=false
+
+              private fun fresh(d:GfV3Storage.Q17AteAllDraft)=
+                  storage.prepareQ17AteAll("GFNutrition",d.profileId,d.revision,d.inputRevision,d.restoreEpoch,d.sessionId)==d
+
+              private fun within(p:Pending):Boolean {
+                  val now=nowMs()
+                  return p.issued>=0 && now>=p.issued && now-p.issued<=maxReviewAgeMs
+              }
+
+              fun stage(draft:GfV3Storage.Q17AteAllDraft):Ticket {
+                  // Release the gate lock before acquiring the shared restore fence.
+                  val seq=synchronized(lock){
+                      check(!closed){"Q17_REVIEW_CLOSED"};pending=null
+                      generation=Math.addExact(generation,1L);generation
+                  }
+                  return GfV3RestoreFence.requireCurrent(draft.restoreEpoch){
+                      check(fresh(draft)){"Q17_REVIEW_STALE"}
+                      synchronized(lock){
+                          check(!closed&&generation==seq){"Q17_REVIEW_SUPERSEDED"}
+                          val issued=nowMs()
+                          check(issued>=0){"Q17_REVIEW_CLOCK_INVALID"}
+                          Ticket().also{pending=Pending(it,draft,issued,seq)}
+                      }
+                  }
+              }
+
+              fun resolve(ticket:Ticket,decision:Decision):Outcome {
+                  val p=synchronized(lock){
+                      val current=pending
+                      if(closed||current==null||current.ticket!==ticket)return Outcome.UNKNOWN_TICKET
+                      pending=null
+                      current
+                  }
+                  if(decision==Decision.CANCEL)return Outcome.CANCELLED
+                  if(!within(p))return Outcome.EXPIRED
+                  return try {
+                      GfV3RestoreFence.requireCurrent(p.draft.restoreEpoch){
+                          val current=fresh(p.draft)
+                          synchronized(lock){
+                              if(closed||generation!=p.generation||!current)Outcome.STALE
+                              else if(!within(p))Outcome.EXPIRED
+                              else Outcome.REVIEWED_ONLY
+                          }
+                      }
+                  } catch (_:Exception) { Outcome.STALE }
+              }
+
+              fun close(){synchronized(lock){closed=true;pending=null}}
+          }
+          '''.lstrip("\n")
+          assert sha(g.encode())=="f3874a4f60a7342725fba7f94ef5d53a5e4c20ff9530a6cd9846baeba7e76be9"
+          assert all(x not in g for x in ("JavascriptInterface","confirmActual(","writableDatabase","execSQL"))
+          p.write_text(g)
+          t=Path("qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt")
+          assert sha(t.read_bytes())=="d1882880156c3e631340d3897796482f8aa10ba6dc4ef74ea632178a4e8fe1ba"
+          base=t.read_text().rstrip()
+          m=r'''
+              @Test fun q17AteAllReviewGateTracksOneNativeReviewWithoutWriteAuthority() {
+                  val s=nativeStorage()
+                  val facts=acceptedMealFacts(s)
+                  val p=confirmedMealPlate()
+                  val sid="qa-ret017-ate-all-review"
+                  helper.writableDatabase.execSQL("UPDATE v3_module_registry SET read_roles_json='[\"food\"]' WHERE module_id='GFNutrition'")
+                  val a=facts.plan(sid,p,"qa-ret017-review-plan",currentRevision(),mealTime).getLong("revision")
+                  val b=facts.start(sid,p,"qa-ret017-review-start",a,mealTime).getLong("revision")
+                  fun draft():GfV3Storage.Q17AteAllDraft {
+                      val m=helper.readableDatabase.rawQuery("SELECT profile_id,revision,input_revision FROM v3_meta WHERE id=1",null).use{
+                          check(it.moveToFirst());Triple(it.getString(0),it.getLong(1),it.getLong(2))
+                      }
+                      return s.prepareQ17AteAll("GFNutrition",m.first,m.second,m.third,GfV3RestoreFence.capture{Unit}.first,sid)
+                  }
+                  fun counters()=listOf(currentRevision(),count("v3_events"),count("v3_extended_receipts"),
+                      count("v3_meal_history"),count("v3_audit"),count("v3_extended_change_feed"))
+                  val original=counters()
+                  val first=draft()
+                  var clock=10_000L
+                  val gate=GfV3Q17AteAllReviewGate(s,60_000L){clock}
+                  val yes=GfV3Q17AteAllReviewGate.Decision.REVIEW_FINISHED
+                  val no=GfV3Q17AteAllReviewGate.Decision.CANCEL
+                  val ticket=gate.stage(first)
+                  assertEquals(GfV3Q17AteAllReviewGate.Outcome.UNKNOWN_TICKET,GfV3Q17AteAllReviewGate(s,60_000L){clock}.resolve(ticket,yes))
+                  assertEquals(GfV3Q17AteAllReviewGate.Outcome.REVIEWED_ONLY,gate.resolve(ticket,yes))
+                  assertEquals(GfV3Q17AteAllReviewGate.Outcome.UNKNOWN_TICKET,gate.resolve(ticket,yes))
+                  assertEquals(GfV3Q17AteAllReviewGate.Outcome.CANCELLED,gate.resolve(gate.stage(first),no))
+                  val expired=gate.stage(first)
+                  clock+=60_001L
+                  assertEquals(GfV3Q17AteAllReviewGate.Outcome.EXPIRED,gate.resolve(expired,yes))
+                  val replaced=gate.stage(first)
+                  val newer=gate.stage(first)
+                  assertEquals(GfV3Q17AteAllReviewGate.Outcome.UNKNOWN_TICKET,gate.resolve(replaced,yes))
+                  assertEquals(GfV3Q17AteAllReviewGate.Outcome.REVIEWED_ONLY,gate.resolve(newer,yes))
+                  assertEquals("Q17_REVIEW_STALE",runCatching{gate.stage(first.copy(startedRowSha256="0".repeat(64)))}.exceptionOrNull()?.message)
+                  assertEquals(original,counters())
+                  val restoredTicket=gate.stage(first)
+                  val snapshot=GfV3EncryptedSnapshot(ctx,helper)
+                  val password="qa-ret017-ate-all-review".toCharArray()
+                  val blob=snapshot.createEncrypted(password)
+                  try {
+                      snapshot.restoreEncrypted(blob,password,b)
+                      assertEquals(b,currentRevision())
+                      val restored=counters()
+                      assertEquals(GfV3Q17AteAllReviewGate.Outcome.STALE,gate.resolve(restoredTicket,yes))
+                      assertEquals(GfV3Q17AteAllReviewGate.Outcome.UNKNOWN_TICKET,gate.resolve(restoredTicket,yes))
+                      val dismiss=gate.stage(draft())
+                      gate.close()
+                      assertEquals(GfV3Q17AteAllReviewGate.Outcome.UNKNOWN_TICKET,gate.resolve(dismiss,yes))
+                      assertEquals(restored,counters())
+                  } finally {blob.fill(0);password.fill(' ');gate.close()}
+              }
+          '''.lstrip("\n").rstrip()
+          assert base.endswith("}") and "fun q17AteAllReviewGateTracks" not in base
+          app=base[:-1]+m+"\n}\n"
+          assert sha(app.encode())=="a6f6bb446e455ecdaca97db25ab28c5895e51713b16bd85d8a6fcf64c860e4d0"
+          t.write_text(app)
+          cases=["q17AteAllPreparesStartedCanonicalPlanWithoutWriting","q17AteAllReviewGateTracksOneNativeReviewWithoutWriteAuthority"]
+          assert all(app.count("fun "+x+"(")==1 for x in cases)
+          Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
+          print(json.dumps({"scope":"REVIEW_GATE_ONLY_NO_UI_WRITER_OR_ROLE","gateSourceSHA256":sha(g.encode()),"testSourceSHA256":sha(app.encode()),"selected":cases}))
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -194,6 +337,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-ret017-ate-all-preview-api31
+          name: q17-ret017-review-gate-api31
           path: evidence/
           if-no-files-found: error
