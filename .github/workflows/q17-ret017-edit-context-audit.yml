@@ -1,4 +1,4 @@
-name: Q17 RET-017 native plate preview
+name: Q17 RET-017 native plate restore invalidation
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "a628b957a3499b114bd556fe58215ec8e443c92a"
+          test "$(git rev-parse HEAD^)" = "f748cbc7d35b241195bc531d019f44948a4d432d"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -629,6 +629,29 @@ jobs:
           Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
           print(json.dumps({"scope":"DISPOSABLE_QA_APP_NATIVE_READ_ONLY_PREVIEW","sourcePins":after,"selected":cases,"newWritePorts":0,"newJsEndpoints":0}))
           PY
+      - name: Invalidate the native preview across restore
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee evidence/ret017-preview-restore.txt
+          import hashlib,json
+          from pathlib import Path
+          sha=lambda s:hashlib.sha256(s.encode()).hexdigest()
+          pins={'qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3Q17PlateActivity.kt': '22683cdb9fd3cc255ef97294eb8573f062df951c4bcf1a652ccd3bacae55939a', 'qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3RestoreFence.kt': '3cbe099a65c35e141f9a093a3af9b77538acfd251c64c6c468d980f7cbb5de9c', 'qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt': 'f8b0e8d94e9f6d4357d98a0a6ce45a2ab371eaba4f97c0fb3cda34b9f62c5d8c'}
+          after={'qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3Q17PlateActivity.kt': 'dfb111aee78d9498483977d71efe2070d9a8496f1ad97e8c2ca6143c0fce0459', 'qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3RestoreFence.kt': '501fd76f7f8ade5076e770208fe4a87f76d5ee74d02b1cf0b3d53eb71e0726f1', 'qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt': '8f93aa1d4f6fb867ca15dce29c803286b3722e5ab0f65f258396b24b7d5029af'}
+          patches={'qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3RestoreFence.kt': [('    private var epoch=0L\n', '    @Volatile private var epoch=0L\n\n    // Observers only enqueue UI invalidation. They do not access the database\n    // or wait for rendering. Reads and guarded commits still use the original lock.\n    private val presentationObservers=java.util.concurrent.CopyOnWriteArrayList<(Long)->Unit>()\n    fun isPresentationCurrent(expected:Long):Boolean=expected==epoch\n    fun observePresentationInvalidation(onInvalidated:(Long)->Unit):AutoCloseable {\n        presentationObservers.add(onInvalidated)\n        return AutoCloseable{presentationObservers.remove(onInvalidated)}\n    }\n\n'), ('        epoch=Math.addExact(epoch,1L);action()', '        epoch=Math.addExact(epoch,1L)\n        val invalidated=epoch\n        presentationObservers.forEach{ observer -> try{observer(invalidated)}catch(_:Exception){/* presentation observers cannot veto restore */} }\n        action()')], 'qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3Q17PlateActivity.kt': [('    private var ateAllButton:', '    private var restoreWatch:AutoCloseable?=null\n    private fun watchRestore(w:WebView){\n        restoreWatch?.close()\n        restoreWatch=GfV3RestoreFence.observePresentationInvalidation { _ ->\n            // Never take the blocking restore lock on the Android main thread.\n            ui.postAtFrontOfQueue{\n                if(view!==w)return@postAtFrontOfQueue\n                requestId++;busy=false\n                conceal(w)\n                w.evaluateJavascript("if(typeof GPQ17Clear===\'function\')GPQ17Clear()",null)\n                if(ready&&w.url==url)read(w)\n            }\n        }\n    }\n\n    private var ateAllButton:'), ('        if(previewPending||view!==w||!ready)return', '        if(previewPending||view!==w||!ready||!GfV3RestoreFence.isPresentationCurrent(wanted.restoreEpoch))return'), ('fresh!=wanted||offered!=wanted)', 'fresh!=wanted||offered!=wanted||!GfV3RestoreFence.isPresentationCurrent(wanted.restoreEpoch))'), ('                    .setPositiveButton("Закрыть",null).show()', '                    .setPositiveButton("Закрыть",null).show()\n                if(!GfV3RestoreFence.isPresentationCurrent(wanted.restoreEpoch))setOffered(null)'), ('                    display.toString() to comparable', '                    Triple(display.toString(),comparable,stamp.getString("restoreEpoch").toLong())'), ('                if(raw==null){', '                if(raw==null||!GfV3RestoreFence.isPresentationCurrent(raw.third)){'), ('if(ack=="true"){reveal(w);setOffered(raw.second)}else conceal(w)', 'if(ack=="true"&&GfV3RestoreFence.isPresentationCurrent(raw.third)){reveal(w);setOffered(raw.second)}else conceal(w)'), ('        view=w;setContentView(w)', '        view=w;watchRestore(w);setContentView(w)'), ('        val w=view;view=null\n', '        val w=view;view=null\n        restoreWatch?.close();restoreWatch=null\n'), ('        worker.shutdownNow()\n', '        restoreWatch?.close();restoreWatch=null\n        worker.shutdownNow()\n')], 'qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt': [('    @Test fun q17PlateNativeAteAllOpensReadOnlyStartedMealPreview', '    @Test fun q17NativePreviewClearsDuringRestoreAndReopensOnlyOnFreshRead'), ('            assertFalse(ret017StoredSession(sid).has("actualPlate"))\n            s.moveToState', '            assertFalse(ret017StoredSession(sid).has("actualPlate"))\n            val oldDialog=waitFor("Cannot inspect the open dialog"){a->\n                val f=GfV3Q17PlateActivity::class.java.getDeclaredField("openPreview").apply{isAccessible=true}\n                (f.get(a) as? android.app.AlertDialog)?.takeIf{it.isShowing}\n            }\n            val fenceBefore=GfV3RestoreFence.capture{Unit}.first\n            val entered=java.util.concurrent.CountDownLatch(1)\n            val finish=java.util.concurrent.CountDownLatch(1)\n            val restoreWorker=java.util.concurrent.Executors.newSingleThreadExecutor()\n            try {\n                val heldRestore=restoreWorker.submit{\n                    GfV3RestoreFence.restore{\n                        entered.countDown()\n                        check(finish.await(20,java.util.concurrent.TimeUnit.SECONDS))\n                    }\n                }\n                assertTrue(entered.await(10,java.util.concurrent.TimeUnit.SECONDS))\n                assertFalse(GfV3RestoreFence.isPresentationCurrent(fenceBefore))\n                waitFor("Open preview remained visible during blocked restore"){a->\n                    true.takeIf{!oldDialog.isShowing&&button(a)?.visibility==android.view.View.GONE}\n                }\n                assertEquals(before,rowState())\n                finish.countDown()\n                heldRestore.get(10,java.util.concurrent.TimeUnit.SECONDS)\n            }finally{finish.countDown();restoreWorker.shutdownNow()}\n            waitFor("No fresh button after invalidation"){a->true.takeIf{button(a)?.isShown==true&&button(a)?.isEnabled==true}}\n            s.onActivity{a->assertTrue(button(a).performClick())}\n            val reopened=waitFor("No fresh preview after invalidation"){a->\n                val f=GfV3Q17PlateActivity::class.java.getDeclaredField("openPreview").apply{isAccessible=true}\n                (f.get(a) as? android.app.AlertDialog)?.takeIf{it.isShowing&&it!==oldDialog}\n            }\n            val keeper=GfV3EncryptedSnapshot(ctx,helper)\n            val scratch="qa-preview-snapshot-only".toCharArray()\n            val snapshot=keeper.createEncrypted(scratch)\n            try{keeper.restoreEncrypted(snapshot,scratch,started)}finally{snapshot.fill(0);scratch.fill(\' \')}\n            assertEquals(started,currentRevision())\n            waitFor("Same-revision encrypted restore retained old dialog"){true.takeIf{!reopened.isShowing}}\n            waitFor("No fresh route after encrypted restore"){a->true.takeIf{button(a)?.isShown==true&&button(a)?.isEnabled==true}}\n            assertEquals(before,rowState())\n\n            s.moveToState')]}
+          for name,changes in patches.items():
+              p=Path(name)
+              old=p.read_text()
+              assert sha(old)==pins[name],name
+              for a,b in changes:
+                  assert old.count(a)==1,(name,a)
+                  old=old.replace(a,b)
+              assert sha(old)==after[name],name
+              p.write_text(old)
+          cases=['q17NativePreviewClearsDuringRestoreAndReopensOnlyOnFreshRead']
+          Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
+          print(json.dumps({"scope":"DISPOSABLE_QA_APP_RESTORE_PREVIEW_INVALIDATION","sourcePins":after,"selected":cases,"newWritePorts":0,"newJsEndpoints":0}))
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -681,6 +704,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-ret017-native-plate-preview-api31
+          name: q17-ret017-native-plate-restore-api31
           path: evidence/
           if-no-files-found: error
