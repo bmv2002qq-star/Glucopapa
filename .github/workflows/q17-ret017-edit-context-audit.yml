@@ -1,4 +1,4 @@
-name: Runtime cleanup gate second pass and profile concealment
+name: Runtime cleanup compatibility on Android 14 15 and 16
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -10,7 +10,7 @@ permissions:
 jobs:
   focused-api31:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "415c94238d9e1d7a326a067ddd2a1b5517460ffb"
+          test "$(git rev-parse HEAD^)" = "a2a5a648fa96d7de561156b8c4a84183857a49d6"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -169,7 +169,15 @@ jobs:
           set -euo pipefail
           [[ "$(adb get-serialno)" == emulator-* ]]
           [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
-          [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == 31 ]]
+          expected_api="$1"
+          [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == "$expected_api" ]]
+          mkdir -p "evidence/api-$expected_api"
+          dst="evidence/api-$expected_api"
+          adb shell getprop ro.build.version.sdk | tr -d '\r' > "$dst/api.txt"
+          printf 'CLEAN_RUNTIME_EXACT_API %s\n' "$expected_api"
+          (cd qa-android && sha256sum -c ../evidence/apk-sha256.txt) > "$dst/apk-validation.txt"
+          cat "$dst/apk-validation.txt"
+          cat evidence/apk-sha256.txt
           runner=qa-transfer/q17/integration
           selector=$(python3 -c 'import json; d=json.load(open("qa-transfer/q17/integration/tests.json")); print(",".join(c+"#"+m for c,ms in d.items() for m in ms))')
           mapfile -t apps < <(find qa-android/app/build/outputs/apk/debug -name '*.apk' -type f)
@@ -177,25 +185,61 @@ jobs:
           [[ ${#apps[@]} == 1 && ${#tests[@]} == 1 ]]
           adb install "${apps[0]}"
           adb install "${tests[0]}"
-          adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee evidence/ordinary.log
-          python3 "$runner/verify_instrument.py" evidence/ordinary.log ordinary | tee evidence/verified.json
+          adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$dst/ordinary.log"
+          python3 "$runner/verify_instrument.py" "$dst/ordinary.log" ordinary | tee "$dst/verified.json"
+          printf 'passed\n' > "$dst/verdict.txt"
           SH
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
+      - name: Run the same ten cases on API 34
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 31
+          api-level: 34
           target: google_apis
           arch: x86_64
           disable-animations: true
           emulator-boot-timeout: 600
-          script: bash /tmp/q17-ret017-edit-context-audit.sh
+          script: bash /tmp/q17-ret017-edit-context-audit.sh 34
+      - name: Run the same ten cases on API 35
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: bash /tmp/q17-ret017-edit-context-audit.sh 35
+      - name: Run the same ten cases on API 36
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: bash /tmp/q17-ret017-edit-context-audit.sh 36
+      - name: Require verified matrix outcomes on all three APIs
+        if: always()
+        run: |
+          failed=0
+          for api in 34 35 36; do
+            if [[ -f "evidence/api-$api/verdict.txt" ]] && grep -qx passed "evidence/api-$api/verdict.txt"; then
+              echo "API $api: 10/10 verified"
+            else
+              echo "API $api: not verified"
+              failed=1
+            fi
+          done | tee evidence/matrix-summary.txt
+          [[ $(grep -c '10/10 verified' evidence/matrix-summary.txt) == 3 ]]
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: clean-runtime-second-pass-profile-api31
+          name: clean-runtime-api34-api35-api36
           path: evidence/
           if-no-files-found: error
