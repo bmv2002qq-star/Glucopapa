@@ -1,4 +1,4 @@
-name: Q17 exact native regression on Android 12 14 15 16
+name: Q17 stored Q04 draft to confirmed native plan
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -10,7 +10,7 @@ permissions:
 jobs:
   focused-api31:
     runs-on: ubuntu-24.04
-    timeout-minutes: 65
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "ed255fa85d62a3af444ef21665a004ef6197c871"
+          test "$(git rev-parse HEAD^)" = "5c2d1ad96693020650c70e0a4670ae269be7af5c"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -797,21 +797,27 @@ jobs:
           Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
           print(json.dumps({"scope":"DISPOSABLE_QA_APP_EXACT_SYNTHETIC_NATIVE_FINISH","sourcePins":after,"selected":cases,"newGrants":0,"newJsEndpoints":0}))
           PY
-      - name: Pin exact eight native regression scenarios
+      - name: Stage one exact reference-size stored draft in AndroidTest only
         run: |
           set -euo pipefail
-          python3 - <<'PY' | tee evidence/native-matrix-selection.json
-          import json,hashlib,re
+          python3 - <<'PY' | tee evidence/q17-draft-plan-source.txt
+          import hashlib,json
           from pathlib import Path
-          t=Path('qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt')
-          p=Path('qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3Q17PlateActivity.kt')
-          pins={t:'7e09f3f16c04c6ac35c29b103dd28b32f8d62faa852818b185843beda25e0f02',p:'181eaa406d6f87d6ea706e0f62d62860718016c5dc3f4d17329c52d14b430c13'}
-          for file,digest in pins.items(): assert hashlib.sha256(file.read_bytes()).hexdigest()==digest, file
-          cases=["q17ActualAppNativeConfirmWritesExactlyOneSyntheticDistinctTimeMeal","q17NativeFinishPreservesDistinctCompletionAndConfirmationInQaLedger","q17NativeActualEditorRequiresReasonKeepsPlanAndDoesNotWrite","q17NativeActualCopyRequiresSeparateNonWritingFinishReview","q17NativePreviewClearsDuringRestoreAndReopensOnlyOnFreshRead","q17FinishFactRoundTripsExactlyOnceThroughQ03AndQ14","ret017DraftCannotBePromotedBySourceRename","ret017ZeroEmptyActualCurrentContractDiagnostic"]
-          assert len(set(cases))==8
-          for case in cases: assert len(re.findall(r'@Test\s+fun\s+'+re.escape(case)+r'\s*\(',t.read_text()))==1,case
-          Path('qa-transfer/q17/integration/tests.json').write_text(json.dumps({'org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest':cases}))
-          print(json.dumps({'scope':'DISPOSABLE_QA_NATIVE_CANDIDATE_API_MATRIX','apis':[31,34,35,36],'app':pins[p],'test':pins[t],'cases':cases}))
+          sha=lambda s:hashlib.sha256(s.encode()).hexdigest()
+          p=Path('qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt')
+          s=p.read_text()
+          assert sha(s)=='7e09f3f16c04c6ac35c29b103dd28b32f8d62faa852818b185843beda25e0f02'
+          assert s.count("\n}\n")==1
+          s=s.replace("\n}\n","\n"+'    @Test fun q17StoredQ04DraftBecomesOnlyOneExplicitPlanWithoutFact() {\n        val storage=nativeStorage()\n        acceptedMealFacts(storage)\n        val gateway=GfV3NativeModuleGateway(storage,GfV3NativeWriter(helper),GfV3CorrectionWriter(helper),helper)\n        val worker=java.util.concurrent.Executors.newSingleThreadExecutor()\n        val results=java.util.concurrent.LinkedBlockingQueue<Q17DraftPlanReferenceQa.Result>()\n        val qa=Q17DraftPlanReferenceQa(ctx.assets,storage,drafts,gateway,worker)\n        fun put(amount:Double,key:String){\n            drafts.save(command("plate",JSONArray().put(JSONObject().put("kind","catalog").put("foodId","legacy:0001").put("amount",amount)),currentRevision(),key))\n        }\n        fun tally()=listOf(currentRevision(),count("v3_meal_sessions"),count("v3_meal_history"),\n            count("v3_extended_receipts"),count("v3_events"),count("v3_meal_absorption"))\n        try {\n            put(100.0,"qa-q17-draft-plan-first")\n            val initially=qa.prepare()\n            assertEquals("USER_DRAFT_UNVERIFIED",JSONObject(initially.snapshot).getString("trustStatus"))\n            val first=tally()\n            assertEquals(listOf(0L,0L,0L,0L,0L),first.drop(1))\n            androidx.test.core.app.ActivityScenario.launch(GfV3Q17PlateActivity::class.java).use{screen->\n                fun review(q:Q17DraftPlanReferenceQa.Frozen,approve:Boolean):Q17DraftPlanReferenceQa.Result {\n                    screen.onActivity{a->\n                        val d=qa.show(a,q){results.add(it)}\n                        assertTrue(d.isShowing)\n                        val message=checkNotNull(d.findViewById<android.widget.TextView>(android.R.id.message)).text.toString()\n                        assertTrue(message.contains("Гречка варёная")&&message.contains("100"))\n                        val button=d.getButton(if(approve)android.content.DialogInterface.BUTTON_POSITIVE else android.content.DialogInterface.BUTTON_NEGATIVE)\n                        assertTrue(button.performClick());button.performClick()\n                    }\n                    val result=checkNotNull(results.poll(10,java.util.concurrent.TimeUnit.SECONDS))\n                    worker.submit(Runnable{}).get(10,java.util.concurrent.TimeUnit.SECONDS)\n                    assertTrue(results.isEmpty())\n                    return result\n                }\n                assertEquals("CANCELLED",review(initially,false).status)\n                assertEquals(first,tally())\n                val editedAway=qa.prepare()\n                put(50.0,"qa-q17-draft-plan-nonref")\n                assertEquals("QA_ONLY_REFERENCE_AMOUNT",runCatching{qa.prepare()}.exceptionOrNull()?.message)\n                val afterEdit=tally()\n                assertEquals("REJECTED",review(editedAway,true).status)\n                assertEquals(afterEdit,tally())\n                put(100.0,"qa-q17-draft-plan-fresh")\n                val stale=qa.prepare()\n                val restoreRev=currentRevision()\n                val keeper=GfV3EncryptedSnapshot(ctx,helper)\n                val password="qa-q17-draft-plan-snapshot".toCharArray()\n                val backup=keeper.createEncrypted(password)\n                try{keeper.restoreEncrypted(backup,password,restoreRev)}finally{backup.fill(0);password.fill(\' \')}\n                val afterRestore=tally()\n                val denied=review(stale,true)\n                assertEquals("REJECTED",denied.status);assertEquals("RESTORE_EPOCH_CHANGED",denied.reason)\n                assertEquals(afterRestore,tally())\n                val approved=qa.prepare()\n                val saved=review(approved,true)\n                assertEquals(saved.reason,"PLANNED",saved.status)\n                assertEquals(restoreRev+1,checkNotNull(saved.revision))\n                assertEquals(listOf(restoreRev+1,1L,1L,1L,0L,0L),tally())\n                val meal=ret017StoredSession("qa-q17-draft-plan-1")\n                assertEquals("planned",meal.getString("status"))\n                assertEquals(approved.canonical,meal.getJSONObject("plannedPlate").toString())\n                assertFalse(meal.has("actualPlate"));assertFalse(meal.has("userConfirmed"))\n                assertEquals("USER_DRAFT_UNVERIFIED",drafts.readPlateForQ17().getString("trustStatus"))\n                assertEquals(100.0,drafts.readPlateForQ17().getJSONArray("plate").getJSONObject(0).getDouble("amount"),0.0)\n            }\n        }finally{worker.shutdownNow()}\n    }\n\n'+"}\n")
+          assert sha(s)=='cd59b21ab33fb03d360b6196b9adc37901e12ea036c03c57e0a1a45a57e603fd'
+          p.write_text(s)
+          q=Path('qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q17DraftPlanReferenceQa.kt')
+          h='package org.glukopapa.v3.m00\n\nimport android.app.Activity\nimport android.app.AlertDialog\nimport android.content.res.AssetManager\nimport android.util.JsonReader\nimport android.util.JsonToken\nimport java.time.Instant\nimport java.util.concurrent.Executor\nimport java.util.concurrent.atomic.AtomicBoolean\nimport org.json.JSONArray\nimport org.json.JSONObject\n\n/** Single reference-size item test only. No runtime draft converter or general writer authority. */\ninternal class Q17DraftPlanReferenceQa(\n    assets:AssetManager,private val storage:GfV3Storage,private val drafts:GfV3Q04NutritionDrafts,\n    private val gateway:GfV3NativeModuleGateway,private val worker:Executor\n){\n    private val reference by lazy { readReference(assets) }\n    data class Frozen(val snapshot:String,val stamp:String,val canonical:String){\n        internal val used=AtomicBoolean(false)\n        internal val shown=AtomicBoolean(false)\n    }\n    data class Result(val status:String,val revision:Long?=null,val reason:String?=null)\n\n    private fun readReference(assets:AssetManager):JSONObject =\n        assets.open("www/q04/nutrition.html").bufferedReader(Charsets.UTF_8).use{input->\n            val marker="<script id=\\"foodsData\\" type=\\"application/json\\">"\n            var seen=0\n            var scanned=0\n            while(seen<marker.length){\n                check(++scanned<=1_048_576){"QA_REFERENCE_CATALOG_MISSING"}\n                val ch=input.read()\n                check(ch>=0){"QA_REFERENCE_CATALOG_MISSING"}\n                seen=if(ch==marker[seen].code)seen+1 else if(ch==marker[0].code)1 else 0\n            }\n            val keys=listOf("carbs","protein","fat","kcal")\n            var match:JSONObject?=null\n            JsonReader(input).use{reader->\n                reader.beginArray()\n                while(reader.hasNext()){\n                    reader.beginObject()\n                    val item=JSONObject()\n                    while(reader.hasNext()){\n                        val key=reader.nextName()\n                        when {\n                            key in setOf("id","name","unit","basis","nutritionStatus")&&reader.peek()==JsonToken.STRING->item.put(key,reader.nextString())\n                            key in keys&&reader.peek()==JsonToken.NUMBER->item.put(key,reader.nextDouble())\n                            else->reader.skipValue()\n                        }\n                    }\n                    reader.endObject()\n                    if(item.optString("id")=="legacy:0001"){\n                        check(match==null&&item.optString("unit")=="г"&&item.optString("basis")=="per_100g"&&\n                            item.optString("nutritionStatus")=="legacy_reference"&&keys.all{item.opt(it) is Number}){"QA_REFERENCE_CONTRACT"}\n                        match=item\n                    }\n                }\n                reader.endArray()\n            }\n            checkNotNull(match){"QA_REFERENCE_CATALOG_MISSING"}\n        }\n\n    /** A point-in-time read, not a permission check or write. */\n    fun prepare():Frozen {\n        val row=reference // immutable packaged source; I/O before the restore fence\n        return GfV3RestoreFence.capture {\n        val stamp=storage.readShellStamp()\n        check(stamp.getString("profileId")=="qa-q04"){"QA_FIXTURE_ONLY"}\n        val handoff=GfV3Q17ReadContext(storage,drafts).readDraft()\n        check(handoff.getLong("revision")==stamp.getLong("revision")&&\n            handoff.getString("restoreEpoch")==stamp.getLong("restoreEpoch").toString()){"QA_DRAFT_STALE"}\n        val chosen=handoff.getJSONArray("plate")\n        require(chosen.length()==1){"QA_ONLY_SINGLE_REFERENCE_LINE"}\n        val raw=chosen.getJSONObject(0)\n        require(raw.optString("kind")=="catalog"&&raw.optString("foodId")=="legacy:0001"&&\n            (raw.opt("amount") as? Number)?.toDouble()==100.0){"QA_ONLY_REFERENCE_AMOUNT"}\n        val item=JSONObject().put("name",row.getString("name")).put("unit",row.getString("unit"))\n            .put("nutritionStatus",row.getString("nutritionStatus")).put("amount",100.0)\n        val totals=JSONObject().put("count",1).put("amount",100.0)\n        for(k in listOf("carbs","protein","fat","kcal")){\n            val n=row.getDouble(k);item.put(k,n);totals.put(k,n)\n        }\n        val candidate=JSONObject().put("schema","GFPlate.v1").put("source","GFNutrition").put("containsEstimatedValues",true)\n            .put("items",JSONArray().put(item)).put("totals",totals)\n        GfV3PlateContract.validate(candidate,"PLANNED")\n        Frozen(handoff.toString(),stamp.toString(),candidate.toString())\n        }.second\n    }\n\n    private fun confirm(q:Frozen):Result=try{\n        val stamp=JSONObject(q.stamp)\n        GfV3RestoreFence.requireCurrent(stamp.getLong("restoreEpoch")){\n            check(q.used.compareAndSet(false,true)){"QA_ALREADY_USED"}\n            val fresh=prepare()\n            check(fresh==q){"QA_DRAFT_STALE"}\n            val p=GfV3Q04MealFacts(gateway.bindInstalledAdapter("GFNutrition"))\n            val result=p.plan("qa-q17-draft-plan-1",JSONObject(q.canonical),"qa-q17-draft-plan-receipt",\n                stamp.getLong("revision"),Instant.now().toString())\n            check(result.getBoolean("created"))\n            Result("PLANNED",result.getLong("revision"))\n        }\n    }catch(e:Exception){Result("REJECTED",reason=e.message)}\n\n    fun show(a:Activity,frozen:Frozen,onResult:(Result)->Unit):AlertDialog{\n        check(frozen.shown.compareAndSet(false,true)){"QA_ALREADY_SHOWN"}\n        val settled=AtomicBoolean()\n        val item=JSONObject(frozen.canonical).getJSONArray("items").getJSONObject(0)\n        fun finish(positive:Boolean){\n            if(settled.compareAndSet(false,true)){\n                if(positive)worker.execute{onResult(confirm(frozen))}\n                else{frozen.used.set(true);onResult(Result("CANCELLED"))}\n            }\n        }\n        return AlertDialog.Builder(a).setTitle("Подтвердить тестовый план")\n            .setMessage(item.getString("name")+" · "+item.get("amount")+" "+item.getString("unit"))\n            .setPositiveButton("Подтвердить план"){_,_->finish(true)}\n            .setNegativeButton("Отмена"){_,_->finish(false)}.create().also{\n                it.setOnDismissListener{finish(false)}\n                it.show()\n            }\n    }\n}\n'
+          assert not q.exists() and sha(h)=='449a1dfdd54118fadb4fd69b0d673198d462c2fe39208887d27965a53749abe6'
+          q.write_text(h)
+          cases=["q17StoredQ04DraftBecomesOnlyOneExplicitPlanWithoutFact"]
+          Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
+          print(json.dumps({"scope":"ANDROIDTEST_ONLY_REFERENCE_DRAFT_TO_CONFIRMED_PLAN","testSHA256":sha(s),"helperSHA256":sha(h),"selected":cases,"appSourceChanges":0}))
           PY
       - uses: actions/setup-java@v4
         with:
@@ -834,13 +840,14 @@ jobs:
           python3 qa-transfer/q17/route-integration/verify_package.py "${apps[0]}" | tee evidence/package.json
           python3 - <<'PY' | tee evidence/two-times-sink-apk-scope.txt
           import glob,zipfile
-          def marker(pattern):
+          def marker(pattern, token):
               apks=glob.glob(pattern,recursive=True)
               assert len(apks)==1,apks
               with zipfile.ZipFile(apks[0]) as z:
-                  return any(b"Q17DistinctTimesQaSink" in z.read(n) for n in z.namelist() if n.startswith("classes") and n.endswith(".dex"))
-          assert not marker("qa-android/app/build/outputs/apk/debug/**/*.apk")
-          assert marker("qa-android/app/build/outputs/apk/androidTest/debug/**/*.apk")
+                  return any(token in z.read(n) for n in z.namelist() if n.startswith("classes") and n.endswith(".dex"))
+          for token in (b"Q17DistinctTimesQaSink", b"Q17DraftPlanReferenceQa"):
+              assert not marker("qa-android/app/build/outputs/apk/debug/**/*.apk", token)
+              assert marker("qa-android/app/build/outputs/apk/androidTest/debug/**/*.apk", token)
           print("synthetic writer present in AndroidTest APK only")
           PY
       - name: Prepare exact test selector
@@ -849,12 +856,7 @@ jobs:
           set -euo pipefail
           [[ "$(adb get-serialno)" == emulator-* ]]
           [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
-          expected_api="$1"
-          [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == "$expected_api" ]]
-          mkdir -p "evidence/api-$expected_api"
-          dst="evidence/api-$expected_api"
-          adb shell getprop ro.build.version.sdk | tr -d '\r' > "$dst/api.txt"
-          (cd qa-android && sha256sum -c ../evidence/apk-sha256.txt) > "$dst/apk-validation.txt"
+          [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == 31 ]]
           runner=qa-transfer/q17/integration
           selector=$(python3 -c 'import json; d=json.load(open("qa-transfer/q17/integration/tests.json")); print(",".join(c+"#"+m for c,ms in d.items() for m in ms))')
           mapfile -t apps < <(find qa-android/app/build/outputs/apk/debug -name '*.apk' -type f)
@@ -862,71 +864,25 @@ jobs:
           [[ ${#apps[@]} == 1 && ${#tests[@]} == 1 ]]
           adb install "${apps[0]}"
           adb install "${tests[0]}"
-          adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$dst/ordinary.log"
-          python3 "$runner/verify_instrument.py" "$dst/ordinary.log" ordinary | tee "$dst/verified.json"
-          printf 'passed\n' > "$dst/verdict.txt"
+          adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee evidence/ordinary.log
+          python3 "$runner/verify_instrument.py" evidence/ordinary.log ordinary | tee evidence/verified.json
           SH
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run the same eight cases on API 31
-        continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
+      - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 31
           target: google_apis
           arch: x86_64
           disable-animations: true
           emulator-boot-timeout: 600
-          script: bash /tmp/q17-ret017-edit-context-audit.sh 31
-      - name: Run the same eight cases on API 34
-        continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          disable-animations: true
-          emulator-boot-timeout: 600
-          script: bash /tmp/q17-ret017-edit-context-audit.sh 34
-      - name: Run the same eight cases on API 35
-        continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          disable-animations: true
-          emulator-boot-timeout: 600
-          script: bash /tmp/q17-ret017-edit-context-audit.sh 35
-      - name: Run the same eight cases on API 36
-        continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 36
-          target: google_apis
-          arch: x86_64
-          disable-animations: true
-          emulator-boot-timeout: 600
-          script: bash /tmp/q17-ret017-edit-context-audit.sh 36
-      - name: Require verified matrix outcomes on all four APIs
-        if: always()
-        run: |
-          failed=0
-          for api in 31 34 35 36; do
-            if [[ -f "evidence/api-$api/verdict.txt" ]] && grep -qx passed "evidence/api-$api/verdict.txt"; then
-              echo "API $api: 8/8 verified"
-            else
-              echo "API $api: not verified"
-              failed=1
-            fi
-          done | tee evidence/matrix-summary.txt
-          [[ $(grep -c '8/8 verified' evidence/matrix-summary.txt) == 4 ]]
+          script: bash /tmp/q17-ret017-edit-context-audit.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-native-candidate-api31-api34-api35-api36
+          name: q17-native-confirm-one-reference-draft-api31
           path: evidence/
           if-no-files-found: error
