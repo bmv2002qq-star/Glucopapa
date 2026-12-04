@@ -1,4 +1,4 @@
-name: Q17 API31 timestamp compatibility and affected Q13 RET017 controls
+name: Q17 rollback on last database operation in AndroidTest only
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "e48d3c9019a83aa8d6d152c84c5aed7b9096a657"
+          test "$(git rev-parse HEAD^)" = "04a7055068010c27bfc60e5652ee0338ea1bc475"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -466,6 +466,23 @@ jobs:
           console.log('Q03_M02_NATIVE_FRACTION_READ_ONLY_PASS');
           JS
           node /tmp/q03-m02-native-fraction.cjs | tee evidence/q03-m02-native-submillisecond-host.txt
+      - name: Install isolated late-write failure test in androidTest only
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee evidence/q17-late-sql-rollback-test.json
+
+          import hashlib,json
+          from pathlib import Path
+          f=Path('qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt')
+          s=f.read_text()
+          sha=lambda a:hashlib.sha256(a.encode()).hexdigest()
+          assert sha(s)=='47a47981913000356013576e81bb7bb446987b9ffc32d7a863907e3617a897ca'
+          s=s.rstrip()[:-1]+'\n    @Test fun q17CompletionRollsBackWhenFinalChangeFeedWriteFails(){\n        val storage=nativeStorage()\n        val facts=acceptedMealFacts(storage)\n        val plate=confirmedMealPlate()\n        val sid="q17-qa-late-failure-session"\n        val beforePlan=currentRevision()\n        val r1=facts.plan(sid,plate,"q17-qa-late-failure-plan",beforePlan,mealTime).getLong("revision")\n        val r2=facts.start(sid,plate,"q17-qa-late-failure-start",r1,mealTime).getLong("revision")\n        val writer=GfV3Q17NativeStart(storage,helper,GfV3NativeWriter(helper))\n        fun meta():Pair<Long,Long> = helper.readableDatabase.rawQuery(\n            "SELECT revision,input_revision FROM v3_meta WHERE id=1",null).use { c ->\n                assertTrue(c.moveToFirst())\n                c.getLong(0) to c.getLong(1)\n            }\n        val original=ret017StoredSession(sid).toString()\n        val beforeMeta=meta()\n        val tables=listOf("v3_meal_sessions","v3_meal_history","v3_record_owners","v3_events",\n            "v3_extended_receipts","v3_audit","v3_extended_change_feed","v3_meal_absorption")\n        val beforeCount=tables.associateWith(::count)\n        assertEquals(r2,beforeMeta.first)\n        assertEquals(0L,beforeCount["v3_events"])\n        val reviewed=checkNotNull(writer.readActive())\n        val end=Instant.parse(mealTime).plusSeconds(60)\n        val interrupted=GfV3Q17NativeStart.FinishTicket(reviewed,end)\n        val db=helper.writableDatabase\n        // Tests only. Deterministic database exception after event, history, revision, receipt and audit.\n        // This does not install a trigger in the app or simulate an operating-system kill.\n        db.execSQL("""\n            CREATE TRIGGER qa_q17_abort_final_feed BEFORE INSERT ON v3_extended_change_feed\n            WHEN NEW.domain=\'mealSessions\' AND NEW.record_id=\'q17-qa-late-failure-session\'\n            BEGIN SELECT RAISE(ABORT,\'Q17_TEST_ONLY_ABORT_LATE_FEED\'); END\n        """.trimIndent())\n        try {\n            val error=runCatching{writer.finishAll(interrupted,Instant.now())}.exceptionOrNull()\n            assertNotNull("Expected database rollback",error)\n            assertTrue(generateSequence(error){it.cause}.any {\n                it.message?.contains("Q17_TEST_ONLY_ABORT_LATE_FEED")==true\n            })\n            assertEquals(beforeMeta,meta())\n            assertEquals(beforeCount,tables.associateWith(::count))\n            assertEquals(original,ret017StoredSession(sid).toString())\n            assertEquals(reviewed,writer.readActive())\n        } finally {\n            db.execSQL("DROP TRIGGER qa_q17_abort_final_feed")\n        }\n        assertTrue(runCatching{writer.finishAll(interrupted,Instant.now())}.isFailure)\n        assertEquals(beforeCount,tables.associateWith(::count))\n        val retry=GfV3Q17NativeStart.FinishTicket(checkNotNull(writer.readActive()),end)\n        val receipt=writer.finishAll(retry,Instant.now())\n        assertTrue(receipt.getBoolean("created"))\n        assertEquals(sid,receipt.getString("recordId"))\n        assertEquals(r2+1,meta().first)\n        assertEquals("completed",ret017StoredSession(sid).getString("status"))\n        assertEquals(end.toString(),ret017StoredSession(sid).getString("completedAtUtc"))\n        for(name in listOf("v3_events","v3_meal_history","v3_extended_receipts","v3_audit","v3_extended_change_feed")){\n            assertEquals(name,checkNotNull(beforeCount[name])+1L,count(name))\n        }\n        assertEquals(beforeCount["v3_meal_sessions"],count("v3_meal_sessions"))\n        assertEquals(beforeCount["v3_meal_absorption"],count("v3_meal_absorption"))\n        assertTrue(runCatching{writer.finishAll(retry,Instant.now())}.isFailure)\n        assertEquals(1L,count("v3_events"))\n    }\n'+'}\n'
+          assert sha(s)=='6cabff54578e531cd52093a89e8e16d1941a37def18484b80fe3667a6803fc76'
+          f.write_text(s)
+          Path('qa-transfer/q17/integration/tests.json').write_text(json.dumps({'org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest': ['q17CompletionRollsBackWhenFinalChangeFeedWriteFails']}))
+          print(json.dumps({'scope': 'Q17_LATE_SQL_FAILURE_ROLLBACK_TEST_ONLY', 'testSha256': '6cabff54578e531cd52093a89e8e16d1941a37def18484b80fe3667a6803fc76', 'selection': {'org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest': ['q17CompletionRollsBackWhenFinalChangeFeedWriteFails']}}))
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -512,6 +529,7 @@ jobs:
               assert b"q04:removed-demo-restore-fixture" not in data
               assert hashlib.sha256(z.read('assets/www/q03/gf_normalized_facts_v3.js')).hexdigest()=='77e3ef9511b12e3bf3ecf8be20077c37a4ebb021a2f73215dde609a16c6b8586'
               assert hashlib.sha256(z.read('assets/www/m02/gf_journal_readonly_shared.js')).hexdigest()=='bbc2e46d07f6156efe064fbac315c2082905fb63b130bc62d19c327733978d2c'
+              assert b"Q17_TEST_ONLY_ABORT_LATE_FEED" not in data and b"qa_q17_abort_final_feed" not in data
               print(json.dumps({"scope":"Q01_Q02_Q03_Q04_Q07_Q08_Q14_Q17_KNOWN_DEMO_MARKERS","status":"PASS"}))
           PY
       - name: Prepare exact test selector
@@ -535,36 +553,6 @@ jobs:
           adb install "${tests[0]}"
           adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$proofdir/ordinary.log"
           python3 "$runner/verify_instrument.py" "$proofdir/ordinary.log" ordinary | tee "$proofdir/verified.json"
-          appid=org.glukopapa.v3.m00.q06qa
-          restartclass=org.glukopapa.v3.m00.Q17OwnerLifecycleInstrumentedTest
-          localverify=$(mktemp -d)
-          cp "$runner/verify_instrument.py" "$localverify/"
-          for name in q17Lifecycle01PlanAndStartFromRealQ04Screen q17Lifecycle02ResumeAfterProcessRestartAndConfirm q17Lifecycle03ReopenCompletedFactWithoutReplay; do
-            adb shell am force-stop "$appid"
-            adb shell am force-stop "$appid.test"
-            adb shell am instrument -w -r -e class "$restartclass#$name" "$appid.test/androidx.test.runner.AndroidJUnitRunner" | tr -d '\r' | tee "$proofdir/$name.log"
-            printf '{"%s":["%s"]}\n' "$restartclass" "$name" > "$localverify/tests.json"
-            python3 "$localverify/verify_instrument.py" "$proofdir/$name.log" ordinary | tee "$proofdir/$name.verified.json"
-          done
-          adb shell run-as "$appid" cat files/q17-lifecycle-test-handoff.json | tr -d '\r' | tee "$proofdir/q17-process-proof.json"
-          python3 - "$proofdir/q17-process-proof.json" <<'PY'
-          import json,sys
-          d=json.load(open(sys.argv[1]))
-          assert d["scope"]=="Q17_PROCESS_RESTART_ONE_FACT"
-          assert len({d["phase1Pid"],d["phase2Pid"],d["phase3Pid"]})==3
-          assert d["journalFacts"]==1 and d["receipts"]==3 and d["sameOwnedSession"] is True and d["noReplay"] is True
-          print(json.dumps(d))
-          PY
-          mkdir -p "$localverify/affected"
-          cp "$runner/verify_instrument.py" "$localverify/affected/"
-          cat > "$localverify/affected/tests.json" <<'SELECT'
-          {"org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest": ["q17ToGFStorageToQ13RequiresExplicitConfirmationAndKeepsOriginalFacts", "correctionsOnEitherFactInvalidateOnlyAssociationUntilReconfirmation", "lookupAndConfirmationFailClosedForImproperModuleScopeOrProfile", "encryptedRestoreKeepsLinkAndInvalidatesTheOldConfirmationAndReader", "q17Q13HistoryPagesExposeVerifiedLinksOnly", "q17Q13HistoryPagesRejectStaleOrInvalidatedAssociations", "q17Q13CompletedSnapshotRetainsAllVerifiedIdentities", "q17Q13CompletedSnapshotRejectsPartialOrChangedSession", "q17Q13CompletedSnapshotDoesNotTurnMissingEndpointIntoNoMeal", "q17ActualPlateReadsRestoredDraftWithoutReplayingWrites", "q17ActualPlateWebViewDeniesExternalNavigationAndStorage"], "org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest": ["ret017EditSameRevisionRestoreMustInvalidatePendingCorrection", "ret017EditFreshAfterSameRevisionRestoreControl", "ret017EditRestoredDifferentPayloadSameRevisionMustReject", "ret017TimeEndBeforeStartMustReject", "ret017TimeConfirmedStartCannotReplaceRecordedStart", "ret017ReceiptCannotBeReplayedByDifferentOwner"], "org.glukopapa.v3.m00.Q03AndroidReadOnlyTest": ["ret017Q03ContradictoryMealIsNotCounted", "ret017ActualJournalContradictionHasNoConfirmedLabelOrTotals"]}
-          SELECT
-          affected=$(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(",".join(c+"#"+m for c,ms in d.items() for m in ms))' "$localverify/affected/tests.json")
-          adb shell am force-stop "$appid"
-          adb shell am force-stop "$appid.test"
-          adb shell am instrument -w -r -e class "$affected" "$appid.test/androidx.test.runner.AndroidJUnitRunner" | tr -d '\r' | tee "$proofdir/q17-affected-q13-ret017.log"
-          python3 "$localverify/affected/verify_instrument.py" "$proofdir/q17-affected-q13-ret017.log" ordinary | tee "$proofdir/q17-affected-q13-ret017.verified.json"
           SH
       - name: Enable KVM
         run: |
@@ -583,6 +571,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-q03-m02-native-fraction-api31-and-q13-ret017
+          name: q17-late-sql-rollback-test-only-api31
           path: evidence/
           if-no-files-found: error
