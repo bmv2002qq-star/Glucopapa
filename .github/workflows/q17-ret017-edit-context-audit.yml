@@ -1,4 +1,4 @@
-name: Runtime cleanup compatibility on Android 14 15 and 16
+name: Q17 native start using existing owned plan
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -10,7 +10,7 @@ permissions:
 jobs:
   focused-api31:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "a2a5a648fa96d7de561156b8c4a84183857a49d6"
+          test "$(git rev-parse HEAD^)" = "bca5f77b763870b3b9727b25d563200f9b4ebdb1"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -122,6 +122,44 @@ jobs:
           p.write_text(s)
           print(json.dumps({'scope': 'CLEAN_RUNTIME_PROFILE_COVER_RECHECK', 'pins': {'qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3Q17PlateActivity.kt': 'ffb3f97435ec3b4631a89fc568d61588adbc9ab6f13112a0439398fd61a0b9dc', 'qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q17FactLinkInstrumentedTest.kt': '5a49a4509f20cfb0118abb4767fd085de9d31af1024329972b92e7e5cae43967'}}))
           PY
+      - name: Offer native start for one previously owned stored plan
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee evidence/q17-native-owned-plan-start.json
+          import hashlib,json
+          from pathlib import Path
+          sha=lambda s:hashlib.sha256(s.encode()).hexdigest()
+          p=Path('qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3Q17PlateActivity.kt')
+          s=p.read_text()
+          assert sha(s)=='ffb3f97435ec3b4631a89fc568d61588adbc9ab6f13112a0439398fd61a0b9dc'
+          assert s.count('    // Keep the renderer attached (it may need to recover)')==1
+          s=s.replace('    // Keep the renderer attached (it may need to recover)','    private var startButton:android.widget.Button?=null\n    private var offeredStart:GfV3Q17NativeStart.Plan?=null\n    private var startDialog:android.app.AlertDialog?=null\n    private fun offerStart(next:GfV3Q17NativeStart.Plan?){\n        if(next!=offeredStart){startDialog?.dismiss();startDialog=null}\n        offeredStart=next\n        startButton?.apply{\n            visibility=if(next==null)android.view.View.GONE else android.view.View.VISIBLE\n            isEnabled=next!=null&&startDialog==null\n        }\n    }\n    private fun <T> withStart(action:(GfV3Q17NativeStart)->T):T {\n        val h=GfDbHelper(applicationContext)\n        return try {\n            val s=GfV3Storage(h,catalogJson,grantsJson,false)\n            action(GfV3Q17NativeStart(s,h,GfV3NativeWriter(h)))\n        }finally{h.close()}\n    }\n    private fun showStart(){\n        val p=offeredStart?:return\n        val button=startButton?:return\n        if(!button.isEnabled||startDialog!=null||!GfV3RestoreFence.isPresentationCurrent(p.epoch))return\n        val items=p.plate().getJSONArray("items")\n        val summary=(0 until items.length()).joinToString("\\n"){index->\n            val item=items.getJSONObject(index)\n            item.getString("name")+" · "+item.get("amount")+" "+item.getString("unit")\n        }\n        val ticket=GfV3Q17NativeStart.Ticket(p)\n        val dialog=android.app.AlertDialog.Builder(this).setTitle("Начать приём пищи")\n            .setMessage(summary+"\\n\\nКоличество и состав из сохранённого плана. Факт съеденного пока не записывается.")\n            .setNegativeButton("Отмена",null).setPositiveButton("Начать",null).create()\n        startDialog=dialog\n        button.isEnabled=false\n        dialog.setOnDismissListener{\n            if(startDialog===dialog){startDialog=null;button.isEnabled=offeredStart==p}\n        }\n        dialog.show()\n        val yes=dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)\n        yes.setOnClickListener{\n            if(!yes.isEnabled||startDialog!==dialog||offeredStart!=p||!dialog.isShowing||\n                !GfV3RestoreFence.isPresentationCurrent(p.epoch))return@setOnClickListener\n            yes.isEnabled=false\n            dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).isEnabled=false\n            dialog.setCancelable(false)\n            val click=java.time.Instant.now()\n            worker.execute{\n                val written=runCatching{withStart{it.start(ticket,click).getBoolean("created")}}.getOrDefault(false)\n                ui.post{\n                    if(startDialog!==dialog||startButton!==button||view==null)return@post\n                    startDialog=null\n                    dialog.dismiss()\n                    offerStart(null)\n                    android.widget.Toast.makeText(this,if(written)"Приём пищи начат" else "Начало не записано",\n                        android.widget.Toast.LENGTH_SHORT).show()\n                    val w=view\n                    if(w!=null&&ready&&!busy&&w.url==url)read(w)\n                }\n            }\n        }\n    }\n\n    // Keep the renderer attached (it may need to recover)')
+          assert s.count('        w.alpha=0f\n')==1
+          s=s.replace('        w.alpha=0f\n','        w.alpha=0f\n        offerStart(null)\n')
+          assert s.count('                    display.toString() to display.getJSONObject("draft").getString("restoreEpoch").toLong()')==1
+          s=s.replace('                    display.toString() to display.getJSONObject("draft").getString("restoreEpoch").toLong()','                    val stamp=display.getJSONObject("draft")\n                    val epoch=stamp.getString("restoreEpoch").toLong()\n                    val start=runCatching{GfV3Q17NativeStart(s,h,GfV3NativeWriter(h)).read()}.getOrNull()?.takeIf{p->\n                        val token=java.security.MessageDigest.getInstance("SHA-256").digest(p.profile.toByteArray(Charsets.UTF_8))\n                            .joinToString(""){"%02x".format(it.toInt() and 255)}\n                        p.epoch==epoch&&p.revision==stamp.getLong("revision")&&token==stamp.getString("profileToken")\n                    }\n                    Triple(display.toString(),epoch,start)')
+          assert s.count('                    if(ack=="true"&&GfV3RestoreFence.isPresentationCurrent(raw.second))reveal(w) else conceal(w)')==1
+          s=s.replace('                    if(ack=="true"&&GfV3RestoreFence.isPresentationCurrent(raw.second))reveal(w) else conceal(w)','                    if(ack=="true"&&GfV3RestoreFence.isPresentationCurrent(raw.second)){reveal(w);offerStart(raw.third)}\n                    else conceal(w)')
+          assert s.count('        conceal(w)\n        w.loadUrl(url)')==1
+          s=s.replace('        conceal(w)\n        w.loadUrl(url)','        startButton=android.widget.Button(this).apply{\n            tag="q17-start-owned-meal";text="Начать приём пищи";visibility=android.view.View.GONE;isEnabled=false\n            setOnClickListener{showStart()}\n        }.also{button->addContentView(button,android.widget.FrameLayout.LayoutParams(\n            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,android.view.ViewGroup.LayoutParams.WRAP_CONTENT,\n            android.view.Gravity.BOTTOM or android.view.Gravity.END))}\n        conceal(w)\n        w.loadUrl(url)')
+          assert s.count('        val w=view;view=null\n')==1
+          s=s.replace('        val w=view;view=null\n','        val w=view;view=null\n        offerStart(null)\n        startButton?.let{(it.parent as? android.view.ViewGroup)?.removeView(it)}\n        startButton=null\n')
+          assert sha(s)=='bdbef88c2b63da15f23ebe557968892d926fd8814113c35f3430a71942a918f7'
+          p.write_text(s)
+          p=Path('qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3Q17NativeStart.kt')
+          assert not p.exists()
+          s='package org.glukopapa.v3.m00\n\nimport java.time.Instant\nimport java.util.UUID\nimport java.util.concurrent.atomic.AtomicBoolean\nimport org.json.JSONObject\n\n/** Existing owned GFStorage plans only. Reads and starts do not create consumption facts. */\ninternal class GfV3Q17NativeStart(private val storage:GfV3Storage,private val helper:GfDbHelper,\n                                private val writer:GfV3NativeWriter){\n    data class Plan(val profile:String,val revision:Long,val inputRevision:Long,val epoch:Long,\n                    val session:String,val sourceRevision:Long,val row:String) {\n        fun plate()=JSONObject(row).getJSONObject("plannedPlate")\n    }\n    class Ticket(val reviewed:Plan) {\n        internal val used=AtomicBoolean(false)\n        internal val key="q17-start-"+UUID.randomUUID()\n    }\n    fun read():Plan?=GfV3RestoreFence.capture {\n        val stamp=storage.readShellStamp()\n        val profile=stamp.opt("profileId") as? String ?: return@capture null\n        val revision=stamp.getLong("revision")\n        val inputRevision=stamp.getLong("inputRevision")\n        val epoch=stamp.getLong("restoreEpoch")\n        val db=helper.readableDatabase\n        db.beginTransactionNonExclusive()\n        try{\n            val current=db.rawQuery("SELECT revision,input_revision FROM v3_meta WHERE id=1 AND profile_id=?",arrayOf(profile)).use{\n                it.moveToFirst()&&it.getLong(0)==revision&&it.getLong(1)==inputRevision\n            }\n            if(!current||!writer.moduleHasWriteRole(db,"GFNutrition","mealFlow"))return@capture null\n            db.rawQuery("SELECT 1 FROM v3_meal_sessions WHERE profile_id=? AND session_status=\'in_progress\' LIMIT 1",arrayOf(profile)).use{\n                if(it.moveToFirst())return@capture null\n            }\n            val plan=db.rawQuery("SELECT s.session_id,s.created_revision,s.payload_json FROM v3_meal_sessions s JOIN v3_record_owners o ON o.profile_id=s.profile_id AND o.domain=\'mealSessions\' AND o.record_id=s.session_id WHERE s.profile_id=? AND s.session_status=\'planned\' AND o.source_module=\'GFNutrition\' LIMIT 2",arrayOf(profile)).use{c->\n                if(!c.moveToFirst())return@capture null\n                val plan=Plan(profile,revision,inputRevision,epoch,c.getString(0),c.getLong(1),c.getString(2))\n                if(c.moveToNext())return@capture null\n                plan\n            }\n            if(!GfV3WriteContract.validId(plan.session)||plan.sourceRevision !in 1..inputRevision)return@capture null\n            db.rawQuery("SELECT payload_json FROM v3_meal_history WHERE profile_id=? AND session_id=? AND created_revision=? AND session_status=\'planned\' AND source_module=\'GFNutrition\'",arrayOf(profile,plan.session,plan.sourceRevision.toString())).use{\n                if(!it.moveToFirst()||it.getString(0)!=plan.row||it.moveToNext())return@capture null\n            }\n            val raw=JSONObject(plan.row)\n            check(raw.opt("sessionId")==plan.session&&raw.opt("status")=="planned"&&!raw.has("actualPlate")&&!raw.has("userConfirmed"))\n            GfV3WriteContract.requireUtc(raw.getString("startedAtUtc"))\n            val plate=plan.plate()\n            GfV3PlateContract.validate(plate,"PLANNED")\n            check(plate.opt("source")=="GFNutrition"&&plate.opt("containsEstimatedValues")==true)\n            db.setTransactionSuccessful();plan\n        }finally{db.endTransaction()}\n    }.second\n\n    fun start(ticket:Ticket,click:Instant):JSONObject {\n        val p=ticket.reviewed\n        return GfV3RestoreFence.requireCurrent(p.epoch) {\n            check(ticket.used.compareAndSet(false,true)){"Q17_START_ALREADY_USED"}\n            check(read()==p){"Q17_START_CONTEXT_CHANGED"}\n            check(click>=Instant.parse(JSONObject(p.row).getString("startedAtUtc"))){"Q17_START_INVALID_TIME"}\n            val gateway=GfV3NativeModuleGateway(storage,writer,GfV3CorrectionWriter(helper),helper)\n            GfV3Q04MealFacts(gateway.bindInstalledAdapter("GFNutrition"))\n                .start(p.session,p.plate(),ticket.key,p.revision,click.toString())\n        }\n    }\n}\n'
+          assert sha(s)=='6d2891480c6ba33c265377e01ac53eb16085f3af206d07343abb46e2628224b0'
+          p.write_text(s)
+          p=Path('qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt')
+          s=p.read_text()
+          assert sha(s)=='b8c52d54b5a4b616043280cd5357674fd2c4219472e520c13b0a871328ab0e5d' and s.rstrip().endswith("}")
+          s=s.rstrip()[:-1]+'    @Test fun q17NativeStartUsesOnlyExistingOwnedPlanAndConsent() {\n        val storage=nativeStorage()\n        val owner=acceptedMealFacts(storage)\n        val db=helper.writableDatabase\n        db.execSQL("UPDATE v3_module_registry SET read_roles_json=\'[\\"food\\"]\' WHERE module_id=\'GFNutrition\'")\n        val sid="q17-test-"+java.util.UUID.randomUUID()\n        val plate=confirmedMealPlate()\n        drafts.save(command("plate",JSONArray().put(JSONObject().put("kind","catalog").put("foodId","legacy:0001").put("amount",100)),\n            currentRevision(),"q17-standalone-start-draft")\n        val base=currentRevision()\n        fun viewCounts()=listOf(currentRevision(),count("v3_meal_sessions"),count("v3_meal_history"),count("v3_events"),count("v3_meal_absorption"))\n        androidx.test.core.app.ActivityScenario.launch(GfV3Q17PlateActivity::class.java).use{scene->\n            fun button(a:GfV3Q17PlateActivity)=a.window.decorView.findViewWithTag<android.widget.Button>("q17-start-owned-meal")\n            val dialogField=GfV3Q17PlateActivity::class.java.getDeclaredField("startDialog").apply{isAccessible=true}\n            fun dialog(a:GfV3Q17PlateActivity)=dialogField.get(a) as? android.app.AlertDialog\n            fun await(label:String,whenTrue:(GfV3Q17PlateActivity)->Boolean){\n                repeat(80){var ok=false;scene.onActivity{ok=whenTrue(it)};if(ok)return;Thread.sleep(150)}\n                error(label)\n            }\n            await("Draft render not visible"){a->a.window.decorView.findViewWithTag<android.view.View>("q17-native-unavailable")?.visibility==android.view.View.GONE}\n            scene.onActivity{a->assertEquals(android.view.View.GONE,checkNotNull(button(a)).visibility)}\n            assertEquals(listOf(base,0L,0L,0L,0L),viewCounts())\n            val plannedAt=Instant.now().minusSeconds(10)\n            owner.plan(sid,plate,"q17-native-start-plan-test",base,plannedAt.toString())\n            fun open(){\n                await("Owned plan start action missing"){button(it)?.let{b->b.isShown&&b.isEnabled}==true}\n                scene.onActivity{a->assertTrue(checkNotNull(button(a)).performClick())}\n                await("Start review missing"){a->\n                    val d=dialog(a)\n                    d?.isShowing==true&&d.findViewById<android.widget.TextView>(android.R.id.message)?.text?.contains("Гречка")==true\n                }\n            }\n            open()\n            scene.onActivity{a->assertTrue(checkNotNull(dialog(a)).getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick())}\n            await("Cancelled review stayed open"){dialog(it)==null}\n            assertEquals(listOf(base+1,1L,1L,0L,0L),viewCounts())\n            open()\n            val snapshot=GfV3EncryptedSnapshot(ctx,helper)\n            val password="q17-existing-plan-test".toCharArray()\n            val backup=snapshot.createEncrypted(password)\n            try{snapshot.restoreEncrypted(backup,password,base+1)}finally{backup.fill(0);password.fill(\' \')}\n            await("Restoration retained old start review"){dialog(it)==null}\n            assertEquals(listOf(base+1,1L,1L,0L,0L),viewCounts())\n            open()\n            scene.onActivity{a->\n                val yes=checkNotNull(dialog(a)).getButton(android.content.DialogInterface.BUTTON_POSITIVE)\n                assertTrue(yes.performClick());yes.performClick()\n            }\n            await("Start not applied"){a->dialog(a)==null&&currentRevision()==base+2&&button(a)?.visibility==android.view.View.GONE}\n            assertEquals(listOf(base+2,1L,2L,0L,0L),viewCounts())\n            val started=ret017StoredSession(sid)\n            assertEquals("in_progress",started.getString("status"))\n            assertEquals(plate.toString(),started.getJSONObject("plannedPlate").toString())\n            assertTrue(Instant.parse(started.getString("startedAtUtc"))>plannedAt)\n            assertFalse(started.has("actualPlate"));assertFalse(started.has("userConfirmed"))\n            helper.readableDatabase.rawQuery("SELECT COUNT(*) FROM v3_extended_receipts WHERE record_id=? AND idempotency_key LIKE \'q17-start-%\'",arrayOf(sid)).use{\n                assertTrue(it.moveToFirst());assertEquals(1L,it.getLong(0))\n            }\n        }\n    }\n\n    @Test fun q17NativeStartRejectsAmbiguousPlanAndRevokedExistingGrant() {\n        val s=nativeStorage()\n        val owner=acceptedMealFacts(s)\n        val w=GfV3NativeWriter(helper)\n        val start=GfV3Q17NativeStart(s,helper,w)\n        val a="q17-stored-"+java.util.UUID.randomUUID()\n        val b="q17-stored-"+java.util.UUID.randomUUID()\n        owner.plan(a,confirmedMealPlate(),"q17-start-a-receipt",currentRevision(),mealTime)\n        val db=helper.writableDatabase\n        val revoked=GfV3Q17NativeStart.Ticket(checkNotNull(start.read()))\n        val before=currentRevision()\n        db.execSQL("UPDATE v3_module_registry SET feature_enabled=0 WHERE module_id=\'GFNutrition\'")\n        assertFalse(w.moduleHasWriteRole(db,"GFNutrition","mealFlow"))\n        assertNull(start.read())\n        assertTrue(runCatching{start.start(revoked,Instant.now())}.isFailure)\n        assertEquals(before,currentRevision())\n        db.execSQL("UPDATE v3_module_registry SET feature_enabled=1 WHERE module_id=\'GFNutrition\'")\n        val ticket=GfV3Q17NativeStart.Ticket(checkNotNull(start.read()))\n        owner.plan(b,confirmedMealPlate(),"q17-start-b-receipt",currentRevision(),mealTime)\n        val rev=currentRevision()\n        assertNull(start.read())\n        assertTrue(runCatching{start.start(ticket,Instant.now())}.isFailure)\n        assertEquals(rev,currentRevision())\n        assertEquals(2L,count("v3_meal_sessions")); assertEquals(0L,count("v3_events"))\n    }\n\n'+"}\n"
+          assert sha(s)=='c6d7d0cedf7f7bc535c4bd9465f736b8b9f6fd50f1f5eff7a32d4ae862143159'
+          p.write_text(s)
+          Path('qa-transfer/q17/integration/tests.json').write_text(json.dumps({'org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest': ['q17NativeStartUsesOnlyExistingOwnedPlanAndConsent', 'q17NativeStartRejectsAmbiguousPlanAndRevokedExistingGrant'], 'org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest': ['q17ActualPlatePauseResumeReadsFreshDraftAndClearsMissingProfile']}))
+          print(json.dumps({'scope': 'Q17_NATIVE_OWNED_PLAN_START_NO_FIXTURE_RUNTIME', 'activitySHA256': 'bdbef88c2b63da15f23ebe557968892d926fd8814113c35f3430a71942a918f7', 'testSHA256': 'c6d7d0cedf7f7bc535c4bd9465f736b8b9f6fd50f1f5eff7a32d4ae862143159', 'adapterSHA256': '6d2891480c6ba33c265377e01ac53eb16085f3af206d07343abb46e2628224b0', 'selected': {'org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest': ['q17NativeStartUsesOnlyExistingOwnedPlanAndConsent', 'q17NativeStartRejectsAmbiguousPlanAndRevokedExistingGrant'], 'org.glukopapa.v3.m00.Q17FactLinkInstrumentedTest': ['q17ActualPlatePauseResumeReadsFreshDraftAndClearsMissingProfile']}}))
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -147,7 +185,8 @@ jobs:
           assert len(apks)==1
           with zipfile.ZipFile(apks[0]) as z:
               data=b"".join(z.read(n) for n in z.namelist() if re.fullmatch(r"classes[0-9]*[.]dex", n))
-              for marker in (b"GfV3Q17ReferencePlanQaOverlay",b"Q17DistinctTimesQaSink",b"Q17DraftPlanReferenceQa",b"qa-q17-native-reference-plan",b"qa-q17-ui-commit",b"q17-native-reference-start",b"q17-native-ate-all-preview"):
+              assert b"GfV3Q17NativeStart" in data
+              for marker in (b"GfV3Q17ReferencePlanQaOverlay",b"Q17DistinctTimesQaSink",b"Q17DraftPlanReferenceQa",b"qa-q17-native-reference-plan",b"qa-q17-ui-commit",b"q17-native-reference-start",b"q17-native-ate-all-preview",b"q17-standalone-start-draft",b"q17-native-start-plan-test"):
                   assert marker not in data,marker
               for name,forbidden in (
                   ("www/q02/backup.html",["Демо-профиль","Демо-операция","restoreFile","backupName"]),
@@ -169,15 +208,7 @@ jobs:
           set -euo pipefail
           [[ "$(adb get-serialno)" == emulator-* ]]
           [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
-          expected_api="$1"
-          [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == "$expected_api" ]]
-          mkdir -p "evidence/api-$expected_api"
-          dst="evidence/api-$expected_api"
-          adb shell getprop ro.build.version.sdk | tr -d '\r' > "$dst/api.txt"
-          printf 'CLEAN_RUNTIME_EXACT_API %s\n' "$expected_api"
-          (cd qa-android && sha256sum -c ../evidence/apk-sha256.txt) > "$dst/apk-validation.txt"
-          cat "$dst/apk-validation.txt"
-          cat evidence/apk-sha256.txt
+          [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == 31 ]]
           runner=qa-transfer/q17/integration
           selector=$(python3 -c 'import json; d=json.load(open("qa-transfer/q17/integration/tests.json")); print(",".join(c+"#"+m for c,ms in d.items() for m in ms))')
           mapfile -t apps < <(find qa-android/app/build/outputs/apk/debug -name '*.apk' -type f)
@@ -185,61 +216,25 @@ jobs:
           [[ ${#apps[@]} == 1 && ${#tests[@]} == 1 ]]
           adb install "${apps[0]}"
           adb install "${tests[0]}"
-          adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$dst/ordinary.log"
-          python3 "$runner/verify_instrument.py" "$dst/ordinary.log" ordinary | tee "$dst/verified.json"
-          printf 'passed\n' > "$dst/verdict.txt"
+          adb shell am instrument -w -r -e class "$selector" org.glukopapa.v3.m00.q06qa.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee evidence/ordinary.log
+          python3 "$runner/verify_instrument.py" evidence/ordinary.log ordinary | tee evidence/verified.json
           SH
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run the same ten cases on API 34
-        continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
+      - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 31
           target: google_apis
           arch: x86_64
           disable-animations: true
           emulator-boot-timeout: 600
-          script: bash /tmp/q17-ret017-edit-context-audit.sh 34
-      - name: Run the same ten cases on API 35
-        continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          disable-animations: true
-          emulator-boot-timeout: 600
-          script: bash /tmp/q17-ret017-edit-context-audit.sh 35
-      - name: Run the same ten cases on API 36
-        continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 36
-          target: google_apis
-          arch: x86_64
-          disable-animations: true
-          emulator-boot-timeout: 600
-          script: bash /tmp/q17-ret017-edit-context-audit.sh 36
-      - name: Require verified matrix outcomes on all three APIs
-        if: always()
-        run: |
-          failed=0
-          for api in 34 35 36; do
-            if [[ -f "evidence/api-$api/verdict.txt" ]] && grep -qx passed "evidence/api-$api/verdict.txt"; then
-              echo "API $api: 10/10 verified"
-            else
-              echo "API $api: not verified"
-              failed=1
-            fi
-          done | tee evidence/matrix-summary.txt
-          [[ $(grep -c '10/10 verified' evidence/matrix-summary.txt) == 3 ]]
+          script: bash /tmp/q17-ret017-edit-context-audit.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: clean-runtime-api34-api35-api36
+          name: q17-live-owned-plan-start-api31
           path: evidence/
           if-no-files-found: error
