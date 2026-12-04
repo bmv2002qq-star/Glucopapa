@@ -1,4 +1,4 @@
-name: Q17 ZERO-005 native current-contract safeguards
+name: Q17 ZERO-005 Q14 read-only evidence
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -22,69 +22,92 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "9aba9b54fa36c9133a7e299120a491b0c366521a"
+          test "$(git rev-parse HEAD^)" = "11f39b39d2513832da84becf8cbb50465203b773"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           echo 'e3b30de801dd24ec389cb0aa9c49bc8cc404b3bed5b02516e94fda1aa05796a8  qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3TrustedJournalEdit.kt' | sha256sum -c | tee evidence/patch-verification.txt
           git rev-parse HEAD > evidence/commit.txt
-          python3 - <<'PY' | tee evidence/zero005-test-source.txt
+          python3 - <<'PY' | tee evidence/zero005-q14-test-source.txt
           import hashlib,json
           from pathlib import Path
-          p=Path("qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt")
+          p=Path("qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=="b8c52d54b5a4b616043280cd5357674fd2c4219472e520c13b0a871328ab0e5d"
+          assert sha(p.read_bytes())=="08202e7f8c532484c62b0dc6943a52191f181ce2d2273d0a9c1ed49f702abe76"
           base=p.read_text().rstrip()
-          assert base.endswith("}") and base.count("private fun ret017RequireUnchanged")==1
+          assert base.endswith("}")
           addition=r'''
-              private fun ret017ExplicitNoConsumptionCandidate(positive:JSONObject):JSONObject=
-                  JSONObject(positive.toString())
-                      .put("schema","GFPlate.NoConsumption.v1")
-                      .put("items",JSONArray())
+              @Test fun q14Zero005DistinctEmptyFixtureStaysUnknownAndDoesNotPublish()=fixture{h,s,g->
+                  val rev=complete(s,g)
+                  val p=g.bindInstalledAdapter(owner)
+                  val db=h.writableDatabase
+                  val asOf=Instant.now()
+                  fun payload(table:String)=db.rawQuery(
+                      "SELECT payload_json FROM "+table+" WHERE session_id=? AND created_revision=?",
+                      arrayOf(sid,rev.toString())
+                  ).use { c -> check(c.moveToFirst());val x=c.getString(0);check(!c.moveToNext());x }
+                  fun replace(session:String,history:String){
+                      db.beginTransaction()
+                      try{
+                          db.execSQL("UPDATE v3_meal_sessions SET payload_json=? WHERE session_id=? AND created_revision=?",
+                              arrayOf(session,sid,rev.toString()))
+                          db.execSQL("UPDATE v3_meal_history SET payload_json=? WHERE session_id=? AND created_revision=?",
+                              arrayOf(history,sid,rev.toString()))
+                          db.setTransactionSuccessful()
+                      }finally{db.endTransaction()}
+                  }
+                  fun counts()=listOf("v3_meal_sessions","v3_meal_history","v3_events","v3_extended_receipts","v3_meal_absorption").map { table ->
+                      db.rawQuery("SELECT COUNT(*) FROM "+table,null).use{it.moveToFirst();it.getLong(0)}
+                  }
+                  val prior=payload("v3_meal_sessions")
+                  val historical=payload("v3_meal_history")
+                  val rows=counts()
+                  val baseline=p.readQ14ConfirmedMeal(sid,asOf)
+                  assertEquals("FACT_BOUND",baseline.status)
+                  assertEquals(rev,baseline.snapshotRevision)
+                  assertEquals(40.0,checkNotNull(baseline.fact).carbsG,0.0)
+                  val specimen=JSONObject(prior)
+                  val empty=specimen.getJSONObject("actualPlate")
+                      .put("schema","GFPlate.NoConsumption.v1").put("items",JSONArray())
                       .put("totals",JSONObject().put("count",0).put("amount",0)
                           .put("carbs",0).put("protein",0).put("fat",0).put("kcal",0))
+                  val validation=runCatching{GfV3PlateContract.validate(empty,"ACTUAL")}.exceptionOrNull()
+                  assertEquals("PLATE_SCHEMA_INVALID",validation?.message)
+                  // Fixture-only substitution. The proof rows and receipts stay genuine and untouched.
+                  // This is not evidence that this new record type is valid or may be written.
+                  val replacement=specimen.toString()
+                  try {
+                      replace(replacement,historical)
+                      val mismatch=p.readQ14ConfirmedMeal(sid,asOf)
+                      unknown(mismatch)
+                      assertEquals("Q14_HISTORY_MISMATCH",mismatch.reason)
 
-              @Test fun ret017ExplicitNoConsumptionDoesNotEnterCurrentNativeWriter(){
-                  val facts=acceptedMealFacts(nativeStorage())
-                  val planned=confirmedMealPlate()
-                  val candidate=ret017ExplicitNoConsumptionCandidate(planned)
-                  val sid="ret017-explicit-zero-qa"
-                  val r1=facts.plan(sid,planned,"explicit-zero-plan-qa",currentRevision(),mealTime).getLong("revision")
-                  val r2=facts.start(sid,planned,"explicit-zero-start-qa",r1,mealTime).getLong("revision")
-                  val prior=ret017StoredSession(sid).toString()
-                  repeat(2) {
-                      val error=runCatching {
-                          facts.confirmActual(sid,planned,candidate,"explicit-zero-event-qa","explicit-zero-action-qa",
-                              r2,true,mealTime,mealTime)
-                      }.exceptionOrNull()
-                      assertTrue(error is IllegalArgumentException)
-                      assertEquals("PLATE_SCHEMA_INVALID",error?.message)
-                      ret017RequireUnchanged(sid,r2,prior)
-                  }
-              }
-
-              @Test fun ret017ExplicitNoConsumptionIsNotANativePlan(){
-                  val facts=acceptedMealFacts(nativeStorage())
-                  val candidate=ret017ExplicitNoConsumptionCandidate(confirmedMealPlate())
-                  val rev=currentRevision()
-                  val tables=listOf("v3_meal_sessions","v3_meal_history","v3_extended_receipts","v3_events")
-                  val before=tables.map { count(it) }
-                  val error=runCatching {
-                      facts.plan("ret017-explicit-zero-plan-qa",candidate,"explicit-zero-no-plan-qa",rev,mealTime)
-                  }.exceptionOrNull()
-                  assertTrue(error is IllegalArgumentException)
-                  assertEquals("PLATE_SCHEMA_INVALID",error?.message)
-                  assertEquals(rev,currentRevision())
-                  assertEquals(before,tables.map { count(it) })
+                      replace(replacement,replacement)
+                      val e=p.readQ14ConfirmedMeal(sid,asOf)
+                      unknown(e)
+                      assertEquals("Q14_MALFORMED_OR_INCOMPLETE",e.reason)
+                      val scenario=p.readQ14MealScenario(sid,asOf,null)
+                      unknown(scenario.evidence)
+                      assertEquals("UNKNOWN",scenario.curve.status)
+                      assertNull(scenario.curve.gamma)
+                      assertFalse(scenario.curve.allowDose)
+                      assertEquals(rev,s.revision())
+                      assertEquals(rows,counts())
+                      assertEquals(replacement,payload("v3_meal_sessions"))
+                      assertEquals(replacement,payload("v3_meal_history"))
+                  }finally{replace(prior,historical)}
+                  assertEquals("FACT_BOUND",p.readQ14ConfirmedMeal(sid,asOf).status)
+                  assertEquals(rev,s.revision())
+                  assertEquals(rows,counts())
               }
           '''.lstrip("\n").rstrip()
           q=base[:-1]+addition+"\n}\n"
-          assert sha(q.encode())=="973e0b5a1acae527048c800494a58bb559b052f5282999ea5f34776b65db1b08"
+          assert sha(q.encode())=="1736a1d82e8e7e69d36c1b55d5eb35dea5a1f6ba7a1f435b9f5fcb7dab40d168"
           p.write_text(q)
-          case=["ret017ExplicitNoConsumptionDoesNotEnterCurrentNativeWriter","ret017ExplicitNoConsumptionIsNotANativePlan","ret017TimeEqualStartEndAllowed"]
-          assert len(case)==len(set(case))==3 and all(q.count("fun "+x+"(")==1 for x in case)
-          Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":case}))
-          print(json.dumps({"scope":"REFUSAL_CONTROLS_ONLY_NO_NEW_WRITER","testSourceSHA256":sha(q.encode()),"selected":case}))
+          cases=["q14Zero005DistinctEmptyFixtureStaysUnknownAndDoesNotPublish","q14ReadsConfirmedActualOnce"]
+          assert len(cases)==len(set(cases))==2 and all(q.count("fun "+x+"(")==1 for x in cases)
+          Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest":cases}))
+          print(json.dumps({"scope":"DISPOSABLE_Q14_READ_ONLY_FIXTURE_NO_WRITER","testSourceSHA256":sha(q.encode()),"selected":cases}))
           PY
       - uses: actions/setup-java@v4
         with:
@@ -138,6 +161,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-zero005-native-denial-api31
+          name: q17-zero005-q14-readonly-api31
           path: evidence/
           if-no-files-found: error
