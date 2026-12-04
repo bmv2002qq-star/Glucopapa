@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "f748cbc7d35b241195bc531d019f44948a4d432d"
+          test "$(git rev-parse HEAD^)" = "4e91e0a9fc954353bd93aecf727ab526e6f97499"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -651,6 +651,23 @@ jobs:
           cases=['q17NativePreviewClearsDuringRestoreAndReopensOnlyOnFreshRead']
           Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
           print(json.dumps({"scope":"DISPOSABLE_QA_APP_RESTORE_PREVIEW_INVALIDATION","sourcePins":after,"selected":cases,"newWritePorts":0,"newJsEndpoints":0}))
+          PY
+      - name: Refresh the AndroidTest writer fixture after restore
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee evidence/ret017-restore-fixture.txt
+          import hashlib,json
+          from pathlib import Path
+          p=Path('qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt')
+          s=p.read_text()
+          sha=lambda s:hashlib.sha256(s.encode()).hexdigest()
+          a='            val planned=owner.plan(second,meal,"qa-q17-actual-p2",currentRevision(),mealTime).getLong("revision")\n            owner.start(second,meal,"qa-q17-actual-s2",planned,mealTime)'
+          b='            val stale=runCatching{owner.plan(second,meal,"qa-q17-actual-stale",currentRevision(),mealTime)}.exceptionOrNull()\n            assertEquals("RESTORE_EPOCH_CHANGED",stale?.message)\n            assertEquals(before,rowState())\n            // The old native port is intentionally invalid after both epoch changes.\n            val freshOwner=GfV3Q04MealFacts(\n                GfV3NativeModuleGateway(storage,GfV3NativeWriter(helper),GfV3CorrectionWriter(helper),helper)\n                    .bindInstalledAdapter("GFNutrition"))\n            val planned=freshOwner.plan(second,meal,"qa-q17-actual-p2",currentRevision(),mealTime).getLong("revision")\n            freshOwner.start(second,meal,"qa-q17-actual-s2",planned,mealTime)'
+          assert sha(s)=='8f93aa1d4f6fb867ca15dce29c803286b3722e5ab0f65f258396b24b7d5029af' and s.count(a)==1
+          s=s.replace(a,b)
+          assert sha(s)=='30133535f660b55f5e8b368a573a15bfcd814263dbc4876d589196873e363650'
+          p.write_text(s)
+          print(json.dumps({"scope":"ANDROIDTEST_POST_RESTORE_BINDING_CORRECTION_ONLY","testSHA256":sha(s),"appSourceChanges":0}))
           PY
       - uses: actions/setup-java@v4
         with:
