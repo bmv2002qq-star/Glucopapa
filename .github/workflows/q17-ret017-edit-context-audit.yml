@@ -1,4 +1,4 @@
-name: Q17 RET-017 disposable native record proof
+name: Q17 RET-017 Q03 and Q14 readback
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "2fac647b3770a4207d73b4c7bcb8cd06f3b4e005"
+          test "$(git rev-parse HEAD^)" = "1d2c288e2bea048e070d0d2f5db3ace9285c5944"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -584,6 +584,28 @@ jobs:
           Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
           print(json.dumps({"scope":"DISPOSABLE_ANDROIDTEST_NATIVE_FACT_ONLY","recordDialogSourceSHA256":sha(g.encode()),"testSourceSHA256":sha(app.encode()),"selected":cases}))
           PY
+      - name: Extend exact QA test to read fact in Q03 and Q14
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee evidence/ret017-roundtrip-source.txt
+          import hashlib,json
+          from pathlib import Path
+          p=Path('qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt')
+          sha=lambda s:hashlib.sha256(s.encode()).hexdigest()
+          old=p.read_text()
+          assert sha(old)=='f4aae51cf11905233ce092a3004cfae22314a99443add61d2590b803134f439c'
+          idx=old.index('    @Test fun q17FinishExplicitNativeRecordCreatesExactlyOneSyntheticFact')
+          m=old[idx:].replace('q17FinishExplicitNativeRecordCreatesExactlyOneSyntheticFact','q17FinishFactRoundTripsExactlyOnceThroughQ03AndQ14')
+          for k,v in [('        val planned=confirmedMealPlate()\n','        // Reuse the existing Q14 instrumentation fixture; no production registry edits.\n        val q14FixtureDb=helper.writableDatabase\n        q14FixtureDb.execSQL("UPDATE v3_module_registry SET status=\'OWNER_INTEGRATION_ACCEPTED\',feature_enabled=1,read_roles_json=\'[\\"settings\\"]\',write_roles_json=\'[\\"settingsWriter\\"]\' WHERE module_id=\'GFSettings\'")\n        val settingTime=Instant.now().toString()\n        gateway.bindInstalledAdapter("GFSettings").append("settingsWriter","qa-q17-q14-model-key",\n            currentRevision(),JSONObject().put("settingChangeId","qa-q17-q14-model-row").put("settingKey","foodModel")\n                .put("value",JSONObject().put("selectedModel","GFForecast").put("source","OWNER_MANUAL")).put("effectiveAtUtc",settingTime))\n        q14FixtureDb.execSQL("UPDATE v3_module_registry SET status=\'OWNER_INTEGRATION_ACCEPTED\',feature_enabled=1,read_roles_json=\'[\\"mealAbsorption\\"]\',write_roles_json=\'[\\"cobPublisher\\"]\' WHERE module_id=\'GFMealAbsorption\'")\n        q14FixtureDb.execSQL("INSERT INTO v3_write_grants VALUES(\'GFMealAbsorption\',\'cobPublisher\',\'OWNER_GRANTED_EXPERIMENTAL\',\'PREPARED_NATIVE\',\'OWNER_EXPLICIT_REQUEST_20261121\')")\n'),('                android.util.Log.i("Q17_FINISH_RECORD_QA",','                val q14=gateway.bindInstalledAdapter("GFMealAbsorption")\n                val window=q14.readQ14RecordedWindow(Instant.parse(mealTime).minusSeconds(1))\n                assertEquals(window.reason,"RECORDED_WINDOW_VERIFIED",window.status)\n                assertEquals(checkNotNull(result.revision),window.snapshotRevision)\n                assertEquals(1,window.facts.size)\n                assertEquals(1,window.scannedSessions)\n                val fact=window.facts.single()\n                assertEquals(sid,fact.sessionId)\n                assertEquals(eventId,fact.eventId)\n                assertEquals(Instant.parse(mealTime),fact.startedAtUtc)\n                assertEquals(end,fact.confirmedAtUtc)\n                assertEquals(20.0,fact.carbsG,0.0)\n                assertEquals("NOT_PROVEN",window.historyCoverage)\n\n                androidx.test.core.app.ActivityScenario.launch(MainActivity::class.java).use{ q03->\n                    fun evaluate(js:String):Any {\n                        val value=java.util.concurrent.atomic.AtomicReference<String>()\n                        val done=java.util.concurrent.CountDownLatch(1)\n                        q03.onActivity{ screen->\n                            val web=(screen.findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0) as android.webkit.WebView)\n                            web.evaluateJavascript(js){parsed->value.set(parsed);done.countDown()}\n                        }\n                        assertTrue("Q03 JS timed out",done.await(20,java.util.concurrent.TimeUnit.SECONDS))\n                        return org.json.JSONTokener(checkNotNull(value.get())).nextValue()\n                    }\n                    q03.onActivity{screen->\n                        val web=(screen.findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0) as android.webkit.WebView)\n                        web.loadUrl("https://appassets.androidplatform.net/q03/normalized-facts.html")\n                    }\n                    var ready=false\n                    for (attempt in 0 until 50) {\n                        ready=evaluate("location.pathname===\'/q03/normalized-facts.html\' && document.readyState===\'complete\' && !!window.GFNormalizedFactsV3 && !!window.GPV3V3Bridge")==true\n                        if(ready)break\n                        Thread.sleep(150)\n                    }\n                    assertTrue("Q03 normalized facts route not ready",ready)\n                    val normalized=JSONObject(evaluate("JSON.stringify(GFNormalizedFactsV3.read(GPV3V3Bridge))").toString())\n                    assertEquals(checkNotNull(result.revision),normalized.getLong("revision"))\n                    assertEquals(window.stamp.inputRevision,normalized.getLong("inputRevision"))\n                    assertEquals(window.stamp.profileId,normalized.getString("profileId"))\n                    assertEquals(0,normalized.getJSONArray("issues").length())\n                    val summary=normalized.getJSONObject("summary")\n                    assertEquals(1,summary.getInt("confirmedMealCount"))\n                    assertEquals(20.0,summary.getDouble("totalCarbsGrams"),0.0)\n                    val rows=normalized.getJSONArray("rows")\n                    val byId=(0 until rows.length()).map{rows.getJSONObject(it)}.associateBy{it.getString("id")}\n                    val row=checkNotNull(byId[sid])\n                    assertEquals("mealSession",row.getString("kind"))\n                    assertTrue(row.getBoolean("counted"))\n                    assertEquals("ESTIMATED",row.getString("quality"))\n                    val linked=checkNotNull(byId[eventId])\n                    assertFalse(linked.getBoolean("counted"))\n                    assertEquals(sid,linked.getString("link"))\n                }\n                assertEquals(after,snapshot())\n')]:
+              assert m.count(k)==1
+              m=m.replace(k,v+k)
+          candidate=old[:idx]+m
+          assert sha(candidate)=='dfc65b530bcacfdbd1605e08831aed030b53304f5df19de8b2896020e937d882'
+          p.write_text(candidate)
+          cases=['q17FinishFactRoundTripsExactlyOnceThroughQ03AndQ14']
+          Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
+          print(json.dumps({"scope":"ANDROIDTEST_SYNTHETIC_Q03_Q14_ROUNDTRIP","testSHA256":sha(candidate),"selected":cases,"shippingSourcesChanged":0}))
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -636,6 +658,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-ret017-native-record-qa-api31
+          name: q17-ret017-q03-q14-readback-api31
           path: evidence/
           if-no-files-found: error
