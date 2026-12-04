@@ -1,4 +1,4 @@
-name: Q17 RET-017 time-bound native finish review
+name: Q17 RET-017 AndroidTest distinct end and confirmation
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "f7d18bada8f085623566d6210124ea846a15095b"
+          test "$(git rev-parse HEAD^)" = "7a13c9e133608c33e51653b32a6dbb940136a3bf"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -748,6 +748,32 @@ jobs:
           Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
           print(json.dumps({"scope":"DISPOSABLE_QA_APP_TIME_BOUND_SINGLE_USE_REVIEW","sourcePins":after,"selected":cases,"newWritePorts":0,"newJsEndpoints":0}))
           PY
+      - name: Bind synthetic reviewed selection to existing storage in AndroidTest only
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee evidence/ret017-two-times-source.txt
+          import hashlib,json
+          from pathlib import Path
+          sha=lambda s:hashlib.sha256(s.encode()).hexdigest()
+          p=Path('qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt')
+          old=p.read_text()
+          assert sha(old)=='0a786ce7f6e10688f3d23d8d3b2bea89618c8c3a0f1a090e3f13693eb80d945b'
+          i=old.index('    @Test fun q17NativeFinishBindsExactTimeAndCompositionWithoutWriting')
+          m=old[i:]
+          for x,y in [('    @Test fun q17NativeFinishBindsExactTimeAndCompositionWithoutWriting', '    @Test fun q17NativeFinishPreservesDistinctCompletionAndConfirmationInQaLedger'), ('        val sid="qa-q17-finish-time-session"\n', '        val gateway=GfV3NativeModuleGateway(storage,GfV3NativeWriter(helper),GfV3CorrectionWriter(helper),helper)\n        val db=helper.writableDatabase\n        db.execSQL("UPDATE v3_module_registry SET status=\'OWNER_INTEGRATION_ACCEPTED\',feature_enabled=1,read_roles_json=\'[\\"settings\\"]\',write_roles_json=\'[\\"settingsWriter\\"]\' WHERE module_id=\'GFSettings\'")\n        gateway.bindInstalledAdapter("GFSettings").append("settingsWriter","qa-q17-q14-two-times-model",\n            currentRevision(),JSONObject().put("settingChangeId","qa-q17-q14-two-times-row").put("settingKey","foodModel")\n                .put("value",JSONObject().put("selectedModel","GFForecast").put("source","OWNER_MANUAL")).put("effectiveAtUtc",Instant.now().toString()))\n        db.execSQL("UPDATE v3_module_registry SET status=\'OWNER_INTEGRATION_ACCEPTED\',feature_enabled=1,read_roles_json=\'[\\"mealAbsorption\\"]\',write_roles_json=\'[\\"cobPublisher\\"]\' WHERE module_id=\'GFMealAbsorption\'")\n        db.execSQL("INSERT INTO v3_write_grants VALUES(\'GFMealAbsorption\',\'cobPublisher\',\'OWNER_GRANTED_EXPERIMENTAL\',\'PREPARED_NATIVE\',\'OWNER_EXPLICIT_REQUEST_20261121\')")\n        val sink=Q17DistinctTimesQaSink(storage,gateway)\n        val sid="qa-q17-finish-time-session"\n'), ('            openTime();setTime(local(end))\n', '            var stale:GfV3Q17FinishReview.Selection?=null\n            screen.onActivity{a->stale=field(a,"lastFinishReview") as? GfV3Q17FinishReview.Selection}\n            openTime();setTime(local(end))\n'), ('            assertFalse(ret017StoredSession(sid).has("actualPlate"))\n', '            assertFalse(ret017StoredSession(sid).has("actualPlate"))\n            assertEquals("RESTORE_EPOCH_CHANGED",runCatching{sink.saveReviewedFixture(checkNotNull(stale),Instant.now(),"qa-q17-two-times-event","qa-q17-two-times-receipt")}.exceptionOrNull()?.message)\n            assertEquals(before,rows())\n            choose();openTime();setTime(local(end))\n            await("Fresh finish proof missing"){d(it,"finishProofDialog")?.isShowing==true}\n            val clicked=java.util.concurrent.atomic.AtomicReference<Instant>()\n            screen.onActivity{a->\n                val btn=checkNotNull(d(a,"finishProofDialog")).getButton(android.content.DialogInterface.BUTTON_POSITIVE)\n                clicked.set(Instant.now());assertTrue(btn.performClick())\n            }\n            await("Fresh confirmed review unavailable"){a->\n                (field(a,"lastFinishReview") as? GfV3Q17FinishReview.Selection)?.actualEndUtc==end&&d(a,"finishProofDialog")==null\n            }\n            var selection:GfV3Q17FinishReview.Selection?=null\n            screen.onActivity{a->selection=field(a,"lastFinishReview") as? GfV3Q17FinishReview.Selection}\n            val fresh=checkNotNull(selection)\n            val confirmed=checkNotNull(clicked.get())\n            assertTrue(end<confirmed)\n            assertEquals(before,rows())\n            val ev="qa-q17-two-times-event";val key="qa-q17-two-times-receipt"\n            val saved=sink.saveReviewedFixture(fresh,confirmed,ev,key)\n            assertTrue(saved.getBoolean("created"))\n            assertEquals(started+1,saved.getLong("revision"))\n            assertEquals("QA_SELECTION_ALREADY_USED",runCatching{sink.saveReviewedFixture(fresh,confirmed,ev,key)}.exceptionOrNull()?.message)\n            val meal=ret017StoredSession(sid)\n            assertEquals(end.toString(),meal.getString("completedAtUtc"))\n            assertEquals(confirmed.toString(),meal.getString("confirmedAtUtc"))\n            assertEquals(start.toString(),meal.getString("startedAtUtc"))\n            assertEquals(plate.toString(),meal.getJSONObject("actualPlate").toString())\n            val journal=storage.readShellPort("journal").getJSONObject("data")\n            val events=journal.getJSONArray("events")\n            assertEquals(1,events.length())\n            assertEquals(ev,events.getJSONObject(0).getString("eventId"))\n            assertEquals(confirmed.toString(),events.getJSONObject(0).getString("occurredAtUtc"))\n            assertEquals(end.toString(),journal.getJSONArray("mealSessions").getJSONObject(0).getString("completedAtUtc"))\n            val q14=gateway.bindInstalledAdapter("GFMealAbsorption").readQ14ConfirmedMeal(sid,Instant.now())\n            assertEquals(q14.reason,"FACT_BOUND",q14.status)\n            assertEquals(confirmed,checkNotNull(q14.fact).confirmedAtUtc)\n            assertEquals(ev,q14.fact?.eventId)\n            assertEquals(1L,count("v3_events"))\n            assertEquals(0L,count("v3_meal_absorption"))\n            helper.readableDatabase.rawQuery("SELECT COUNT(*) FROM v3_extended_receipts WHERE idempotency_key=?",arrayOf(key)).use{\n                assertTrue(it.moveToFirst());assertEquals(1L,it.getLong(0))\n            }\n')]:
+              assert m.count(x)==1
+              m=m.replace(x,y)
+          s=old[:i]+m
+          assert sha(s)=='b4c4edb51c2c13562b32375681174bb7632ad51d4f4a4c255e48cf526d54912b'
+          p.write_text(s)
+          q=Path('qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q17DistinctTimesQaSink.kt')
+          fixture='package org.glukopapa.v3.m00\n\nimport java.time.Instant\nimport java.util.concurrent.atomic.AtomicBoolean\nimport org.json.JSONObject\n\n/** Synthetic AndroidTest sink; not an adapter for the app. No real-profile path. */\ninternal class Q17DistinctTimesQaSink(\n    private val storage:GfV3Storage,\n    private val native:GfV3NativeModuleGateway\n) {\n    private val consumed=AtomicBoolean(false)\n\n    fun saveReviewedFixture(\n        selection:GfV3Q17FinishReview.Selection, confirmedClickUtc:Instant, eventId:String, key:String\n    ):JSONObject {\n        val source=selection.actual.source\n        check(source.profileId=="qa-q04"&&source.sessionId=="qa-q17-finish-time-session"&&\n            eventId=="qa-q17-two-times-event"&&key=="qa-q17-two-times-receipt"){"QA_FIXTURE_ONLY"}\n        require(selection.actualEndUtc<=confirmedClickUtc&&confirmedClickUtc<=Instant.now()){"QA_CLOCK_ORDER"}\n        return GfV3RestoreFence.requireCurrent(source.restoreEpoch) {\n            check(consumed.compareAndSet(false,true)){"QA_SELECTION_ALREADY_USED"}\n            val live=checkNotNull(storage.prepareQ17CurrentAteAllPreview())\n            check(live.profileId==source.profileId&&live.sessionId==source.sessionId&&live.revision==source.revision&&\n                live.inputRevision==source.inputRevision&&live.restoreEpoch==source.restoreEpoch&&\n                live.startedRowSha256==source.startedRowSha256&&live.canonicalActualPlateJson==source.canonicalPlanJson&&\n                live.startedAtUtc==selection.recordedStartUtc){"QA_SELECTION_STALE"}\n            val endUtc=selection.actualEndUtc.toString();val confirmUtc=confirmedClickUtc.toString()\n            GfV3MealTimeContract.requireCompletion(live.startedAtUtc,selection.recordedStartUtc,endUtc)\n            val actual=JSONObject(selection.actual.actualPlateJson)\n            GfV3PlateContract.validate(actual,"ACTUAL")\n            val port=native.bindInstalledAdapter("GFNutrition")\n            val payload=JSONObject().put("sessionId",live.sessionId).put("status","completed")\n                .put("plannedPlate",JSONObject(source.canonicalPlanJson)).put("actualPlate",actual)\n                .put("actualEventId",eventId).put("startedAtUtc",live.startedAtUtc).put("completedAtUtc",endUtc)\n                .put("confirmedAtUtc",confirmUtc).put("userConfirmed",true)\n                .put("nutritionVerification","ESTIMATED_NOT_SKU_VERIFIED")\n            port.appendQ04MealFlow(port.captureQ04MealFlowContext(),key,live.revision,payload)\n        }\n    }\n}\n'
+          assert not q.exists() and sha(fixture)=='53e055a46eea1451d1652d4e3bfe701f373b3a654a99958320ed129694d53f68'
+          q.write_text(fixture)
+          cases=['q17NativeFinishPreservesDistinctCompletionAndConfirmationInQaLedger']
+          Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
+          print(json.dumps({"scope":"ANDROIDTEST_ONLY_DISTINCT_MEAL_END_AND_CONFIRM_CLICK","testSHA256":sha(s),"sinkSHA256":sha(fixture),"selected":cases,"appSourceChanges":0}))
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -767,6 +793,17 @@ jobs:
           mapfile -t apps < <(find qa-android/app/build/outputs/apk/debug -name '*.apk' -type f)
           [[ ${#apps[@]} == 1 ]]
           python3 qa-transfer/q17/route-integration/verify_package.py "${apps[0]}" | tee evidence/package.json
+          python3 - <<'PY' | tee evidence/two-times-sink-apk-scope.txt
+          import glob,zipfile
+          def marker(pattern):
+              apks=glob.glob(pattern,recursive=True)
+              assert len(apks)==1,apks
+              with zipfile.ZipFile(apks[0]) as z:
+                  return any(b"Q17DistinctTimesQaSink" in z.read(n) for n in z.namelist() if n.startswith("classes") and n.endswith(".dex"))
+          assert not marker("qa-android/app/build/outputs/apk/debug/**/*.apk")
+          assert marker("qa-android/app/build/outputs/apk/androidTest/debug/**/*.apk")
+          print("synthetic writer present in AndroidTest APK only")
+          PY
       - name: Prepare exact test selector
         run: |
           cat > /tmp/q17-ret017-edit-context-audit.sh <<'SH'
@@ -800,6 +837,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-ret017-finish-time-api31
+          name: q17-ret017-distinct-timestamps-api31
           path: evidence/
           if-no-files-found: error
