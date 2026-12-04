@@ -1,4 +1,4 @@
-name: Q17 ZERO-005 Q14 read-only evidence
+name: Q17 RET-017 prepare Ate All read-only candidate
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -22,92 +22,125 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "11f39b39d2513832da84becf8cbb50465203b773"
+          test "$(git rev-parse HEAD^)" = "8f9175538642046acb4be402bb1df2f8bc7fe41e"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           echo 'e3b30de801dd24ec389cb0aa9c49bc8cc404b3bed5b02516e94fda1aa05796a8  qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3TrustedJournalEdit.kt' | sha256sum -c | tee evidence/patch-verification.txt
           git rev-parse HEAD > evidence/commit.txt
-          python3 - <<'PY' | tee evidence/zero005-q14-test-source.txt
+          python3 - <<'PY' | tee evidence/ret017-ate-all-source.txt
           import hashlib,json
           from pathlib import Path
-          p=Path("qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q14MealEvidenceInstrumentedTest.kt")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=="08202e7f8c532484c62b0dc6943a52191f181ce2d2273d0a9c1ed49f702abe76"
-          base=p.read_text().rstrip()
-          assert base.endswith("}")
-          addition=r'''
-              @Test fun q14Zero005DistinctEmptyFixtureStaysUnknownAndDoesNotPublish()=fixture{h,s,g->
-                  val rev=complete(s,g)
-                  val p=g.bindInstalledAdapter(owner)
-                  val db=h.writableDatabase
-                  val asOf=Instant.now()
-                  fun payload(table:String)=db.rawQuery(
-                      "SELECT payload_json FROM "+table+" WHERE session_id=? AND created_revision=?",
-                      arrayOf(sid,rev.toString())
-                  ).use { c -> check(c.moveToFirst());val x=c.getString(0);check(!c.moveToNext());x }
-                  fun replace(session:String,history:String){
-                      db.beginTransaction()
-                      try{
-                          db.execSQL("UPDATE v3_meal_sessions SET payload_json=? WHERE session_id=? AND created_revision=?",
-                              arrayOf(session,sid,rev.toString()))
-                          db.execSQL("UPDATE v3_meal_history SET payload_json=? WHERE session_id=? AND created_revision=?",
-                              arrayOf(history,sid,rev.toString()))
-                          db.setTransactionSuccessful()
-                      }finally{db.endTransaction()}
-                  }
-                  fun counts()=listOf("v3_meal_sessions","v3_meal_history","v3_events","v3_extended_receipts","v3_meal_absorption").map { table ->
-                      db.rawQuery("SELECT COUNT(*) FROM "+table,null).use{it.moveToFirst();it.getLong(0)}
-                  }
-                  val prior=payload("v3_meal_sessions")
-                  val historical=payload("v3_meal_history")
-                  val rows=counts()
-                  val baseline=p.readQ14ConfirmedMeal(sid,asOf)
-                  assertEquals("FACT_BOUND",baseline.status)
-                  assertEquals(rev,baseline.snapshotRevision)
-                  assertEquals(40.0,checkNotNull(baseline.fact).carbsG,0.0)
-                  val specimen=JSONObject(prior)
-                  val empty=specimen.getJSONObject("actualPlate")
-                      .put("schema","GFPlate.NoConsumption.v1").put("items",JSONArray())
-                      .put("totals",JSONObject().put("count",0).put("amount",0)
-                          .put("carbs",0).put("protein",0).put("fat",0).put("kcal",0))
-                  val validation=runCatching{GfV3PlateContract.validate(empty,"ACTUAL")}.exceptionOrNull()
-                  assertEquals("PLATE_SCHEMA_INVALID",validation?.message)
-                  // Fixture-only substitution. The proof rows and receipts stay genuine and untouched.
-                  // This is not evidence that this new record type is valid or may be written.
-                  val replacement=specimen.toString()
-                  try {
-                      replace(replacement,historical)
-                      val mismatch=p.readQ14ConfirmedMeal(sid,asOf)
-                      unknown(mismatch)
-                      assertEquals("Q14_HISTORY_MISMATCH",mismatch.reason)
+          main=Path("qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3Storage.kt")
+          test=Path("qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt")
+          assert sha(main.read_bytes())=="6f3cc6d2a8c2fdd365a4bd0d2f77904852cc7a6e3c985ac84944ce30173388a7"
+          assert sha(test.read_bytes())=="b8c52d54b5a4b616043280cd5357674fd2c4219472e520c13b0a871328ab0e5d"
+          a=main.read_text()
+          anchor="    internal fun previewQ17FactLink("
+          assert a.count(anchor)==1 and "fun prepareQ17AteAll(" not in a
+          ins=r'''
+              /** Native-only preview; it is not confirmation or authority to write. */
+              internal data class Q17AteAllDraft(val profileId:String,val revision:Long,val inputRevision:Long,
+                  val restoreEpoch:Long,val sessionId:String,val startedRevision:Long,val startedAtUtc:String,
+                  val canonicalActualPlateJson:String,val startedRowSha256:String)
 
-                      replace(replacement,replacement)
-                      val e=p.readQ14ConfirmedMeal(sid,asOf)
-                      unknown(e)
-                      assertEquals("Q14_MALFORMED_OR_INCOMPLETE",e.reason)
-                      val scenario=p.readQ14MealScenario(sid,asOf,null)
-                      unknown(scenario.evidence)
-                      assertEquals("UNKNOWN",scenario.curve.status)
-                      assertNull(scenario.curve.gamma)
-                      assertFalse(scenario.curve.allowDose)
-                      assertEquals(rev,s.revision())
-                      assertEquals(rows,counts())
-                      assertEquals(replacement,payload("v3_meal_sessions"))
-                      assertEquals(replacement,payload("v3_meal_history"))
-                  }finally{replace(prior,historical)}
-                  assertEquals("FACT_BOUND",p.readQ14ConfirmedMeal(sid,asOf).status)
-                  assertEquals(rev,s.revision())
-                  assertEquals(rows,counts())
+              internal fun prepareQ17AteAll(moduleId:String,expectedProfile:String,expectedRevision:Long,
+                  expectedInputRevision:Long,expectedRestoreEpoch:Long,sessionId:String):Q17AteAllDraft {
+                  if(moduleId!="GFNutrition")throw SecurityException("Q17_ATE_ALL_OWNER_REQUIRED")
+                  require(GfV3WriteContract.validId(sessionId)){"Q17_ATE_ALL_SESSION_ID_INVALID"}
+                  return GfV3RestoreFence.requireCurrent(expectedRestoreEpoch){
+                      synchronized(lock){
+                          val db=helper.readableDatabase
+                          db.beginTransactionNonExclusive()
+                          try {
+                              validateNativeRead(db,"food",moduleId)
+                              val current=meta(db)
+                              check(current.profileId!=null&&current.profileId==expectedProfile&&current.revision==expectedRevision&&current.inputRevision==expectedInputRevision){"Q17_ATE_ALL_CONTEXT_CHANGED"}
+                              val (raw,startedRevision)=db.rawQuery("SELECT s.payload_json,s.created_revision FROM v3_meal_sessions s JOIN v3_record_owners o ON o.profile_id=s.profile_id AND o.domain='mealSessions' AND o.record_id=s.session_id WHERE s.profile_id=? AND s.session_id=? AND s.session_status='in_progress' AND o.source_module='GFNutrition'",arrayOf(expectedProfile,sessionId)).use{c->
+                                  check(c.moveToFirst()){"Q17_ATE_ALL_NO_STARTED_OWNED_MEAL"}
+                                  (c.getString(0) to c.getLong(1)).also{check(!c.moveToNext()){"Q17_ATE_ALL_AMBIGUOUS_MEAL"}}
+                              }
+                              check(startedRevision in 1..expectedInputRevision){"Q17_ATE_ALL_SESSION_REVISION_INVALID"}
+                              check(db.rawQuery("SELECT payload_json FROM v3_meal_history WHERE profile_id=? AND session_id=? AND created_revision=? AND session_status='in_progress' AND source_module='GFNutrition'",arrayOf(expectedProfile,sessionId,startedRevision.toString())).use{c->c.moveToFirst()&&c.getString(0)==raw&&!c.moveToNext()}){"Q17_ATE_ALL_HISTORY_MISMATCH"}
+                              val row=JSONObject(raw)
+                              check(row.opt("sessionId")==sessionId && row.opt("status")=="in_progress" &&
+                                  !row.has("actualPlate") && !row.has("actualEventId") && !row.has("userConfirmed")) {"Q17_ATE_ALL_MEAL_NOT_PENDING"}
+                              val started=row.getString("startedAtUtc")
+                              GfV3WriteContract.requireUtc(started)
+                              val plate=row.getJSONObject("plannedPlate")
+                              check(plate.opt("source")=="GFNutrition" && plate.opt("containsEstimatedValues")==true){"Q17_ATE_ALL_PLATE_PROVENANCE"}
+                              GfV3PlateContract.validate(plate,"PLANNED")
+                              GfV3PlateContract.validate(plate,"ACTUAL")
+                              val digest=java.security.MessageDigest.getInstance("SHA-256").digest(raw.toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(it.toInt() and 255)}
+                              val draft=Q17AteAllDraft(expectedProfile,expectedRevision,expectedInputRevision,expectedRestoreEpoch,sessionId,startedRevision,started,plate.toString(),digest)
+                              db.setTransactionSuccessful();draft
+                          } finally {db.endTransaction()}
+                      }
+                  }
+              }
+          '''.lstrip("\n")
+          assert all(x not in ins for x in ("writableDatabase","execSQL","insertOrThrow","confirmActual(","JavascriptInterface"))
+          updated=a.replace(anchor,ins+"\n"+anchor,1)
+          assert sha(updated.encode())=="57bcb3a3cd60cf6f65d3cc50f6a3fa08c4485f482b5907f16fc8112acdd107e1"
+          main.write_text(updated)
+          b=test.read_text().rstrip()
+          add=r'''
+              @Test fun q17AteAllPreparesStartedCanonicalPlanWithoutWriting() {
+                  val s=nativeStorage()
+                  val facts=acceptedMealFacts(s)
+                  val p=confirmedMealPlate()
+                  val sid="qa-q17-ate-all"
+                  helper.writableDatabase.execSQL("UPDATE v3_module_registry SET read_roles_json='[\"food\"]' WHERE module_id='GFNutrition'")
+                  fun meta()=helper.readableDatabase.rawQuery("SELECT profile_id,revision,input_revision FROM v3_meta WHERE id=1",null).use{
+                      check(it.moveToFirst());Triple(it.getString(0),it.getLong(1),it.getLong(2))
+                  }
+                  fun prepare(module:String="GFNutrition",prior:Triple<String,Long,Long> = meta(),
+                      epoch:Long=GfV3RestoreFence.capture{Unit}.first)=
+                      s.prepareQ17AteAll(module,prior.first,prior.second,prior.third,epoch,sid)
+                  fun counts()=listOf("v3_events","v3_extended_receipts","v3_meal_history","v3_audit","v3_extended_change_feed").map{count(it)}
+                  val a=facts.plan(sid,p,"qa-q17-ate-all-plan",currentRevision(),mealTime).getLong("revision")
+                  assertEquals("Q17_ATE_ALL_NO_STARTED_OWNED_MEAL",runCatching{prepare()}.exceptionOrNull()?.message)
+                  val b=facts.start(sid,p,"qa-q17-ate-all-start",a,mealTime).getLong("revision")
+                  val context=meta()
+                  val epoch=GfV3RestoreFence.capture{Unit}.first
+                  val before=counts()
+                  val draft=prepare(prior=context,epoch=epoch)
+                  assertEquals(p.toString(),draft.canonicalActualPlateJson)
+                  assertEquals(mealTime,draft.startedAtUtc)
+                  assertEquals(sid,draft.sessionId)
+                  assertEquals(b,draft.startedRevision)
+                  assertEquals(context.first,draft.profileId)
+                  assertEquals(context.second,draft.revision)
+                  assertEquals(context.third,draft.inputRevision)
+                  assertEquals(epoch,draft.restoreEpoch)
+                  assertTrue(draft.startedRowSha256.matches(Regex("[0-9a-f]{64}")))
+                  assertEquals("Q17_ATE_ALL_OWNER_REQUIRED",runCatching{prepare(module="GFMealFlow")}.exceptionOrNull()?.message)
+                  assertEquals("Q17_ATE_ALL_CONTEXT_CHANGED",runCatching{prepare(prior=Triple(context.first,context.second-1L,context.third))}.exceptionOrNull()?.message)
+                  assertEquals(context,meta())
+                  assertEquals(before,counts())
+                  val snapshot=GfV3EncryptedSnapshot(ctx,helper)
+                  val pw="qa-ate-all-copy-restore".toCharArray()
+                  val bytes=snapshot.createEncrypted(pw)
+                  try {
+                      snapshot.restoreEncrypted(bytes,pw,b)
+                      assertEquals(b,currentRevision())
+                      val afterRestore=meta()
+                      val afterRestoreCounts=counts()
+                      assertEquals("RESTORE_EPOCH_CHANGED",runCatching{prepare(prior=context,epoch=epoch)}.exceptionOrNull()?.message)
+                      assertEquals(draft.canonicalActualPlateJson,prepare().canonicalActualPlateJson)
+                      assertEquals(afterRestore,meta())
+                      assertEquals(afterRestoreCounts,counts())
+                  }finally{bytes.fill(0);pw.fill(' ')}
               }
           '''.lstrip("\n").rstrip()
-          q=base[:-1]+addition+"\n}\n"
-          assert sha(q.encode())=="1736a1d82e8e7e69d36c1b55d5eb35dea5a1f6ba7a1f435b9f5fcb7dab40d168"
-          p.write_text(q)
-          cases=["q14Zero005DistinctEmptyFixtureStaysUnknownAndDoesNotPublish","q14ReadsConfirmedActualOnce"]
-          assert len(cases)==len(set(cases))==2 and all(q.count("fun "+x+"(")==1 for x in cases)
-          Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q14MealEvidenceInstrumentedTest":cases}))
-          print(json.dumps({"scope":"DISPOSABLE_Q14_READ_ONLY_FIXTURE_NO_WRITER","testSourceSHA256":sha(q.encode()),"selected":cases}))
+          assert b.endswith("}") and "fun q17AteAllPreparesStartedCanonicalPlanWithoutWriting(" not in b
+          added=b[:-1]+add+"\n}\n"
+          assert sha(added.encode())=="d1882880156c3e631340d3897796482f8aa10ba6dc4ef74ea632178a4e8fe1ba"
+          test.write_text(added)
+          cases=["q17AteAllPreparesStartedCanonicalPlanWithoutWriting"]
+          Path("qa-transfer/q17/integration/tests.json").write_text(json.dumps({"org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest":cases}))
+          print(json.dumps({"scope":"READ_ONLY_PREVIEW_UNWIRED_QA_NO_OWNER_CONFIRMATION","appSourceSHA256":sha(updated.encode()),"testSourceSHA256":sha(added.encode()),"selected":cases}))
           PY
       - uses: actions/setup-java@v4
         with:
@@ -161,6 +194,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-zero005-q14-readonly-api31
+          name: q17-ret017-ate-all-preview-api31
           path: evidence/
           if-no-files-found: error
