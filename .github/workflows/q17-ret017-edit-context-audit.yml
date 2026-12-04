@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "e977247f6ba4925dd82a9c4c5554d905af1ec618"
+          test "$(git rev-parse HEAD^)" = "fae8c3124c08af5cdfcf6636791a257d5cd49c20"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -704,11 +704,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Build QA APKs from cached Gradle dependencies
+      - name: Build ordinary QA APK and test APK once
         working-directory: qa-android
         run: |
           set -euo pipefail
-          gradle --offline --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee ../evidence/assemble.log
+          gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee ../evidence/assemble.log
           find app/build/outputs/apk -name '*.apk' -type f -exec sha256sum {} + > ../evidence/apk-sha256.txt
       - name: Check application APK for known test-only contamination
         run: |
