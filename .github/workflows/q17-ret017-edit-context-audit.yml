@@ -1,4 +1,4 @@
-name: Q17 native application confirms a stored reference draft
+name: Q17 native app plan reopen with immutable catalog cache
 on:
   push:
     branches: [qa/v3-q17-edit-context-dot-20261203]
@@ -22,7 +22,7 @@ jobs:
           mkdir -p evidence
           python3 qa-transfer/q17/route-integration/restore.py | tee evidence/restoration.json
           python3 qa-transfer/q17/route-integration/prepare_ret017_edit_context_audit.py | tee evidence/overlay.json
-          test "$(git rev-parse HEAD^)" = "0ba7ecd767aedcf961964b5fa1d5c0157fb42758"
+          test "$(git rev-parse HEAD^)" = "9f10bf1cef40341dac64b524b208169c1fe6e5f1"
           echo 'bc7b1e481a52e9af3f4bc788cbd1ea2d8cf43644b71bacb947ab918accaabe5b  qa-transfer/q17/route-integration/dot-edit-context-fix.patch' | sha256sum -c
           patch -p1 --dry-run --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
           patch -p1 --batch < qa-transfer/q17/route-integration/dot-edit-context-fix.patch
@@ -854,6 +854,64 @@ jobs:
           Path('qa-transfer/q17/integration/tests.json').write_text(json.dumps({'org.glukopapa.v3.m00.Q04NativeDraftsInstrumentedTest':['q17NativeDraftButtonExplicitlyWritesOnePlanWithoutFact']}))
           print(json.dumps({'scope': 'DISPOSABLE_QA_NATIVE_APP_REFERENCE_DRAFT_PLAN', 'activitySHA256': '71e1d7896b5ef334846e07d43138f80cdf95b2be1106d3c4437c03724b354220', 'adapterSHA256': '7bd6249238183e4f06f1fa0d049786407f5ec636d46ed0eabc12b3ac27aa07b7', 'testSHA256': '3bbf73d4a5dbb35073590cb7000d81d56ee9c34f5665b0b3057a55ae28868cc8', 'selected': ['q17NativeDraftButtonExplicitlyWritesOnePlanWithoutFact']}))
           PY
+      - name: Reuse only the immutable packaged reference across repeated native dialogs
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee evidence/q17-app-plan-reopen-source.txt
+          import hashlib,json
+          from pathlib import Path
+          sha=lambda s:hashlib.sha256(s.encode()).hexdigest()
+          p=Path('qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3Q17PlateActivity.kt')
+          s=p.read_text()
+          assert sha(s)=='71e1d7896b5ef334846e07d43138f80cdf95b2be1106d3c4437c03724b354220'
+          assert s.count('    private var qaPlanButton:')==1
+          s=s.replace('    private var qaPlanButton:','    private val qaPlanReference by lazy { GfV3Q17ReferencePlanQaOverlay.readReference(assets) }\n    private var qaPlanButton:')
+          assert s.count('GfV3Q17ReferencePlanQaOverlay(assets,s,GfV3Q04NutritionDrafts(h),ports)')==1
+          s=s.replace('GfV3Q17ReferencePlanQaOverlay(assets,s,GfV3Q04NutritionDrafts(h),ports)','GfV3Q17ReferencePlanQaOverlay(qaPlanReference,s,GfV3Q04NutritionDrafts(h),ports)')
+          assert s.count('        val tag=++qaPlanRequest\n        button.isEnabled=false')==1
+          s=s.replace('        val tag=++qaPlanRequest\n        button.isEnabled=false','        val tag=++qaPlanRequest\n        button.isEnabled=false\n        button.text="Чтение тестового черновика"')
+          assert s.count('                qaPlanDialog=dialog\n                dialog.setOnDismissListener{\n                    if(qaPlanDialog===dialog){qaPlanDialog=null;button.isEnabled=true}\n                }')==1
+          s=s.replace('                qaPlanDialog=dialog\n                dialog.setOnDismissListener{\n                    if(qaPlanDialog===dialog){qaPlanDialog=null;button.isEnabled=true}\n                }','                qaPlanDialog=dialog\n                button.text="Проверить тестовый план"\n                dialog.setOnDismissListener{\n                    if(qaPlanDialog===dialog){\n                        qaPlanDialog=null\n                        button.isEnabled=true\n                    }\n                }')
+          assert s.count('        qaPlanButton?.isEnabled=true')==1
+          s=s.replace('        qaPlanButton?.isEnabled=true','        qaPlanButton?.apply{text="Проверить тестовый план";isEnabled=true}')
+          assert sha(s)=='ffed41e49c77ef3a57750801005ee9da8f398b5ab85e6fb33e044a23c6b8a278'
+          p.write_text(s)
+          p=Path('qa-android/app/src/main/java/org/glukopapa/v3/m00/GfV3Q17ReferencePlanQaOverlay.kt')
+          s=p.read_text()
+          assert sha(s)=='7bd6249238183e4f06f1fa0d049786407f5ec636d46ed0eabc12b3ac27aa07b7'
+          assert s.count('    assets:AssetManager,private val storage:GfV3Storage,private val drafts:GfV3Q04NutritionDrafts,')==1
+          s=s.replace('    assets:AssetManager,private val storage:GfV3Storage,private val drafts:GfV3Q04NutritionDrafts,','    private val referenceJson:String,private val storage:GfV3Storage,private val drafts:GfV3Q04NutritionDrafts,')
+          assert s.count('    private val reference by lazy { readReference(assets) }\n')==1
+          s=s.replace('    private val reference by lazy { readReference(assets) }\n','')
+          assert s.count('    private fun readReference(assets:AssetManager):JSONObject =')==1
+          s=s.replace('    private fun readReference(assets:AssetManager):JSONObject =','    companion object {\n    fun readReference(assets:AssetManager):String =')
+          assert s.count('            val keys=listOf("carbs","protein","fat","kcal")')==1
+          s=s.replace('            val keys=listOf("carbs","protein","fat","kcal")','            val keys=setOf("carbs","protein","fat","kcal")\n            val textFields=setOf("id","name","unit","basis","nutritionStatus")')
+          assert s.count('key in setOf("id","name","unit","basis","nutritionStatus")')==1
+          s=s.replace('key in setOf("id","name","unit","basis","nutritionStatus")','key in textFields')
+          assert s.count('            checkNotNull(match){"QA_REFERENCE_CATALOG_MISSING"}\n        }')==1
+          s=s.replace('            checkNotNull(match){"QA_REFERENCE_CATALOG_MISSING"}\n        }','            checkNotNull(match){"QA_REFERENCE_CATALOG_MISSING"}.toString()\n        }\n    }')
+          assert s.count('        val row=reference // immutable packaged source; I/O before the restore fence')==1
+          s=s.replace('        val row=reference // immutable packaged source; I/O before the restore fence','        val row=JSONObject(referenceJson) // immutable packaged proof; no DB data cached')
+          assert s.count('        reference // Load packaged reference before taking the restore fence.\n')==1
+          s=s.replace('        reference // Load packaged reference before taking the restore fence.\n','')
+          assert sha(s)=='639572faf76d7846bad1f02c928d17d5d2b306cf26025bb7d672d034f2d2d6c6'
+          p.write_text(s)
+          p=Path('qa-android/app/src/androidTest/java/org/glukopapa/v3/m00/Q04NativeDraftsInstrumentedTest.kt')
+          s=p.read_text()
+          assert sha(s)=='3bbf73d4a5dbb35073590cb7000d81d56ee9c34f5665b0b3057a55ae28868cc8'
+          assert s.count('            fun review(){\n                open()\n                await("Native plan review missing"){a->')==1
+          s=s.replace('            fun review(){\n                open()\n                await("Native plan review missing"){a->','            fun review(stage:String){\n                open()\n                await("Native plan review missing: "+stage){a->\n                    val control=checkNotNull(button(a))\n                    check(control.text.toString()!="Тестовый план недоступен"){"Native plan unavailable: "+stage}')
+          assert s.count('            review()\n            click(android.content.DialogInterface.BUTTON_NEGATIVE)')==1
+          s=s.replace('            review()\n            click(android.content.DialogInterface.BUTTON_NEGATIVE)','            review("before cancel")\n            click(android.content.DialogInterface.BUTTON_NEGATIVE)')
+          assert s.count('            review()\n            val keeper=GfV3EncryptedSnapshot(ctx,helper)\n            val password="qa-native-reference-plan-snapshot"')==1
+          s=s.replace('            review()\n            val keeper=GfV3EncryptedSnapshot(ctx,helper)\n            val password="qa-native-reference-plan-snapshot"','            review("reopen after cancel")\n            val keeper=GfV3EncryptedSnapshot(ctx,helper)\n            val password="qa-native-reference-plan-snapshot"')
+          assert s.count('            review()\n            click(android.content.DialogInterface.BUTTON_POSITIVE,true)\n            await("Native plan not written")')==1
+          s=s.replace('            review()\n            click(android.content.DialogInterface.BUTTON_POSITIVE,true)\n            await("Native plan not written")','            review("after restore")\n            click(android.content.DialogInterface.BUTTON_POSITIVE,true)\n            await("Native plan not written")')
+          assert sha(s)=='1ba20c5255d10ab5ccf984417b721079191d9fdd2269dd91ae900bbd5f463291'
+          p.write_text(s)
+          print(json.dumps({'scope': 'DISPOSABLE_QA_NATIVE_APP_REFERENCE_DRAFT_PLAN_R2', 'selected': ['q17NativeDraftButtonExplicitlyWritesOnePlanWithoutFact'], 'activitySHA256': 'ffed41e49c77ef3a57750801005ee9da8f398b5ab85e6fb33e044a23c6b8a278', 'adapterSHA256': '639572faf76d7846bad1f02c928d17d5d2b306cf26025bb7d672d034f2d2d6c6', 'testSHA256': '1ba20c5255d10ab5ccf984417b721079191d9fdd2269dd91ae900bbd5f463291'}))
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -919,6 +977,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: q17-native-app-reference-plan-api31
+          name: q17-native-app-reference-plan-r2-api31
           path: evidence/
           if-no-files-found: error
