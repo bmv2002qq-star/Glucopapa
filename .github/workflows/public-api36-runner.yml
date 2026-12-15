@@ -1,0 +1,33 @@
+name: Public Android 16 runner verification V3
+on:
+  push:
+    branches: [migration/public-v3-api36]
+permissions:
+  contents: read
+jobs:
+  emulator:
+    if: ${{ github.repository == 'bmv2002qq-star/Glucopapa' && github.event.repository.private == false && github.ref == 'refs/heads/migration/public-v3-api36' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out public sources
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Run the new source-level check
+        run: node tests/public-journal/test-journal-host.mjs
+      - name: Enable KVM on the disposable standard runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo udevadm settle --timeout=15
+          test -r /dev/kvm && test -w /dev/kvm
+      - name: Verify the clean Android 16 emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash -lc 'set -euo pipefail; test "$(adb -e shell getprop ro.build.version.sdk | tr -d "\r")" = 36; test "$(adb -e shell getprop sys.boot_completed | tr -d "\r")" = 1; echo "PUBLIC API36 RUNNER PASS"'
