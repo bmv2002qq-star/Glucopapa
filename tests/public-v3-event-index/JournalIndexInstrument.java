@@ -22,6 +22,56 @@ public final class JournalIndexInstrument extends Instrumentation {
         catch(IllegalArgumentException|IllegalStateException expected){return;}
         throw new AssertionError("Unexpected journal scope acceptance");
     }
+    private static final String JOURNAL_URL="https://appassets.androidplatform.net/v3-journal/index.html";
+    private void proveWebView(List<V3JournalIndex.Event> rows) throws Exception {
+        var context=getTargetContext();
+        String template;
+        try (var asset=context.getAssets().open("journal-index.html")){
+            template=new String(asset.readAllBytes(),StandardCharsets.UTF_8);
+        }
+        want(template.indexOf("<!--rows-->")>=0 && template.indexOf("<!--rows-->")==template.lastIndexOf("<!--rows-->"),
+            "Bundled journal template is missing its sole row slot");
+        var list=new StringBuilder();
+        for(var row:rows){
+            list.append("<li>").append(android.text.TextUtils.htmlEncode(row.id())).append("</li>");
+        }
+        var page=template.replace("<!--rows-->",list).getBytes(StandardCharsets.UTF_8);
+        var result=new java.util.concurrent.CompletableFuture<String>();
+        var hold=new java.util.concurrent.atomic.AtomicReference<android.webkit.WebView>();
+        runOnMainSync(()->{
+            var view=new android.webkit.WebView(context);
+            hold.set(view);
+            view.getSettings().setJavaScriptEnabled(true); // Only instrumentation reads the DOM. The template disallows scripts.
+            view.getSettings().setAllowFileAccess(false);
+            view.getSettings().setAllowContentAccess(false);
+            view.getSettings().setBlockNetworkLoads(true);
+            view.setWebViewClient(new android.webkit.WebViewClient(){
+                @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView w, android.webkit.WebResourceRequest request){
+                    return true;
+                }
+                @Override public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView w, android.webkit.WebResourceRequest request){
+                    if(request.isForMainFrame() && "GET".equals(request.getMethod()) && JOURNAL_URL.equals(request.getUrl().toString()))
+                        return new android.webkit.WebResourceResponse("text/html","UTF-8",new java.io.ByteArrayInputStream(page));
+                    return new android.webkit.WebResourceResponse("text/plain","UTF-8",403,"Forbidden",
+                        java.util.Map.of(),new java.io.ByteArrayInputStream(new byte[0]));
+                }
+                @Override public void onPageFinished(android.webkit.WebView w,String url){
+                    if(!JOURNAL_URL.equals(url))return;
+                    w.evaluateJavascript("({origin:window.origin, ids:Array.from(document.querySelectorAll('#events li'),x=>x.textContent), payload:document.body.textContent.includes('SYNTHETIC-NOT-AN-INDEX-FIELD')})",
+                        value->result.complete(value));
+                }
+            });
+            view.loadUrl(JOURNAL_URL);
+        });
+        try {
+            var state=new org.json.JSONObject(result.get(25,java.util.concurrent.TimeUnit.SECONDS));
+            want("https://appassets.androidplatform.net".equals(state.getString("origin")),"Wrong journal origin");
+            want("[\"at-start\",\"inside\"]".equals(state.getJSONArray("ids").toString()),"Wrong rendered journal rows");
+            want(!state.getBoolean("payload"),"Journal payload leaked into WebView");
+        }finally {
+            runOnMainSync(()->{var view=hold.get();if(view!=null)view.destroy();});
+        }
+    }
     @Override public void onStart(){
         var out=new Bundle();
         try{
@@ -54,6 +104,7 @@ public final class JournalIndexInstrument extends Instrumentation {
                         want(rows.stream().map(V3JournalIndex.Event::id).toList().equals(List.of("at-start","inside")),
                             "Only the two expected native records are admitted");
                         want(!rows.toString().contains("SYNTHETIC-NOT-AN-INDEX-FIELD"),"Payload disclosed");
+                        if(pass==0)proveWebView(rows);
                         reject(()->V3JournalIndex.read(db,"fixture-foreign",6,from,until));
                         reject(()->V3JournalIndex.read(db,"fixture-owner",5,from,until));
                     }
