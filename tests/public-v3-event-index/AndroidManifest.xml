@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.glukopapa.v3.journalprobe">
+    <uses-sdk android:minSdkVersion="36" android:targetSdkVersion="36"/>
+    <application android:testOnly="true" android:allowBackup="false" android:label="V3 Event Index Lab"/>
+    <instrumentation android:name="org.glukopapa.v3.m00.JournalIndexInstrument" android:targetPackage="org.glukopapa.v3.journalprobe"/>
+</manifest>
